@@ -1,10 +1,10 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Calculator, CirclePlus, Gift, History, LockKeyhole, PackageCheck, PackageOpen, Printer, ReceiptText, RotateCcw, Scissors, ShoppingBag, Trash2, WalletCards } from "lucide-react";
+import { ArrowRight, Calculator, Check, ChevronDown, CirclePlus, Gift, History, LockKeyhole, PackageCheck, PackageOpen, Printer, ReceiptText, RotateCcw, Scissors, Search, ShoppingBag, Trash2, WalletCards, X } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { CashierWorkflowWindow } from "./cashier-workflow-window";
 import { clearFormErrors, dispatchDashboardError, dispatchDashboardSuccess, reportFormError } from "@/lib/form-feedback";
@@ -304,14 +304,71 @@ function PaymentFields({ total, allowPromotion = false, onValidityChange }: { to
   return <>{allowPromotion && <button type="button" className={`cashier-option-toggle ${promotion ? "active" : ""}`} aria-pressed={promotion} onClick={() => { setPromotion(value => !value); setPromotionCode(""); }}><Gift />{promotion ? "Quitar promoción" : "Aplicar promoción"}</button>}{promotion && <label className="wide">Código de promoción<input name="promotion_code" value={promotionCode} onChange={event => setPromotionCode(event.target.value)} autoCapitalize="characters" required />{promotionQuote.loading ? <small role="status">Validando código…</small> : promotionCode.trim() && !promotionQuote.valid ? <small role="alert">{promotionQuote.message ?? "Código no válido o agotado."}</small> : promotionQuote.valid ? <small className="cashier-promotion-valid">Descuento aplicado: Bs {promotionQuote.discount.toFixed(2)}</small> : null}</label>}{!promotion && <input type="hidden" name="promotion_code" value="" />}<PaymentSplits total={payableTotal} onValidityChange={setSplitValid} payments={payments} setPayments={setPayments} />{promotion && promotionQuote.valid && <p className="cashier-promotion-valid wide">Total con promoción: Bs {payableTotal.toFixed(2)}</p>}</>;
 }
 
-type CashierChoice = { value: string; label: string; caption?: string };
-function ChoiceButtons({ name, label, value, options, onChange, className = "", popup = false, id, hint }: { name: string; label: string; value: string; options: CashierChoice[]; onChange: (value: string) => void; className?: string; popup?: boolean; id?: string; hint?: string }) {
+type CashierChoice = { value: string; label: string; caption?: string; disabled?: boolean };
+
+function CashierCatalogPicker({ id, name, label, value, options, onChange, placeholder, className = "", hint, disabled = false }: { id: string; name?: string; label: string; value: string; options: CashierChoice[]; onChange: (value: string) => void; placeholder: string; className?: string; hint?: string; disabled?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const wasOpen = useRef(false);
   const selected = options.find(option => option.value === value);
-  return <div className={`cashier-choice-field ${className} ${popup ? "cashier-choice-popup" : ""}`}>
+  const normalizedQuery = query.trim().toLocaleLowerCase("es");
+  const filteredOptions = normalizedQuery
+    ? options.filter(option => `${option.label} ${option.caption ?? ""}`.toLocaleLowerCase("es").includes(normalizedQuery))
+    : options;
+
+  useEffect(() => {
+    if (!open) {
+      if (wasOpen.current) {
+        wasOpen.current = false;
+        triggerRef.current?.focus();
+      }
+      return;
+    }
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    searchRef.current?.focus();
+    wasOpen.current = true;
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, [open]);
+
+  function choose(option: CashierChoice) {
+    if (option.disabled) return;
+    onChange(option.value);
+    setQuery("");
+    setOpen(false);
+  }
+
+  return <div className={`cashier-choice-field ${className}`}>
+    {name && <input type="hidden" name={name} value={value} />}
+    <span>{label}</span>
+    <button id={id} ref={triggerRef} type="button" className="cashier-catalog-trigger" aria-label={`${label}: ${selected?.label ?? placeholder}`} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${id}-dialog`} aria-describedby={hint ? `${id}-hint` : undefined} disabled={disabled} onClick={() => { setQuery(""); setOpen(true); }}>
+      <span className="cashier-catalog-trigger-copy"><strong>{selected?.label ?? placeholder}</strong>{selected?.caption && <small>{selected.caption}</small>}</span><ChevronDown aria-hidden="true" />
+    </button>
+    {hint && <small id={`${id}-hint`} className="cashier-choice-guidance" role="status">{hint}</small>}
+    {open && <dialog ref={dialogRef} id={`${id}-dialog`} className="cashier-catalog-dialog" aria-labelledby={`${id}-title`} onCancel={event => { event.preventDefault(); setOpen(false); }} onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
+      <div className="cashier-catalog-window">
+        <header className="cashier-catalog-heading"><div><small>Catálogo de caja</small><h2 id={`${id}-title`}>{placeholder}</h2></div><button type="button" className="cashier-catalog-close" aria-label="Cerrar catálogo" onClick={() => setOpen(false)}><X aria-hidden="true" /></button></header>
+        <label className="cashier-catalog-search"><Search aria-hidden="true" /><input ref={searchRef} type="search" value={query} onChange={event => setQuery(event.target.value)} autoComplete="off" placeholder={`Buscar ${label.toLocaleLowerCase("es")}...`} aria-label={`Buscar ${label.toLocaleLowerCase("es")}`} /></label>
+        <div className="cashier-catalog-options" role="group" aria-label={`Opciones de ${label.toLocaleLowerCase("es")}`}>
+          {filteredOptions.map(option => <button type="button" key={option.value} className={`cashier-catalog-option ${option.value === value ? "selected" : ""}`} aria-pressed={option.value === value} disabled={option.disabled} onClick={() => choose(option)}><span><strong>{option.label}</strong>{option.caption && <small>{option.caption}</small>}</span>{option.value === value && <Check aria-hidden="true" />}</button>)}
+          {filteredOptions.length === 0 && <p className="cashier-catalog-empty">No encontramos opciones con ese texto.</p>}
+        </div>
+      </div>
+    </dialog>}
+  </div>;
+}
+
+function ChoiceButtons({ name, label, value, options, onChange, className = "", popup = false, id, hint }: { name: string; label: string; value: string; options: CashierChoice[]; onChange: (value: string) => void; className?: string; popup?: boolean; id?: string; hint?: string }) {
+  if (popup) return <CashierCatalogPicker id={id ?? name} name={name} label={label} value={value} options={options} onChange={onChange} placeholder={`Seleccionar ${label.toLocaleLowerCase("es")}`} className={className} hint={hint} />;
+  return <div className={`cashier-choice-field ${className}`}>
     <span>{label}</span><input type="hidden" name={name} value={value} />
-    {popup ? <details className="cashier-choice-menu"><summary id={id} aria-describedby={hint && id ? `${id}-hint` : undefined} aria-label={`${label}: ${selected?.label ?? "Seleccionar"}`}><span><strong>{selected?.label ?? `Seleccionar ${label.toLocaleLowerCase("es")}`}</strong>{selected?.caption && <small>{selected.caption}</small>}</span></summary><div className="cashier-choice-options" role="group" aria-label={label}>{options.map(option => <button type="button" key={option.value} aria-pressed={value === option.value} className={value === option.value ? "active" : ""} onClick={event => { onChange(option.value); const menu = event.currentTarget.closest("details"); if (menu) menu.open = false; }}><strong>{option.label}</strong>{option.caption && <small>{option.caption}</small>}</button>)}</div></details>
-      : <div className="cashier-choice-buttons" role="group" aria-label={label}>{options.map(option => <button type="button" key={option.value} aria-pressed={value === option.value} className={value === option.value ? "active" : ""} onClick={() => onChange(option.value)}><strong>{option.label}</strong>{option.caption && <small>{option.caption}</small>}</button>)}</div>}
-    {hint && <small id={id ? `${id}-hint` : undefined} className="cashier-choice-guidance" role="status">{hint}</small>}
+    <div className="cashier-choice-buttons" role="group" aria-label={label}>{options.map(option => <button type="button" key={option.value} aria-pressed={value === option.value} className={value === option.value ? "active" : ""} onClick={() => onChange(option.value)}><strong>{option.label}</strong>{option.caption && <small>{option.caption}</small>}</button>)}</div>
   </div>;
 }
 
@@ -515,8 +572,7 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
             {line.charges.length > 0 && <div className="cashier-attention-extras"><div className="cashier-subsection-label">Cargos de esta atención</div>{line.charges.map((charge, chargeIndex) => <div className="cashier-extra-row" key={charge.key}><label><span>Detalle {chargeIndex + 1}</span><input autoFocus={chargeIndex === line.charges.length - 1 && hasIncompleteCharge} value={charge.description} onChange={event => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, charges: item.charges.map(row => row.key === charge.key ? { ...row, description: event.target.value } : row) } : item))} required minLength={3} maxLength={160} placeholder="Ej. Diseño o tratamiento adicional" /></label><label className="cashier-extra-amount"><span>Monto Bs</span><input type="number" min="0.5" step="0.01" value={charge.amount} onChange={event => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, charges: item.charges.map(row => row.key === charge.key ? { ...row, amount: event.target.value } : row) } : item))} required /></label><button type="button" className="cashier-icon-remove" aria-label="Quitar cargo" onClick={() => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, charges: item.charges.filter(row => row.key !== charge.key) } : item))}><Trash2 /></button></div>)}{hasIncompleteCharge && <p className="cashier-extra-draft-note" role="status">Completa el detalle y el monto; el cargo aparecerá en la cuenta al ingresar ambos.</p>}</div>}
             <div className="cashier-attention-tools">
               <button type="button" className="cashier-inline-action" disabled={line.charges.length >= 10} onClick={() => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, charges: [...item.charges, { key: `charge-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, description: "", amount: "", unitPrice: 0 }] } : item))}><CirclePlus /> Cargo imprevisto</button>
-              <div className="cashier-product-adder"><select aria-label={`Agregar un producto a atención ${index + 1}`} value="" disabled={productUnits >= 100} onChange={event => {
-                const productId = event.target.value;
+              <div className="cashier-product-adder"><CashierCatalogPicker id={`cashier-product-${line.key}`} label="Producto" value="" placeholder="Agregar producto" disabled={productUnits >= 100} className="cashier-product-choice" options={products.map(product => ({ value: product.id, label: String(product.name), caption: `${product.brand ? `${String(product.brand)} · ` : ""}Bs ${Number(product.price).toFixed(2)} · ${Math.max(0, Number(product.stock ?? 0) - (productQuantities[product.id] ?? 0))} disponibles`, disabled: (productQuantities[product.id] ?? 0) >= Number(product.stock ?? 0) }))} onChange={productId => {
                 const product = products.find(item => item.id === productId);
                 if (!product || productUnits >= 100 || (productQuantities[productId] ?? 0) >= Number(product.stock ?? 0)) return;
                 setServiceLines(lines => lines.map(item => {
@@ -525,7 +581,7 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
                   if (existing) return { ...item, products: item.products.map(row => row.productId === productId ? { ...row, quantity: row.quantity + 1 } : row) };
                   return { ...item, products: [...item.products, { key: `product-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, productId, quantity: 1, unitPrice: Number(product.price) }] };
                 }));
-              }}><option value="">Agregar producto…</option>{products.map(product => <option key={product.id} value={product.id} disabled={(productQuantities[product.id] ?? 0) >= Number(product.stock ?? 0)}>{String(product.name)}{product.brand ? ` · ${String(product.brand)}` : ""} · Bs {Number(product.price).toFixed(2)}</option>)}</select></div>
+              }} /></div>
             </div>
             {line.products.length > 0 && <div className="cashier-attention-products"><div className="cashier-subsection-label">Productos en esta atención</div>{line.products.map(item => {
               const product = products.find(row => row.id === item.productId);
