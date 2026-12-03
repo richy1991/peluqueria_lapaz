@@ -218,7 +218,7 @@ function QueueItem({ appointment, clients, visitHistory, services, barbers, prod
   return <article><div><strong>{client?.full_name ?? "Cliente"} · {String(appointment.service_name_snapshot)}</strong><span>{barber?.display_name ?? "Peluquero"}{details?.notes ? ` · ${String(details.notes)}` : ""}</span></div><CashierWorkflowWindow title={`Cobrar a ${client?.full_name ?? "cliente"}`} description="Puedes corregir el servicio y añadir extras antes de confirmar." triggerLabel="Revisar y cobrar" triggerIcon={<ReceiptText />} size="window"><GroupedServiceSaleForm appointment={appointment} checkout={details ?? null} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={onSubmit} /></CashierWorkflowWindow></article>;
 }
 
-function ClientFields({ clients, mode, onModeChange, onClientChange, visitHistory }: { clients: Row[]; mode: "new" | "existing"; onModeChange: (mode: "new" | "existing") => void; onClientChange: (id: string) => void; visitHistory: Row[] }) {
+function ClientFields({ clients, mode, onModeChange, onClientChange, guestName, onGuestNameChange }: { clients: Row[]; mode: "new" | "existing"; onModeChange: (mode: "new" | "existing") => void; onClientChange: (id: string) => void; guestName: string; onGuestNameChange: (name: string) => void }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Row | null>(null);
   const [results, setResults] = useState<Row[]>([]);
@@ -262,12 +262,12 @@ function ClientFields({ clients, mode, onModeChange, onClientChange, visitHistor
     <input type="hidden" name="customer_mode" value={mode} />
     <input type="hidden" name="client_id" value={selected?.id ?? ""} />
     {mode === "new" ? <div className="cashier-client-grid">
-      <label>Nombre completo<input name="guest_name" autoComplete="name" minLength={3} required placeholder="Nombre y apellidos" /></label>
+      <label>Nombre completo<input name="guest_name" autoComplete="name" minLength={3} required value={guestName} onChange={event => onGuestNameChange(event.target.value)} placeholder="Nombre y apellidos" /></label>
       <label>Teléfono (opcional)<input name="guest_phone" inputMode="tel" autoComplete="tel" placeholder="Ej. 70123456" /></label>
       <p className="wide cashier-client-help">El comprobante incluirá un QR y código único. Al escanearlo e iniciar sesión, el cliente vinculará esta compra y recibirá sus puntos.</p>
     </div> : <div className="cashier-client-search">
       <label>Buscar por nombre
-        <input name="client_search" type="search" autoComplete="off" value={query} onChange={event => {
+        <input name="client_search" type="search" autoComplete="off" value={query} required={!selected} onChange={event => {
           const nextQuery = event.target.value;
           const normalized = nextQuery.trim().toLocaleLowerCase("es");
           event.currentTarget.setCustomValidity("");
@@ -276,10 +276,10 @@ function ClientFields({ clients, mode, onModeChange, onClientChange, visitHistor
           onClientChange("");
           setResults(normalized.length >= 2 ? clients.filter(client => [client.full_name, client.email, client.phone].some(value => String(value ?? "").toLocaleLowerCase("es").includes(normalized))).slice(0, 8) : []);
           setSearching(normalized.length >= 2);
-        }} placeholder="Nombre, teléfono o correo" required aria-autocomplete="list" aria-controls="cashier-service-client-results" aria-busy={searching} />
+        }} placeholder="Nombre, teléfono o correo" aria-autocomplete="list" aria-controls="cashier-service-client-results" aria-busy={searching} />
       </label>
-      {selected ? <><div className="cashier-client-selected"><span><strong>{String(selected.full_name ?? selected.email)}</strong>{Boolean(selected.phone) && <small>{String(selected.phone)}</small>}</span><button type="button" onClick={() => { setSelected(null); setQuery(""); onClientChange(""); }}>Cambiar</button></div><CashierClientProfileCard client={selected} visitHistory={visitHistory} /></> : query.trim().length >= 2 && <div id="cashier-service-client-results" className="cashier-client-results" role="listbox" aria-label="Clientes encontrados" aria-live="polite" aria-busy={searching}>
-        {results.map(client => <button type="button" role="option" aria-selected="false" key={client.id} onClick={event => { (event.currentTarget.form?.elements.namedItem("client_search") as HTMLInputElement | null)?.setCustomValidity(""); setSelected(client); onClientChange(client.id); setQuery(String(client.full_name ?? client.email ?? "")); setResults([]); setSearching(false); }}><strong>{String(client.full_name ?? "Sin nombre")}</strong><small>{String(client.phone ?? client.email ?? "")}</small></button>)}
+      {selected ? <div className="cashier-client-selected"><span><strong>Cliente elegido para este cobro</strong><small>El nombre aparece en el resumen de la derecha.</small></span><button type="button" onClick={() => { setSelected(null); setQuery(""); onClientChange(""); }}>Cambiar</button></div> : query.trim().length >= 2 && <div id="cashier-service-client-results" className="cashier-client-results" role="listbox" aria-label="Clientes encontrados" aria-live="polite" aria-busy={searching}>
+        {results.map(client => <button type="button" role="option" aria-selected="false" key={client.id} onClick={event => { (event.currentTarget.form?.elements.namedItem("client_search") as HTMLInputElement | null)?.setCustomValidity(""); setSelected(client); onClientChange(client.id); setQuery(""); setResults([]); setSearching(false); }}><strong>{String(client.full_name ?? "Sin nombre")}</strong><small>{String(client.phone ?? client.email ?? "")}</small></button>)}
         {!searching && results.length === 0 && <p>No encontramos clientes con ese nombre.</p>}
         {searching && <p>Buscando…</p>}
       </div>}
@@ -353,6 +353,7 @@ function useCashierRedemptionQuote(code: string, clientId: string, serviceLines:
 function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, services, barbers, products, busy, onSubmit }: { appointment?: Row; checkout?: Row | null; clients: Row[]; visitHistory: Row[]; services: Row[]; barbers: Row[]; products: Row[]; busy: boolean; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
   const [customerMode, setCustomerMode] = useState<"new" | "existing">("new");
   const [clientId, setClientId] = useState(String(appointment?.client_id ?? ""));
+  const [guestName, setGuestName] = useState("");
   const [serviceLines, setServiceLines] = useState<GroupedServiceLine[]>(() => {
     const primary: GroupedServiceLine = {
       key: "primary",
@@ -434,6 +435,9 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
   const frequentDiscount = benefitMode === "frequent" && monthlyVisits.length > 0 ? Math.min(5, checkoutSubtotal) : 0;
   const estimatedTotal = benefitMode === "manual" ? manuallyAdjustedTotal : benefitMode === "promotion" ? promotionQuote.total : Math.max(0, checkoutSubtotal - frequentDiscount - (benefitMode === "points" ? Number(chosenQuote?.discount_amount ?? 0) : 0) - (benefitMode === "code" ? redemptionQuote.discount : 0));
   const appointmentProfile = appointment && clientId ? (clients.find(client => client.id === clientId) ?? { id: clientId, ...(appointment.profiles as Record<string, unknown> | null) }) as Row : null;
+  const checkoutClient = appointmentProfile ?? (clientId ? clients.find(client => client.id === clientId) ?? null : null);
+  const checkoutClientName = String(checkoutClient?.full_name ?? checkoutClient?.email ?? (guestName.trim() || "Cliente nuevo"));
+  const checkoutClientContact = String(checkoutClient?.phone ?? checkoutClient?.email ?? (guestName.trim() ? "Cliente sin cuenta registrada" : "Completa sus datos en el panel de ingreso"));
   const payloadLines = serviceLines.map(line => {
     const servicePrice = Number(services.find(item => item.id === line.serviceId)?.price ?? 0);
     const safePrice = (key: string, base: number) => {
@@ -465,8 +469,7 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
     <input type="hidden" name="promotion_code" value={benefitMode === "promotion" ? promotionCode : ""} />
     <input type="hidden" name="manual_discount" value={benefitMode === "frequent" ? frequentDiscount : 0} />
     <div className="cashier-service-details">
-      {!appointment && <ClientFields clients={clients} visitHistory={visitHistory} mode={customerMode} onModeChange={mode => { setCustomerMode(mode); setBenefitMode("none"); }} onClientChange={setClientId} />}
-      {appointmentProfile && <div className="wide"><CashierClientProfileCard client={appointmentProfile} visitHistory={visitHistory} /></div>}
+      {!appointment && <ClientFields clients={clients} mode={customerMode} onModeChange={mode => { setCustomerMode(mode); setBenefitMode("none"); setGuestName(""); }} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} />}
       <fieldset className="wide cashier-line-group cashier-attention-group"><legend>Atenciones</legend>
         <div className="cashier-attention-list">{serviceLines.map((line, index) => {
           const service = services.find(item => item.id === line.serviceId);
@@ -504,6 +507,18 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
       </fieldset>
     </div>
     <aside className="cashier-service-payment">
+      {checkoutClient ? <div className="cashier-checkout-client-profile"><CashierClientProfileCard client={checkoutClient} visitHistory={visitHistory} /></div> : <section className="cashier-checkout-client" aria-label="Cliente del cobro">
+        <span className="cashier-checkout-client-avatar" aria-hidden="true">{checkoutClientName.trim().slice(0, 1).toLocaleUpperCase("es")}</span>
+        <span className="cashier-checkout-client-copy"><small>Cliente</small><strong>{checkoutClientName}</strong><span>{checkoutClientContact}</span></span>
+      </section>}
+      <section className="cashier-checkout-cart" aria-labelledby="cashier-checkout-cart-title">
+        <header className="cashier-checkout-cart-heading"><h2 id="cashier-checkout-cart-title">Detalle del cobro</h2><span>{chargeableLines.length} {chargeableLines.length === 1 ? "artículo" : "artículos"}</span></header>
+        {chargeableLines.length ? <div className="cashier-checkout-cart-list">{chargeableLines.map(item => {
+          const requested = manualPrices[item.key] === undefined ? item.base : Number(manualPrices[item.key]);
+          const unitPrice = benefitMode === "manual" ? Math.max(0, Math.min(item.base, Number.isFinite(requested) ? requested : item.base)) : item.base;
+          return <article className="cashier-checkout-cart-line" key={item.key}><span><strong>{item.label}</strong><small>{item.detail}</small></span><b>Bs {(unitPrice * item.quantity).toFixed(2)}</b></article>;
+        })}</div> : <p className="cashier-checkout-cart-empty"><ShoppingBag aria-hidden="true" />Añade un servicio o producto para comenzar el cobro.</p>}
+      </section>
       <div className="cashier-total-preview"><span>Subtotal <b>Bs {checkoutSubtotal.toFixed(2)}</b></span>{discountAmount > 0 && <span>{discountLabel}<b>− Bs {discountAmount.toFixed(2)}</b></span>}<strong>Total a cobrar <b>Bs {estimatedTotal.toFixed(2)}</b></strong></div>
       <div className="cashier-benefit-area">
         <button type="button" className={`cashier-benefit-trigger ${benefitMode !== "none" ? "active" : ""}`} aria-expanded={benefitOpen} onClick={() => setBenefitOpen(open => !open)}><Gift /><span><strong>Beneficios y descuentos</strong><small>{benefitMode === "none" ? "Opcional · elegir una opción" : discountLabel}</small></span><span>{benefitOpen ? "Cerrar" : "Abrir"}</span></button>
