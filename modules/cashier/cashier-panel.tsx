@@ -22,11 +22,11 @@ type RewardQuote = { reward_id: string; barber_id: string; barber_name: string; 
 type RedemptionQuote = { code: string; clientId: string; fingerprint: string; valid: boolean; discount: number; message?: string };
 type Capabilities = { isAdmin: boolean; isSuperadmin: boolean; isCashier: boolean; barber: { id: string; display_name: string } | null };
 type CashierSection = Exclude<CashierNavigationSection, "reservas">;
-type CashierRouteSection = CashierNavigationSection;
-type Props = { userName: string; userEmail: string; capabilities: Capabilities; shift: Row | null; services: Row[]; barbers: Row[]; products: Row[]; clients: Row[]; appointments: Row[]; visitHistory: Row[]; sales: Row[]; earnings: Row[]; servicesToday: Record<string, number>; expenses: Row[]; payouts: Row[]; productReservations: Row[]; movements: Row[]; workDate: string; businessTimezone: string; section: CashierRouteSection };
+type CashierRouteSection = CashierNavigationSection | "cobrar-servicio";
+type Props = { userName: string; userEmail: string; capabilities: Capabilities; shift: Row | null; services: Row[]; barbers: Row[]; products: Row[]; clients: Row[]; appointments: Row[]; appointment?: Row | null; visitHistory: Row[]; sales: Row[]; earnings: Row[]; servicesToday: Record<string, number>; expenses: Row[]; payouts: Row[]; productReservations: Row[]; movements: Row[]; workDate: string; businessTimezone: string; section: CashierRouteSection };
 
 export function CashierPanel(props: Props) {
-  const { userEmail, capabilities, shift, services, barbers, products, clients, appointments, visitHistory, sales, earnings, servicesToday, payouts, productReservations, movements, workDate, businessTimezone, section } = props;
+  const { userEmail, capabilities, shift, services, barbers, products, clients, appointments, appointment, visitHistory, sales, earnings, servicesToday, payouts, productReservations, movements, workDate, businessTimezone, section } = props;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -185,12 +185,50 @@ export function CashierPanel(props: Props) {
   earnings.filter(item => item.status === "pending" && item.kind === "service_commission").forEach(item => pendingByBarber.set(String(item.barber_id), (pendingByBarber.get(String(item.barber_id)) ?? 0) + Number(item.amount)));
   const titles: Record<CashierSection, string> = { servicios: "Caja", productos: "Venta de productos", movimientos: "Libro diario", liquidaciones: "Liquidaciones diarias", historial: "Historial de ventas" };
 
+  if (section === "cobrar-servicio") {
+    const appointmentCheckout = appointment?.appointment_checkout_details as Row | Row[] | null | undefined;
+    const checkout = Array.isArray(appointmentCheckout) ? appointmentCheckout[0] ?? null : appointmentCheckout ?? null;
+    return <div className="admin-shell dash-workspace cashier-shell cashier-service-sale-page-shell">
+      <div className="cashier-workflow-service-sale cashier-service-sale-page">
+        <div className="cashier-workflow-screen">
+          <header className="cashier-workflow-header">
+            <div className="cashier-workflow-brand"><Brand linked={false} /></div>
+            <span className="cashier-workflow-module">Caja</span>
+            <Link href="/caja" className="cashier-workflow-back"><ArrowLeft aria-hidden="true" /><span>Volver al panel</span></Link>
+          </header>
+          <main className="cashier-workflow-main">
+            <div className="cashier-workflow-heading">
+              <p>Transacción de caja</p>
+              <h1 id="cashier-workflow-title">Cobrar servicio</h1>
+              <span>Busca al cliente, añade servicios y define el pago.</span>
+            </div>
+            <div className="cashier-workflow-content">
+              <div className="cashier-workflow-message-stack">
+                {error && <p className="cashier-workflow-error" role="alert">{error}</p>}
+              </div>
+              {result ? <section className="cashier-sale-complete" role="status">
+                <span className="cashier-sale-complete-icon"><Check aria-hidden="true" /></span>
+                <h2>Cobro registrado</h2>
+                <p>El pago quedó registrado. Puedes revisar el comprobante o volver a Caja para continuar.</p>
+                {Boolean(result.claim_code) && <p className="cashier-sale-claim">Código de compra: <strong>{String(result.claim_code)}</strong></p>}
+                <div className="cashier-sale-complete-actions">
+                  {"receipt_id" in result && <Link className="primary" href={`/comprobante/${String(result.receipt_id)}`}>Ver comprobante #{String(result.receipt_number)}</Link>}
+                  <Link href="/caja">Volver a Caja</Link>
+                </div>
+              </section> : !shift ? <OpenShift onSubmit={open} busy={busy} /> : <GroupedServiceSaleForm appointment={appointment ?? undefined} checkout={checkout} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={sell} />}
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>;
+  }
+
   return <main className="admin-shell dash-workspace cashier-shell">
     <CashierHeader userName={props.userName} userEmail={userEmail} capabilities={capabilities} shiftOpen={Boolean(shift)} />
     <div className="admin-layout cashier-layout"><section className="cashier-content"><div className="cashier-toolbar"><CashierDesktopNavigation section={section} reservationCount={productReservations.length} /></div><div className="dash-page-heading"><div className="admin-title"><WalletCards /><div><p>TERMINAL POS</p><h1>{section === "reservas" ? "Reservas de productos" : titles[section]}</h1></div></div><span className={`dash-status-pill ${shift ? "online" : "offline"}`}><i />{shift ? "Turno abierto" : "Turno cerrado"}</span></div>
         {error && <p className="admin-error">{error}</p>}{result && <div className="admin-message"><strong>Operación completada.</strong>{"receipt_id" in result && <Link href={`/comprobante/${String(result.receipt_id)}`}> Ver comprobante #{String(result.receipt_number)}</Link>}{Boolean(result.claim_code) && <span> Código: <b>{String(result.claim_code)}</b></span>}</div>}
         {!shift ? <OpenShift onSubmit={open} busy={busy} /> : <>
-          {section === "servicios" && <ServiceDashboard appointments={appointments} visitHistory={visitHistory} clients={clients} services={services} barbers={barbers} products={products} sales={sales} busy={busy} onSubmit={sell} />}
+          {section === "servicios" && <ServiceDashboard appointments={appointments} products={products} sales={sales} />}
           {section === "productos" && <ProductDashboard products={products} barbers={barbers} clients={clients} visitHistory={visitHistory} busy={busy} onSubmit={sell} />}
           {section === "reservas" && <ReservationDashboard reservations={productReservations} barbers={barbers} visitHistory={visitHistory} busy={busy} onCollect={collectReservation} timezone={businessTimezone} />}
           {section === "movimientos" && <DailyLedger movements={movements} shift={shift} operator={userEmail} busy={busy} onMovement={movement} onClose={close} workDate={workDate} timezone={businessTimezone} />}
@@ -206,24 +244,26 @@ function OpenShift({ onSubmit, busy }: { onSubmit: (event: FormEvent<HTMLFormEle
   return <section className="admin-panel cashier-welcome"><div className="cashier-orb"><LockKeyhole /></div><div className="cashier-welcome-copy"><p className="eyebrow">TERMINAL BLOQUEADA</p><h2>Abre un turno para comenzar.</h2><p>La apertura queda registrada en el libro diario. Los importes no se muestran en el dashboard operativo.</p></div><div className="cashier-welcome-action"><CashierWorkflowWindow title="Abrir turno" description="Registra el efectivo disponible al iniciar." triggerLabel="Abrir terminal" triggerIcon={<LockKeyhole />} size="compact"><form className="admin-form" onSubmit={onSubmit}><label>Monto inicial Bs<input name="opening" type="number" min="0" step="0.5" defaultValue="0" required /></label><label>Glosa de apertura<input name="notes" /></label><button type="submit" className="button button-dark wide" disabled={busy}>Confirmar apertura</button></form></CashierWorkflowWindow></div></section>;
 }
 
-function ServiceDashboard({ appointments, visitHistory, clients, services, barbers, products, sales, busy, onSubmit }: { appointments: Row[]; visitHistory: Row[]; clients: Row[]; services: Row[]; barbers: Row[]; products: Row[]; sales: Row[]; busy: boolean; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
+function ServiceDashboard({ appointments, products, sales }: { appointments: Row[]; products: Row[]; sales: Row[] }) {
   const stockUnits = products.reduce((total, product) => total + Number(product.stock ?? 0), 0);
   return <><div className="cashier-compact-status"><span><b>{appointments.length}</b> en cola</span><span><b>{sales.filter(sale => Boolean(sale.paid_at)).length}</b> procesadas</span></div>
     <section className="cashier-dashboard-tools" aria-label="Acciones de caja">
-      <CashierWorkflowWindow title="Cobrar servicio" description="Atención sin reserva previa. Busca al cliente, añade servicios y define el pago." triggerLabel="Cobrar servicio" triggerIcon={<Scissors />} triggerClassName="cashier-tool-card cashier-tool-cobrar" triggerContent={<><span className="cashier-tool-icon"><Scissors /></span><span className="cashier-tool-copy"><small>Atención directa</small><strong>Cobrar servicio</strong><span>Cliente, servicios y formas de pago</span></span><span className="cashier-tool-action" aria-hidden="true"><ArrowRight /></span></>} size="window" className="cashier-workflow-service-sale"><GroupedServiceSaleForm clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={onSubmit} /></CashierWorkflowWindow>
+      <Link href="/caja/cobrar-servicio" className="cashier-tool-card cashier-tool-cobrar" aria-label="Cobrar servicio">
+        <span className="cashier-tool-icon"><Scissors /></span><span className="cashier-tool-copy"><small>Atención directa</small><strong>Cobrar servicio</strong><span>Cliente, servicios y formas de pago</span></span><span className="cashier-tool-action" aria-hidden="true"><ArrowRight /></span>
+      </Link>
       <Link href="/caja/productos" className="cashier-tool-card cashier-tool-products" aria-label="Vender productos">
         <span className="cashier-tool-icon"><ShoppingBag /></span><span className="cashier-tool-copy"><small>Punto de venta</small><strong>Vender productos</strong><span>{products.length} productos · {stockUnits} unidades disponibles</span></span><span className="cashier-tool-action" aria-hidden="true"><ArrowRight /></span>
       </Link>
     </section>
-    <details className="admin-panel cashier-queue"><summary className="dash-list-head"><div><small>ACTUALIZACIÓN AUTOMÁTICA</small><h2>Cobros pendientes</h2></div><span className="cashier-queue-count">{appointments.length}</span><ReceiptText /></summary><p className="admin-help">Atenciones finalizadas que esperan revisión y pago.</p><div className="admin-list">{appointments.length ? appointments.map(appointment => <QueueItem key={appointment.id} appointment={appointment} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={onSubmit} />) : <p className="admin-help">No hay cobros pendientes. Puedes iniciar un cobro directo desde las tarjetas de arriba.</p>}</div></details></>;
+    <details className="admin-panel cashier-queue"><summary className="dash-list-head"><div><small>ACTUALIZACIÓN AUTOMÁTICA</small><h2>Cobros pendientes</h2></div><span className="cashier-queue-count">{appointments.length}</span><ReceiptText /></summary><p className="admin-help">Atenciones finalizadas que esperan revisión y pago.</p><div className="admin-list">{appointments.length ? appointments.map(appointment => <QueueItem key={appointment.id} appointment={appointment} />) : <p className="admin-help">No hay cobros pendientes. Puedes iniciar un cobro directo desde las tarjetas de arriba.</p>}</div></details></>;
 }
 
-function QueueItem({ appointment, clients, visitHistory, services, barbers, products, busy, onSubmit }: { appointment: Row; clients: Row[]; visitHistory: Row[]; services: Row[]; barbers: Row[]; products: Row[]; busy: boolean; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
+function QueueItem({ appointment }: { appointment: Row }) {
   const checkout = appointment.appointment_checkout_details as Row | Row[] | null;
   const details = Array.isArray(checkout) ? checkout[0] : checkout;
   const client = appointment.profiles as { full_name?: string } | null;
   const barber = appointment.barber_profiles as { display_name?: string } | null;
-  return <article><div><strong>{client?.full_name ?? "Cliente"} · {String(appointment.service_name_snapshot)}</strong><span>{barber?.display_name ?? "Peluquero"}{details?.notes ? ` · ${String(details.notes)}` : ""}</span></div><CashierWorkflowWindow title={`Cobrar a ${client?.full_name ?? "cliente"}`} description="Puedes corregir el servicio y añadir extras antes de confirmar." triggerLabel="Revisar y cobrar" triggerIcon={<ReceiptText />} size="window" className="cashier-workflow-service-sale"><GroupedServiceSaleForm appointment={appointment} checkout={details ?? null} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={onSubmit} /></CashierWorkflowWindow></article>;
+  return <article><div><strong>{client?.full_name ?? "Cliente"} · {String(appointment.service_name_snapshot)}</strong><span>{barber?.display_name ?? "Peluquero"}{details?.notes ? ` · ${String(details.notes)}` : ""}</span></div><Link className="cashier-queue-charge" href={`/caja/cobrar-servicio/${appointment.id}`}><ReceiptText /> Revisar y cobrar</Link></article>;
 }
 
 function ClientFields({ clients, mode, onModeChange, onClientChange, guestName, onGuestNameChange }: { clients: Row[]; mode: "new" | "existing"; onModeChange: (mode: "new" | "existing") => void; onClientChange: (id: string) => void; guestName: string; onGuestNameChange: (name: string) => void }) {
