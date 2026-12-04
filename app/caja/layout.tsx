@@ -1,6 +1,8 @@
-import "../admin/admin.css";
-import "./cashier.css";
+import "@/modules/panel/dashboard-base.css";
+import "@/modules/panel/overlays.css";
+import "@/modules/cashier/theme.css";
+import "@/modules/cashier/cashier.css";
 
 export default function CashierLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return children;
+  return <div data-ui-surface="cashier">{children}</div>;
 }

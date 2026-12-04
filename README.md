@@ -14,6 +14,21 @@ Sitio público y sistema de reservas de Barbería LEGEND CLUB, definidos a parti
 - Storage público con carga administrativa y optimización de imágenes en el navegador.
 - Apartado de productos durante 24 horas para clientes autenticados.
 
+## Organización de la aplicación
+
+`app/` contiene las rutas de Next.js. El grupo `app/(website)` organiza la web pública sin cambiar sus URLs. Las áreas operativas delegan su experiencia y estilos a módulos separados:
+
+- `modules/public-site`: tema y componentes visuales del sitio público.
+- `modules/booking`: pasos, confirmación y estilos del flujo de reserva compartidos con el detalle de citas.
+- `modules/administration`: administración, acceso y gestión del negocio.
+- `modules/cashier`: caja, ventas, cobros y liquidaciones.
+- `modules/barber`: agenda y herramientas de peluqueros.
+- `modules/client`: cuenta, citas, productos y perfil de clientes.
+- `modules/panel`: estructura y utilidades compartidas de los paneles operativos.
+- `apps/mobile`: aplicación React Native independiente; `modules/mobile/shared` conserva contratos compartidos.
+
+Cada superficie usa el atributo `data-ui-surface` para mantener sus estilos y colores dentro de su área. Los temas se definen en el módulo dueño de cada experiencia.
+
 Las imágenes iniciales son referencias externas de demostración. Las nuevas publicaciones del administrador se guardan optimizadas en Supabase Storage.
 
 ## Ejecutar localmente
@@ -27,7 +42,7 @@ Abrir `http://localhost:3000`.
 
 ## Diseño web de LEGEND CLUB
 
-Esta referencia describe la portada, los productos públicos, el acceso con Google, la reserva y las pantallas rediseñadas del cliente. Los valores base están en [app/globals.css](app/globals.css).
+Esta referencia describe la portada, los productos públicos, el acceso con Google, la reserva y las pantallas rediseñadas del cliente. Los colores públicos se definen en [modules/public-site/styles/public.css](modules/public-site/styles/public.css).
 
 | Uso | Variable | Color |
 | --- | --- | --- |
@@ -40,11 +55,11 @@ Esta referencia describe la portada, los productos públicos, el acceso con Goog
 | Bordes y divisores | `--public-line` | `#A3B0C33D` |
 
 - **Forma y tipografía.** Logotipo original, controles redondeados de alrededor de 10–12 px, tarjetas de 14–19 px y paneles amplios de 20–28 px. La portada combina títulos serif y texto sans serif. La reserva y el perfil usan títulos sans serif. El ticket usa números monoespaciados en el folio y el importe.
-- **Fondos y estados.** Las diagonales discretas y los arcos del flujo de reserva usan los mismos grises y naranjas con transparencia. En la reserva, el verde `#8ADDB1` indica confirmación y el rosa `#FFAAAA` indica errores. El ticket usa un panel oscuro con borde troquelado y divisores punteados. [Estilos de reserva](app/reservar/booking.css).
-- **Navegación.** Cabecera pública fija con transparencia y desenfoque. La línea ámbar `#FFB55C` señala la sección activa. [Estilos de navegación](components/site-header.css).
-- **Movimiento en la portada.** Las entradas se vuelven a reproducir cuando los bloques salen de pantalla y se vuelven a ver. Los títulos y las fotos se revelan con recortes y desplazamientos, las tarjetas del equipo se acomodan desde lados alternos y los precios pasan por dígitos aleatorios antes de fijarse en unos 800 ms. La foto de portada puede quedar fija mientras pasa el contenido. [Estilos de portada](app/home.css), [animaciones al desplazar](components/home-scroll-effects.tsx).
-- **Movimiento en la reserva.** Entradas cortas al cambiar de paso, desplazamiento al mostrar otra semana y ajuste de altura al cargar horarios. Al confirmar se dibuja el check verde, se muestra durante 1,6 s y después entra el ticket. Los efectos principales respetan el ajuste de movimiento reducido. [Estilos de reserva](app/reservar/booking.css), [confirmación](app/reservar/booking-success.tsx).
-- **Movimiento en todo el rediseño.** Para dar una pantalla por terminada, comprueba su entrada al abrirla y las transiciones de menús, ventanas y pestañas. Las animaciones al desplazar deben repetirse cuando la sección vuelva a entrar en vista. Revisa el resultado en escritorio y celular con y sin la preferencia de movimiento reducido. [Animaciones de Mi perfil](app/mi-cuenta/perfil/profile.css).
+- **Fondos y estados.** Las diagonales discretas y los arcos del flujo de reserva usan los mismos grises y naranjas con transparencia. En la reserva, el verde `#8ADDB1` indica confirmación y el rosa `#FFAAAA` indica errores. El ticket usa un panel oscuro con borde troquelado y divisores punteados. [Estilos de reserva](modules/booking/booking.css).
+- **Navegación.** Cabecera pública fija con transparencia y desenfoque. La línea ámbar `#FFB55C` señala la sección activa. [Estilos de navegación](modules/public-site/styles/site-header.css).
+- **Movimiento en la portada.** Las entradas se vuelven a reproducir cuando los bloques salen de pantalla y se vuelven a ver. Los títulos y las fotos se revelan con recortes y desplazamientos, las tarjetas del equipo se acomodan desde lados alternos y los precios pasan por dígitos aleatorios antes de fijarse en unos 800 ms. La foto de portada puede quedar fija mientras pasa el contenido. [Estilos de portada](modules/public-site/styles/home.css), [animaciones al desplazar](components/home-scroll-effects.tsx).
+- **Movimiento en la reserva.** Entradas cortas al cambiar de paso, desplazamiento al mostrar otra semana y ajuste de altura al cargar horarios. Al confirmar se dibuja el check verde, se muestra durante 1,6 s y después entra el ticket. Los efectos principales respetan el ajuste de movimiento reducido. [Estilos de reserva](modules/booking/booking.css), [confirmación](modules/booking/booking-success.tsx).
+- **Movimiento en todo el rediseño.** Para dar una pantalla por terminada, comprueba su entrada al abrirla y las transiciones de menús, ventanas y pestañas. Las animaciones al desplazar deben repetirse cuando la sección vuelva a entrar en vista. Revisa el resultado en escritorio y celular con y sin la preferencia de movimiento reducido. [Animaciones de Mi perfil](modules/client/styles/perfil/profile.css).
 - **Diseño adaptable.** Tarjetas centradas y columnas aprovechables en escritorio. En pantallas estrechas se apilan las secciones y se conservan los botones cómodos de pulsar. El perfil ofrece los temas Sistema, Claro y Oscuro. El tema claro del perfil usa fondo `#F2EFEB`, paneles `#FFFDF9` y acento `#A34520`. [Estilos del perfil](app/mi-cuenta/perfil/profile.css).
 
 ### Lista de rediseño

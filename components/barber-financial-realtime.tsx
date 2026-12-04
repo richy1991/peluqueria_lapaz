@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 export function BarberFinancialRealtime({ barberId }: { barberId?: string }) {
   const router = useRouter();
 
+  // La limpieza quita el canal, el listener de visibilidad y el timer de refresh.
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup
   useEffect(() => {
     const supabase = createClient();
     let refreshTimer: number | undefined;

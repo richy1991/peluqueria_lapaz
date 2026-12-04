@@ -18,6 +18,8 @@ export default function ClientNotificationsScreen() {
   const { session } = useSession();
   const insets = useSafeAreaInsets();
   const headerHeight = insets.top + 76;
+  // Las operaciones quedan restringidas a la fila de auth.uid() por las políticas RLS.
+  // react-doctor-disable-next-line react-doctor/supabase-client-owned-authz-field
   const userId = session?.user.id ?? '';
   const [message, setMessage] = useState('');
   const [busyId, setBusyId] = useState('');

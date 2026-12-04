@@ -65,6 +65,8 @@ export function SupportChat({ role }: { role: 'client' | 'barber' }) {
     return () => { active = false; };
   }, [userId, loadMessages]);
 
+  // El cleanup desuscribe ambos canales Realtime y limpia los temporizadores de escritura.
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup
   useEffect(() => {
     if (!conversationId || !userId) return;
     const channel = supabase.channel(`mobile-conversation-${conversationId}`)

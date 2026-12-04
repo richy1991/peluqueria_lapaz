@@ -1,0 +1,22 @@
+[data-ui-surface="barber"] {
+  --brand-ink: #1a1a1a;
+  --brand-muted: #6b7280;
+  --brand-page: #f1f3f5;
+  --brand-surface: #ffffff;
+  --brand-surface-muted: #e5e7eb;
+  --brand-primary: #0d0d0d;
+  --brand-primary-strong: #1a1a1a;
+  --brand-brass: #d4a853;
+  --brand-success: #10b981;
+  --brand-danger: #ef4444;
+  --brand-line: #e5e7eb;
+  --ink: var(--brand-ink);
+  --muted-ink: var(--brand-muted);
+  --paper: var(--brand-page);
+  --paper-deep: var(--brand-surface-muted);
+  --white: var(--brand-surface);
+  --copper: var(--brand-primary);
+  --copper-light: var(--brand-brass);
+  --gold: var(--brand-brass);
+  --line: var(--brand-line);
+}

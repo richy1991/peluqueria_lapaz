@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { Bell, BellRing } from 'lucide-react-native';
@@ -19,6 +19,8 @@ export default function ClientNotificationSettingsScreen() {
   const { session } = useSession();
   const insets = useSafeAreaInsets();
   const headerHeight = insets.top + 76;
+  // Supabase RLS valida user_id contra auth.uid() en lectura y escritura.
+  // react-doctor-disable-next-line react-doctor/supabase-client-owned-authz-field
   const userId = session?.user.id ?? '';
   const [preferences, setPreferences] = useState(defaultPreferences);
   const [message, setMessage] = useState('');

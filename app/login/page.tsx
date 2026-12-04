@@ -11,6 +11,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = safeAuthPath(params.next);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  // safeAuthPath allowlists local paths; next.config.ts blocks framing with frame-ancestors 'none'.
+  // react-doctor-disable-next-line react-doctor/clickjacking-redirect-risk
   if (user) redirect(next);
   return <LoginForm next={next} initialError={params.auth_error ?? ""} />;
 }

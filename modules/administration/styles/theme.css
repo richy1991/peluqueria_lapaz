@@ -1,0 +1,32 @@
+[data-ui-surface="admin"] {
+  --brand-ink: #191715;
+  --brand-muted: #716961;
+  --brand-page: #f1f3f5;
+  --brand-surface: #ffffff;
+  --brand-surface-muted: #f6f7f8;
+  --brand-primary: #813847;
+  --brand-primary-strong: #632936;
+  --brand-brass: #bc9256;
+  --brand-success: #47745c;
+  --brand-danger: #b54747;
+  --brand-line: rgba(46, 37, 30, .14);
+  --public-ink: #10131b;
+  --public-surface: #191f2a;
+  --public-card: #222a36;
+  --public-raised: #293341;
+  --public-text: #f6f2eb;
+  --public-muted: #c3c7cf;
+  --public-accent: #ff9b66;
+  --public-action: #ff7938;
+  --public-action-hover: #ff9258;
+  --public-line: #a3b0c33d;
+  --ink: var(--brand-ink);
+  --muted-ink: var(--brand-muted);
+  --paper: var(--brand-page);
+  --paper-deep: var(--brand-surface-muted);
+  --white: var(--brand-surface);
+  --copper: var(--brand-primary);
+  --copper-light: var(--brand-brass);
+  --gold: #a8793c;
+  --line: var(--brand-line);
+}

@@ -20,10 +20,10 @@ type PanelBottomNavigationProps = {
 
 /** Gives the selected tab immediate feedback while the route transition is pending. */
 export function PanelBottomNavigation({ items, activeId, className, ariaLabel, replace = false }: PanelBottomNavigationProps) {
-  const [visualActiveId, setVisualActiveId] = useState(activeId);
+  const [optimisticActive, setOptimisticActive] = useState<{ routeId: string; itemId: string } | null>(null);
+  const visualActiveId = optimisticActive?.routeId === activeId ? optimisticActive.itemId : activeId;
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => setVisualActiveId(activeId), [activeId]);
 
   useLayoutEffect(() => {
     const nav = navRef.current;
@@ -60,8 +60,8 @@ export function PanelBottomNavigation({ items, activeId, className, ariaLabel, r
         aria-label={item.label}
         aria-current={activeId === item.id ? "page" : undefined}
         className={active ? "active" : ""}
-        onPointerDown={() => setVisualActiveId(item.id)}
-        onFocus={() => setVisualActiveId(item.id)}
+        onPointerDown={() => setOptimisticActive({ routeId: activeId, itemId: item.id })}
+        onFocus={() => setOptimisticActive({ routeId: activeId, itemId: item.id })}
       >
         {item.icon}<span>{item.label}</span><i aria-hidden="true" />
       </Link>;

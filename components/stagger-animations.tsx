@@ -34,7 +34,7 @@ export function StaggerContainer({ children, className }: StaggerContainerProps)
         const fragment = child as ReactElement<{ children?: ReactNode }>;
         return cloneElement(fragment, undefined, addStagger(fragment.props.children));
       }
-      return <StaggerItem key={child.key ?? index} index={index++}>{child}</StaggerItem>;
+      return <StaggerItem index={index++}>{child}</StaggerItem>;
     });
   }
 

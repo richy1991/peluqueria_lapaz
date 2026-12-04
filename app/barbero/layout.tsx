@@ -1,4 +1,6 @@
-import "../admin/admin.css";
-import "../../modules/mobile/barber/barber.css";
+import "@/modules/panel/dashboard-base.css";
+import "@/modules/panel/overlays.css";
+import "@/modules/barber/styles/theme.css";
+import "@/modules/barber/styles/barber.css";
 
-export default function BarberLayout({children}:Readonly<{children:React.ReactNode}>){return children;}
+export default function BarberLayout({children}:Readonly<{children:React.ReactNode}>){return <div data-ui-surface="barber">{children}</div>;}

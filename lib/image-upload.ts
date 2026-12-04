@@ -13,6 +13,8 @@ function isSupportedImage(file: File) {
 }
 
 async function loadImageForCanvas(file: File): Promise<HTMLImageElement> {
+  // La URL se libera al fallar aquí o mediante dispose cuando termina el procesamiento del canvas.
+  // react-doctor-disable-next-line react-doctor/no-create-object-url-without-revoke
   const url = URL.createObjectURL(file);
   try {
     const image = new Image();

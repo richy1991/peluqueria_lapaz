@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, ExternalLink, Smartphone } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const ANDROID_APK_URL = "https://github.com/richy1991/peluqueria_lapaz/releases/latest/download/legend-club-android.apk";
 
@@ -41,7 +41,7 @@ export function InstallAppButton({ compact = false, androidApk = false }: { comp
   // Keep the first browser render in sync with the server before reading the platform.
   const canReadBrowser = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const { platform, iosBrowser, isXiaomi, installed } = canReadBrowser ? getInstallContext() : defaultInstallContext;
-  const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
+  const installEventRef = useRef<InstallPromptEvent | null>(null);
   const [installedInSession, setInstalledInSession] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [message, setMessage] = useState("");
@@ -49,11 +49,11 @@ export function InstallAppButton({ compact = false, androidApk = false }: { comp
   useEffect(() => {
     const onBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
-      setInstallEvent(event as InstallPromptEvent);
+      installEventRef.current = event as InstallPromptEvent;
     };
     const onInstalled = () => {
       setInstalledInSession(true);
-      setInstallEvent(null);
+      installEventRef.current = null;
     };
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
     window.addEventListener("appinstalled", onInstalled);
@@ -64,6 +64,7 @@ export function InstallAppButton({ compact = false, androidApk = false }: { comp
   }, []);
 
   async function install() {
+    const installEvent = installEventRef.current;
     if (!installEvent) {
       setShowHelp(true);
       return;
@@ -77,7 +78,7 @@ export function InstallAppButton({ compact = false, androidApk = false }: { comp
       setMessage("El navegador no pudo abrir el diálogo. Usa las instrucciones de instalación.");
       setShowHelp(true);
     } finally {
-      setInstallEvent(null);
+      installEventRef.current = null;
     }
   }
 

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { AdminPageContent } from "../admin-page-content";
+import { AdminPageContent } from "@/modules/administration";
 
 export const dynamic = "force-dynamic";
 

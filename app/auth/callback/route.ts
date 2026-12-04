@@ -50,6 +50,8 @@ export async function GET(request: NextRequest) {
   if (!destination && process.env.NODE_ENV === "development") {
     console.warn("[Google OAuth] callback:", /^[a-zA-Z0-9_]+$/.test(failure) ? failure : "auth_error");
   }
+  // destination uses safeAuthPath; global frame-ancestors 'none' prevents framing privileged screens.
+  // react-doctor-disable-next-line react-doctor/clickjacking-redirect-risk
   const response = NextResponse.redirect(destination ?? googleErrorUrl(next, origin, message), 303);
   response.headers.set("Cache-Control", "no-store");
   for (const cookie of [googleReturnCookie, googleFlowCookie]) {

@@ -1,5 +1,4 @@
-import { ClientAccountView } from "@/modules/mobile/client";
-import "./client-points.css";
+import { ClientAccountView } from "@/modules/client";
 
 export const dynamic = "force-dynamic";
 

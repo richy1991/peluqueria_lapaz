@@ -3,10 +3,9 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, Clock3, PackageCheck, Scissors, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { PublicHomeLink } from "@/components/public-home-link";
-import { ClientSecondaryPage } from "@/modules/mobile/client/client-secondary-page";
+import { ClientSecondaryPage } from "@/modules/client/client-secondary-page";
 import { DEFAULT_BUSINESS_TIMEZONE } from "@/lib/business-hours";
 import { createClient } from "@/lib/supabase/server";
-import "./history.css";
 
 export const dynamic = "force-dynamic";
 

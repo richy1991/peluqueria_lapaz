@@ -38,7 +38,7 @@ export default function ClientGalleryScreen() {
             <View style={styles.images}>
               {paths.slice(0, 3).map((path, index) => {
                 const uri = publicMediaUrl(path);
-                return uri ? <Image key={`${path}-${index}`} source={{ uri }} alt={`${post.title}, foto ${index + 1}`} style={styles.image} /> : <View key={`${path}-${index}`} style={styles.imagePlaceholder}><Scissors size={24} color={palette.gold} /></View>;
+                return uri ? <Image key={path} source={{ uri }} alt={`${post.title}, foto ${index + 1}`} style={styles.image} /> : <View key={path} style={styles.imagePlaceholder}><Scissors size={24} color={palette.gold} /></View>;
               })}
             </View>
             {post.description ? <Text style={styles.description}>{post.description}</Text> : null}

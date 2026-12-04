@@ -1,22 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createClient } from "@/lib/supabase/client";
+
+const permissionChangeEvent = "legend:push-permission-change";
+const subscribeToPushSupport = () => () => {};
+const getPushSupport = () => typeof window !== "undefined" && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
+const subscribeToPushPermission = (notify: () => void) => {
+  window.addEventListener("focus", notify);
+  window.addEventListener(permissionChangeEvent, notify);
+  document.addEventListener("visibilitychange", notify);
+  return () => {
+    window.removeEventListener("focus", notify);
+    window.removeEventListener(permissionChangeEvent, notify);
+    document.removeEventListener("visibilitychange", notify);
+  };
+};
+const getPushPermission = (): NotificationPermission | "unsupported" =>
+  typeof window !== "undefined" && "Notification" in window ? Notification.permission : "unsupported";
 
 export function PushNotificationSetup({ userId }: { userId: string }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [supported, setSupported] = useState(false);
-  const [permission, setPermission] = useState<NotificationPermission | "unsupported">("unsupported");
+  const supported = useSyncExternalStore(subscribeToPushSupport, getPushSupport, () => false);
+  const permission = useSyncExternalStore(subscribeToPushPermission, getPushPermission, () => "unsupported");
   const [subscribed, setSubscribed] = useState(false);
 
   useEffect(() => {
-    const available = "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
-    setSupported(available);
-    if (!available) return;
-    setPermission(Notification.permission);
-    void navigator.serviceWorker.getRegistration().then(registration => registration?.pushManager.getSubscription()).then(subscription => setSubscribed(Boolean(subscription)));
-  }, []);
+    if (!supported) return;
+    let active = true;
+    void navigator.serviceWorker.getRegistration()
+      .then(registration => registration?.pushManager.getSubscription())
+      .then(subscription => { if (active) setSubscribed(Boolean(subscription)); })
+      .catch(() => { if (active) setSubscribed(false); });
+    return () => { active = false; };
+  }, [supported]);
 
   async function enable() {
     if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
@@ -26,7 +44,7 @@ export function PushNotificationSetup({ userId }: { userId: string }) {
     setBusy(true);
     try {
       const permission = await Notification.requestPermission();
-      setPermission(permission);
+      window.dispatchEvent(new Event(permissionChangeEvent));
       if (permission !== "granted") {
         setMessage("No se concedió el permiso. Puedes habilitarlo desde los ajustes del navegador.");
         return;

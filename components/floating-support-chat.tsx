@@ -74,6 +74,8 @@ export function FloatingSupportChat() {
   const messagesRef = useRef<HTMLDivElement>(null);
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
   const composeRef = useRef<HTMLFormElement>(null);
+  const focusFrameRef = useRef<number | null>(null);
+  const focusTimerRef = useRef<number | null>(null);
   const typingChannelRef = useRef<RealtimeChannel | null>(null);
   const typingStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const peerTypingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -102,17 +104,27 @@ export function FloatingSupportChat() {
   useEffect(() => { userIdRef.current = userId; }, [userId]);
   useEffect(() => { supportRef.current = support; }, [support]);
   useEffect(() => { conversationsRef.current = conversations; }, [conversations]);
+  useEffect(() => () => {
+    if (focusFrameRef.current !== null) window.cancelAnimationFrame(focusFrameRef.current);
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+  }, []);
 
   const focusMessageInput = useCallback((delay = 0) => {
     const focus = () => {
+      focusFrameRef.current = null;
       const input = messageInputRef.current;
       if (!input || input.disabled || !selectedRef.current) return;
       input.focus({ preventScroll: true });
       const length = input.value.length;
       input.setSelectionRange(length, length);
     };
-    window.requestAnimationFrame(focus);
-    if (delay > 0) window.setTimeout(focus, delay);
+    if (focusFrameRef.current !== null) window.cancelAnimationFrame(focusFrameRef.current);
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    focusFrameRef.current = window.requestAnimationFrame(focus);
+    if (delay > 0) focusTimerRef.current = window.setTimeout(() => {
+      focusTimerRef.current = null;
+      focus();
+    }, delay);
   }, []);
 
   const unlockAudio = useCallback(async () => {
@@ -334,33 +346,41 @@ export function FloatingSupportChat() {
     if (!target || !body) return;
     setBusy(true);
     setError("");
-    const { error: sendError } = await supabase.rpc("send_chat_message", {
-      target_conversation: target,
-      message_body: body,
-    });
-    setBusy(false);
-    if (sendError) {
-      setError(sendError.message);
-      return;
+    try {
+      const { error: sendError } = await supabase.rpc("send_chat_message", {
+        target_conversation: target,
+        message_body: body,
+      });
+      if (sendError) {
+        setError(sendError.message);
+        return;
+      }
+      setDraft("");
+      void typingChannelRef.current?.send({
+        type: "broadcast",
+        event: "typing",
+        payload: { userId: userIdRef.current, typing: false },
+      });
+      // El mensaje llega por WebSocket; no hace falta volver a descargarlo.
+      focusMessageInput(80);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "No se pudo enviar el mensaje.");
+    } finally {
+      setBusy(false);
     }
-    setDraft("");
-    void typingChannelRef.current?.send({
-      type: "broadcast",
-      event: "typing",
-      payload: { userId: userIdRef.current, typing: false },
-    });
-    // El mensaje se incorpora desde el evento WebSocket; no se vuelve a
-    // descargar toda la conversación después de cada envío.
-    focusMessageInput(80);
   }
 
+  // El cleanup de este efecto libera el canal mediante supabase.removeChannel.
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup
   useEffect(() => {
     if (!userId) return;
+    let active = true;
     hasRealtimeSubscriptionRef.current = false;
-    void Promise.resolve().then(() => setConnectionState("connecting"));
+    void Promise.resolve().then(() => { if (active) setConnectionState("connecting"); });
     const channel = supabase
       .channel(`support-inbox-${userId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, async (payload) => {
+        if (!active) return;
         const row = (payload.eventType === "DELETE" ? payload.old : payload.new) as Partial<ChatMessage>;
         const conversationId = String(row.conversation_id ?? "");
         if (!conversationId) return;
@@ -389,6 +409,7 @@ export function FloatingSupportChat() {
               : [...current, row as ChatMessage]);
             if (openRef.current && document.visibilityState === "visible") {
               await markConversationRead(conversationId);
+              if (!active) return;
             } else if (incoming) {
               setUnreadByConversation((current) => ({ ...current, [conversationId]: (current[conversationId] ?? 0) + 1 }));
             }
@@ -400,6 +421,7 @@ export function FloatingSupportChat() {
         }
       })
       .subscribe((status) => {
+        if (!active) return;
         if (status === "SUBSCRIBED") {
           const reconnected = hasRealtimeSubscriptionRef.current;
           hasRealtimeSubscriptionRef.current = true;
@@ -408,6 +430,7 @@ export function FloatingSupportChat() {
             // Tras recuperar el socket, se consulta una sola vez para cubrir
             // cualquier evento ocurrido mientras no hubo conexión.
             void refreshIndex(false).then((rows) => {
+              if (!active) return;
               const target = selectedRef.current;
               if (target && rows.some((item) => item.id === target)) void loadMessages(target, true);
             });
@@ -419,11 +442,14 @@ export function FloatingSupportChat() {
         }
       });
     return () => {
+      active = false;
       hasRealtimeSubscriptionRef.current = false;
       void supabase.removeChannel(channel);
     };
   }, [loadMessages, markConversationRead, playIncomingSound, refreshIndex, supabase, userId]);
 
+  // El cleanup libera el canal y limpia el timer de escritura.
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup
   useEffect(() => {
     if (!open || !selected || !userId) return;
     const channel = supabase
@@ -625,7 +651,7 @@ export function FloatingSupportChat() {
   return (
     <>
       {!open && (
-        <button className="support-fab" onClick={initialize} aria-label={unreadTotal ? `Abrir chat, ${unreadTotal} mensajes sin leer` : "Abrir atención al cliente"}>
+        <button type="button" className="support-fab" onClick={initialize} aria-label={unreadTotal ? `Abrir chat, ${unreadTotal} mensajes sin leer` : "Abrir atención al cliente"}>
           <MessageCircle />
           {unreadTotal > 0 ? <b className="support-unread-badge">{badgeValue(unreadTotal)}</b> : <i />}
         </button>
@@ -651,7 +677,7 @@ export function FloatingSupportChat() {
               <span className={peerTyping ? "is-typing" : ""}><i /> {peerTyping ? "Escribiendo…" : connectionLabel}</span>
             </div>
             {support && selected && (
-              <button
+              <button type="button"
                 className="support-history"
                 onClick={() => { selectedRef.current = null; setSelected(null); setPeerTyping(false); }}
                 aria-label="Abrir conversaciones recientes"
@@ -661,7 +687,7 @@ export function FloatingSupportChat() {
                 {unreadTotal > 0 && <b>{badgeValue(unreadTotal)}</b>}
               </button>
             )}
-            <button className="support-close" onClick={() => setOpen(false)} aria-label="Cerrar chat" title="Cerrar"><X /></button>
+            <button type="button" className="support-close" onClick={() => setOpen(false)} aria-label="Cerrar chat" title="Cerrar"><X /></button>
           </header>
 
           {loading ? (
@@ -672,13 +698,13 @@ export function FloatingSupportChat() {
             <div className="support-layout">
               {support && (
                 <aside className={selected ? "has-selection" : ""}>
-                  <div className="support-search"><Search /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar contacto" /></div>
+                  <div className="support-search"><Search /><input aria-label="Buscar contacto" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar contacto" /></div>
                   <small>CONVERSACIONES</small>
                   {filtered.map((item) => {
                     const name = displayName(item);
                     const unread = unreadByConversation[item.id] ?? 0;
                     return (
-                      <button className={item.id === selected ? "active" : ""} key={item.id} onClick={() => choose(item.id)}>
+                      <button type="button" className={item.id === selected ? "active" : ""} key={item.id} onClick={() => choose(item.id)}>
                         <span>{name.slice(0, 2).toUpperCase()}</span>
                         <div><strong>{name}</strong><small>{item.status === "open" ? "Conversación activa" : "Cerrada"}</small></div>
                         <span className="support-conversation-meta">
@@ -696,7 +722,7 @@ export function FloatingSupportChat() {
                 {selected ? (
                   <>
                     <div className="support-contact">
-                      {support && <button onClick={() => { selectedRef.current = null; setSelected(null); setPeerTyping(false); }} aria-label="Volver a conversaciones"><ArrowLeft /></button>}
+                      {support && <button type="button" onClick={() => { selectedRef.current = null; setSelected(null); setPeerTyping(false); }} aria-label="Volver a conversaciones"><ArrowLeft /></button>}
                       <span className="support-contact-avatar">{contactInitials}</span>
                       <div>
                         <strong>{contactName}</strong>
@@ -747,7 +773,7 @@ export function FloatingSupportChat() {
                         aria-label="Mensaje"
                         required
                       />
-                      <button className="support-send" disabled={busy || !draft.trim()} aria-label="Enviar mensaje"><Send /></button>
+                      <button type="submit" className="support-send" disabled={busy || !draft.trim()} aria-label="Enviar mensaje"><Send /></button>
                     </form>
                     {error && <small className="support-error">{error}</small>}
                   </>

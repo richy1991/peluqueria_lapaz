@@ -1,4 +1,4 @@
-import { BarberView } from "@/modules/mobile/barber";
+import { BarberView } from "@/modules/barber";
 
 export default function BarberProfilePage() {
   return <BarberView section="perfil" />;

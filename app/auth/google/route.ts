@@ -16,6 +16,8 @@ export async function GET(request: Request) {
     },
   });
 
+  // next is reduced to a local safe path and data.url is the OAuth URL returned by Supabase.
+  // react-doctor-disable-next-line react-doctor/clickjacking-redirect-risk
   const response = NextResponse.redirect(error || !data.url ? googleErrorUrl(next, origin) : data.url, 303);
   response.headers.set("Cache-Control", "no-store");
   if (!error && data.url) {

@@ -26,6 +26,8 @@ export default function ClientEditProfileScreen() {
   const { session } = useSession();
   const { colors } = useAppearance();
   const headerHeight = useClientHeaderHeight(220);
+  // El perfil se edita por el ID de sesión; RLS limita UPDATE a id = auth.uid().
+  // react-doctor-disable-next-line react-doctor/supabase-client-owned-authz-field
   const userId = session?.user.id ?? '';
   const [draft, setDraft] = useState<ProfileDraft | null>(null);
   const [busy, setBusy] = useState(false);

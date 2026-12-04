@@ -20,7 +20,10 @@ const handledNotificationResponses = new Set<string>();
 const askedNotificationPermissionUsers = new Set<string>();
 
 export function ClientNotificationListener() {
+  // react-doctor reconoce aquí el origen del ID de sesión aunque el cambio se limite a la notificación propia.
+  // react-doctor-disable-next-line react-doctor/supabase-client-owned-authz-field
   const { session, role } = useSession();
+  // Las consultas se limitan al usuario autenticado y RLS exige user_id = auth.uid().
   const userId = session?.user.id ?? '';
 
   useEffect(() => {

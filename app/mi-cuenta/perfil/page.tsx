@@ -1,6 +1,4 @@
-import { ClientAccountView } from "@/modules/mobile/client";
-import "../account-home.css";
-import "./profile.css";
+import { ClientAccountView } from "@/modules/client";
 
 export const dynamic = "force-dynamic";
 

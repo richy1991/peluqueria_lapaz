@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, UserRoundPen } from "lucide-react";
-import { EditProfileForm } from "@/modules/mobile/client/edit-profile-form";
-import { ClientSecondaryPage } from "@/modules/mobile/client/client-secondary-page";
+import { EditProfileForm } from "@/modules/client/edit-profile-form";
+import { ClientSecondaryPage } from "@/modules/client/client-secondary-page";
 import { createClient } from "@/lib/supabase/server";
-import "./edit-profile.css";
 
 export const dynamic = "force-dynamic";
 

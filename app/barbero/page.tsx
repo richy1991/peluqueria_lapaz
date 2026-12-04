@@ -1,4 +1,4 @@
-import { BarberView } from "@/modules/mobile/barber";
+import { BarberView } from "@/modules/barber";
 
 export const dynamic = "force-dynamic";
 

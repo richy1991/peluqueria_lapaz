@@ -1,0 +1,32 @@
+[data-ui-surface="cashier"] {
+  --brand-ink: #282524;
+  --brand-muted: #746c68;
+  --brand-page: #f2efeb;
+  --brand-surface: #fffdfa;
+  --brand-surface-muted: #f8f4f0;
+  --brand-primary: #963b4a;
+  --brand-primary-strong: #843744;
+  --brand-brass: #bd7955;
+  --brand-success: #357858;
+  --brand-danger: #a33b3b;
+  --brand-line: rgba(57, 43, 38, .13);
+  --public-ink: #282524;
+  --public-surface: #fffdfa;
+  --public-card: #f8f4f0;
+  --public-raised: #f1e8e4;
+  --public-text: #282524;
+  --public-muted: #746c68;
+  --public-accent: #963b4a;
+  --public-action: #bd7955;
+  --public-action-hover: #a96443;
+  --public-line: rgba(57, 43, 38, .13);
+  --ink: var(--brand-ink);
+  --muted-ink: var(--brand-muted);
+  --paper: var(--brand-page);
+  --paper-deep: var(--brand-surface-muted);
+  --white: var(--brand-surface);
+  --copper: var(--brand-primary);
+  --copper-light: var(--brand-brass);
+  --gold: #a8793c;
+  --line: var(--brand-line);
+}

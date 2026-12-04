@@ -1,0 +1,24 @@
+/* Shared panel overlays; role palettes live in each domain module. */
+
+
+/* Floating support chat - ensure client/mobile positioning matches admin */
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-floating-tools{position:fixed;z-index:150;right:22px;bottom:22px;display:flex;align-items:flex-end;gap:11px}
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-floating-tools>details{position:relative}
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .support-fab{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;cursor:pointer}
+
+/* Mobile: make support window fit visual viewport using variables set by JS */
+@media (max-width:720px){
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .support-window, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .support-client{
+    position:fixed;
+    inset:var(--support-modal-top,0) auto auto var(--support-modal-left,0)!important;
+    left:var(--support-modal-left,0)!important;right:auto!important;bottom:auto!important;
+    width:var(--support-modal-width,100vw)!important;min-width:0!important;max-width:none!important;
+    height:var(--support-modal-height,100dvh)!important;min-height:0!important;max-height:none!important;
+    z-index:300!important;transform:none!important;border-radius:0;
+  }
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .support-layout{grid-template-columns:1fr}
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .support-agent .support-thread{display:none}
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .support-agent .support-layout>aside.has-selection{display:none}
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .support-agent .support-layout>aside.has-selection+.support-thread{display:grid}
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-client-shell{padding-bottom:78px}
+}

@@ -1,8 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { formatBookingDateTime } from "@/lib/business-time";
 import { createClient } from "@/lib/supabase/server";
-import { BookingReceipt } from "@/app/reservar/booking-success";
-import "@/app/reservar/booking.css";
+import { BookingReceipt } from "@/modules/booking/booking-success";
 
 export default async function AppointmentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

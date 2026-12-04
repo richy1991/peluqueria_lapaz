@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { Bell, Smartphone } from "lucide-react";
 import { PushNotificationSetup } from "@/components/push-notification-setup";
 import { createClient } from "@/lib/supabase/server";
-import { ClientSecondaryPage } from "@/modules/mobile/client/client-secondary-page";
-import { PreferencesForm } from "@/modules/mobile/client/preferences-form";
+import { ClientSecondaryPage } from "@/modules/client/client-secondary-page";
+import { PreferencesForm } from "@/modules/client/preferences-form";
 
 export const dynamic = "force-dynamic";
 

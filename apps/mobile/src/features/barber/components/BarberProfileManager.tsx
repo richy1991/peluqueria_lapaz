@@ -158,7 +158,7 @@ export function BarberProfileManager({ view }: { view: 'profile' | 'gallery' }) 
               <Pressable style={[styles.choiceButton, { backgroundColor: sourceType === 'reference' ? colors.accentSoft : colors.glassRaised, borderColor: sourceType === 'reference' ? colors.accent : colors.glassBorder }]} onPress={() => setSourceType('reference')}><Text style={[styles.choiceText, { color: sourceType === 'reference' ? colors.accent : colors.muted }]}>Referencia</Text></Pressable>
             </View>
             {sourceType === 'reference' ? <TextField label="Enlace de la fuente" value={sourceUrl} onChangeText={setSourceUrl} autoCapitalize="none" keyboardType="url" placeholder="https://…" /> : <SwitchRow label="Tengo autorización del cliente" value={clientConsent} onValueChange={setClientConsent} description="Necesario para compartir trabajos propios." />}
-            {galleryImages.length ? <View style={styles.selectedImages}>{galleryImages.map((image, index) => <Image key={`${image.uri}-${index}`} source={{ uri: image.uri }} alt={`Imagen seleccionada ${index + 1}`} style={styles.selectedImage} />)}</View> : null}
+            {galleryImages.length ? <View style={styles.selectedImages}>{galleryImages.map((image, index) => <Image key={image.uri} source={{ uri: image.uri }} alt={`Imagen seleccionada ${index + 1}`} style={styles.selectedImage} />)}</View> : null}
             <ActionButton label={galleryImages.length ? `Cambiar imágenes (${galleryImages.length})` : 'Elegir imágenes · máximo 3'} icon={Images} tone="secondary" onPress={() => void chooseGalleryImages()} />
             <ActionButton label="Publicar en la galería" loading={busy} onPress={() => void publishGallery()} />
           </Card>
