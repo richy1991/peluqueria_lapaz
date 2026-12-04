@@ -154,7 +154,6 @@ export function CashierPanel(props: Props) {
     }, form);
     if (response) {
       setResult(response as Record<string, unknown>);
-      dispatchDashboardSuccess("Cobro registrado y comprobante generado."); router.refresh();
     }
   }
 
@@ -212,16 +211,8 @@ export function CashierPanel(props: Props) {
               <div className="cashier-workflow-message-stack">
                 {error && <p className="cashier-workflow-error" role="alert">{error}</p>}
               </div>
-              {result ? <section className="cashier-sale-complete" role="status">
-                <span className="cashier-sale-complete-icon"><Check aria-hidden="true" /></span>
-                <h2>Cobro registrado</h2>
-                <p>El pago quedó registrado. Puedes revisar el comprobante o volver a Caja para continuar.</p>
-                {Boolean(result.claim_code) && <p className="cashier-sale-claim">Código de compra: <strong>{String(result.claim_code)}</strong></p>}
-                <div className="cashier-sale-complete-actions">
-                  {"receipt_id" in result && <Link className="primary" href={`/comprobante/${String(result.receipt_id)}`}>Ver comprobante #{String(result.receipt_number)}</Link>}
-                  <Link href="/caja">Volver a Caja</Link>
-                </div>
-              </section> : !shift ? <OpenShift onSubmit={open} busy={busy} /> : <GroupedServiceSaleForm appointment={appointment ?? undefined} customerMode={customerMode} onCustomerModeChange={changeCustomerMode} clientId={clientId} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} benefitMode={benefitMode} onBenefitModeChange={setBenefitMode} checkout={checkout} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={sell} />}
+              {!shift ? <OpenShift onSubmit={open} busy={busy} /> : <GroupedServiceSaleForm appointment={appointment ?? undefined} customerMode={customerMode} onCustomerModeChange={changeCustomerMode} clientId={clientId} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} benefitMode={benefitMode} onBenefitModeChange={setBenefitMode} checkout={checkout} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={sell} />}
+              {result && <CashierSaleCompleteDialog result={result} />}
             </div>
           </main>
         </div>
@@ -244,6 +235,32 @@ export function CashierPanel(props: Props) {
       </section>
     </div>
   </main>;
+}
+
+function CashierSaleCompleteDialog({ result }: { result: Record<string, unknown> }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = `cashier-sale-complete-title-${useId().replace(/:/g, "")}`;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector<HTMLAnchorElement>("a")?.focus();
+    return () => { if (dialog.open) dialog.close(); };
+  }, []);
+
+  return <dialog ref={dialogRef} className="cashier-sale-complete-dialog" aria-modal="true" aria-labelledby={titleId} onCancel={event => event.preventDefault()}>
+    <section className="cashier-sale-complete" role="status">
+      <span className="cashier-sale-complete-icon"><Check aria-hidden="true" /></span>
+      <h2 id={titleId}>Cobro registrado</h2>
+      <p>El pago quedó registrado. Puedes revisar el comprobante o volver a Caja para continuar.</p>
+      {Boolean(result.claim_code) && <p className="cashier-sale-claim">Código de compra: <strong>{String(result.claim_code)}</strong></p>}
+      <div className="cashier-sale-complete-actions">
+        {"receipt_id" in result && <Link className="primary" href={`/comprobante/${String(result.receipt_id)}`}>Ver comprobante #{String(result.receipt_number)}</Link>}
+        <Link href="/caja">Volver a Caja</Link>
+      </div>
+    </section>
+  </dialog>;
 }
 
 function OpenShift({ onSubmit, busy }: { onSubmit: (event: FormEvent<HTMLFormElement>) => void; busy: boolean }) {
@@ -603,11 +620,11 @@ function CashierUnexpectedCharge({ disabled, hasCharge, lineTitle, onAdd }: { di
     <button ref={triggerRef} type="button" className="cashier-inline-action" aria-label={hasCharge ? "Cargo extra agregado" : "Agregar cargo extra al servicio"} disabled={disabled || hasCharge} onClick={() => setOpen(true)}>
       {hasCharge ? <Check aria-hidden="true" /> : <CirclePlus aria-hidden="true" />}{hasCharge ? "Cargo agregado" : "Cargo extra"}
     </button>
-    <dialog ref={dialogRef} className="cashier-charge-dialog" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); cancel(); }} onClick={event => { if (event.target === event.currentTarget) cancel(); }}>
+    <dialog ref={dialogRef} className="cashier-charge-dialog" aria-modal="true" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); cancel(); }}>
       <section className="cashier-charge-window">
         <header><small>{lineTitle}</small><h2 id={titleId}>Agregar cargo imprevisto</h2><p>Ingresa el detalle y el monto. Se añadirá solo a este servicio.</p></header>
-        <label>Detalle<input ref={descriptionRef} value={description} onChange={event => setDescription(event.target.value)} maxLength={160} placeholder="Ej. Diseño o tratamiento adicional" /></label>
-        <label>Monto en Bs<input type="number" min="0.01" step="0.01" value={amount} onChange={event => setAmount(event.target.value)} placeholder="0,00" /></label>
+        <label>Detalle<input ref={descriptionRef} value={description} onChange={event => setDescription(event.target.value)} minLength={3} maxLength={160} required placeholder="Ej. Diseño o tratamiento adicional" /></label>
+        <label>Monto en Bs<input type="number" min="0.01" step="0.01" value={amount} onChange={event => setAmount(event.target.value)} required /></label>
         <footer><button type="button" className="cancel" onClick={cancel}>Cancelar</button><button type="button" className="confirm" disabled={!valid} onClick={add}>Agregar cargo</button></footer>
       </section>
     </dialog>

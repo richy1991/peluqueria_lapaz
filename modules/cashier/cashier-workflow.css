@@ -1088,6 +1088,32 @@
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page .cashier-sale-complete { border-color: var(--sale-line); background: rgba(38,33,51,.95); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page .cashier-sale-complete-actions a { color: var(--sale-ink); border-color: var(--sale-line); background: rgba(48,42,63,.95); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page .cashier-sale-complete-actions a.primary { color: #fff; border-color: var(--sale-action); background: var(--sale-action); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-sale-complete-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(680px,calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  border: 0;
+  color: var(--sale-ink);
+  background: transparent;
+  box-shadow: none;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-sale-complete-dialog::backdrop {
+  background-color: color-mix(in srgb,var(--cashier-palette-page) 42%,transparent);
+  backdrop-filter: blur(12px) saturate(1.12);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-sale-complete-dialog .cashier-sale-complete {
+  width: min(620px,100%);
+  max-height: calc(100dvh - 32px);
+  margin: 0;
+  overflow: auto;
+}
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-queue-charge {
   min-height: 40px;
   padding: 7px 12px;
@@ -1558,4 +1584,156 @@
   color: var(--cashier-palette-text);
   border-color: var(--cashier-palette-border);
   background: var(--cashier-palette-control);
+}
+
+/* Caja de servicios: las superficies siguen la paleta oscura y conservan contraste. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale {
+  color-scheme: dark;
+  color: var(--cashier-palette-text);
+  --sale-ink: var(--cashier-palette-text);
+  --sale-muted: var(--cashier-palette-muted);
+  --sale-line: var(--cashier-palette-border);
+  --sale-action: var(--cashier-palette-accent-text);
+  --sale-action-soft: var(--cashier-palette-hover);
+  --sale-paper: var(--cashier-palette-glass);
+  --sale-paper-solid: var(--cashier-palette-raised);
+  --sale-total: var(--cashier-palette-total-surface);
+  --sale-total-ink: var(--cashier-palette-text);
+  --sale-total-muted: var(--cashier-palette-total-muted);
+  --sale-on-action: var(--cashier-palette-on-action);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-workflow-screen {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background-color: var(--cashier-palette-page);
+  background-image: linear-gradient(var(--cashier-palette-wall-tint), var(--cashier-palette-wall-tint)), var(--cashier-wallpaper-service);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--cashier-palette-text) 8%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-workflow-header {
+  color: var(--cashier-palette-header-text);
+  border-color: var(--cashier-palette-border);
+  background: var(--cashier-palette-header);
+  box-shadow: 0 8px 24px rgba(8, 6, 14, .2), inset 0 1px rgba(255, 255, 255, .07);
+  backdrop-filter: blur(22px) saturate(1.18);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale :is(.cashier-workflow-module, .cashier-workflow-back) {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: color-mix(in srgb, var(--cashier-palette-raised) 88%, transparent);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .07);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-client-modes {
+  border: 1px solid var(--cashier-palette-border);
+  background: color-mix(in srgb, var(--cashier-palette-glass) 90%, transparent);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .06);
+  backdrop-filter: blur(14px) saturate(1.12);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-client-modes button:not(.active) {
+  color: var(--cashier-palette-text);
+  border-color: transparent;
+  background: transparent;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-client-modes button.active,
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-payment-methods button.active {
+  color: var(--cashier-palette-on-action);
+  border-color: var(--cashier-palette-action);
+  background: var(--cashier-palette-action);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-section-step {
+  color: var(--cashier-palette-on-action);
+  background: var(--cashier-palette-action);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-console-trigger {
+  background-color: var(--cashier-palette-action);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-console-trigger > svg:last-child {
+  color: var(--cashier-palette-on-action);
+  background: var(--cashier-palette-action);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-service-checkout :is(.cashier-client-fields, .cashier-attention-group, .cashier-service-payment, .cashier-checkout-client, .cashier-checkout-client-profile, .cashier-checkout-cart, .cashier-payment-splits, .cashier-benefit-trigger, .cashier-client-selected, .cashier-referral-toggle, .cashier-service-count) {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: color-mix(in srgb, var(--cashier-palette-glass) 91%, transparent);
+  box-shadow: 0 12px 30px rgba(8, 6, 14, .16), inset 0 1px rgba(255, 255, 255, .075);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-service-payment {
+  background: color-mix(in srgb, var(--cashier-palette-surface) 92%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale :is(.cashier-client-grid input, .cashier-client-search input, .cashier-payment-split input, .cashier-split-amount input) {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: var(--cashier-palette-control);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .045);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale :is(.cashier-client-grid input, .cashier-client-search input)::placeholder {
+  color: var(--cashier-palette-muted);
+  opacity: .82;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-checkout-cart-line {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: color-mix(in srgb, var(--cashier-palette-raised) 86%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-checkout-cart-remove {
+  color: var(--cashier-palette-danger);
+  border-color: color-mix(in srgb, var(--cashier-palette-danger) 35%, transparent);
+  background: color-mix(in srgb, var(--cashier-palette-danger-surface) 78%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-attention-charge-summary {
+  color: #a9e3bd;
+  border-color: rgba(92, 180, 126, .28);
+  background: rgba(44, 106, 70, .2);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-catalog-trigger-copy {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: color-mix(in srgb, var(--cashier-palette-control) 92%, transparent);
+  box-shadow: 0 5px 20px rgba(8, 6, 14, .3), inset 0 1px rgba(255, 255, 255, .08);
+  backdrop-filter: blur(16px) saturate(1.15);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-catalog-trigger-copy :is(strong, small) {
+  color: var(--cashier-palette-text);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-total-preview {
+  color: var(--sale-total-ink);
+  border-color: var(--cashier-palette-border);
+  background: color-mix(in srgb, var(--cashier-palette-action) 23%, var(--cashier-palette-total-surface));
+  box-shadow: 0 12px 28px rgba(8, 6, 14, .22), inset 0 1px rgba(255, 255, 255, .1);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-total-preview > strong {
+  border-color: var(--cashier-palette-border);
+  color: var(--sale-total-ink);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-total-preview > strong b {
+  color: var(--sale-total-ink);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-sale-complete {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: var(--cashier-palette-raised);
+  box-shadow: 0 18px 44px rgba(8, 6, 14, .32), inset 0 1px rgba(255, 255, 255, .08);
+  backdrop-filter: blur(20px) saturate(1.15);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-sale-complete-actions a {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: var(--cashier-palette-control);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-sale-complete-actions a.primary {
+  color: var(--cashier-palette-on-action);
+  border-color: var(--cashier-palette-action);
+  background: var(--cashier-palette-action);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale :is(.cashier-attention-group > legend, .cashier-client-grid label, .cashier-client-search > label, .cashier-referral-toggle, .cashier-service-count) {
+  color: var(--cashier-palette-text);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line, .cashier-inline-action, .cashier-product-picker-trigger):disabled {
+  color: var(--cashier-palette-muted);
+  border-color: var(--cashier-palette-border);
+  background: color-mix(in srgb, var(--cashier-palette-control) 72%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line, .cashier-inline-action, .cashier-product-picker-trigger):disabled svg {
+  color: var(--cashier-palette-muted);
 }
