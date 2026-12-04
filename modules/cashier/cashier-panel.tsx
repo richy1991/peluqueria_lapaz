@@ -289,6 +289,10 @@ function ClientFields({ clients, mode, onClientChange, guestName, onGuestNameCha
   const [results, setResults] = useState<Row[]>([]);
   const [searching, setSearching] = useState(false);
   const [referred, setReferred] = useState(false);
+  const [referralQuery, setReferralQuery] = useState("");
+  const [selectedReferrer, setSelectedReferrer] = useState<Row | null>(null);
+  const [referralResults, setReferralResults] = useState<Row[]>([]);
+  const [searchingReferrer, setSearchingReferrer] = useState(false);
 
   useEffect(() => {
     if (mode !== "existing" || query.trim().length < 2 || selected) {
@@ -312,6 +316,29 @@ function ClientFields({ clients, mode, onClientChange, guestName, onGuestNameCha
     }, 120);
     return () => { active = false; window.clearTimeout(timer); };
   }, [clients, mode, query, selected]);
+
+  useEffect(() => {
+    if (mode !== "new" || !referred || referralQuery.trim().length < 2 || selectedReferrer) return;
+    const search = referralQuery.trim().replace(/[%,_().]/g, " ").replace(/\s+/g, " ").trim();
+    const normalized = search.toLocaleLowerCase("es");
+    const localMatches = clients.filter(client => String(client.referral_code ?? "").trim().length > 0 && [client.full_name, client.phone, client.referral_code]
+      .some(value => String(value ?? "").toLocaleLowerCase("es").includes(normalized))).slice(0, 8);
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      const pattern = `%${search}%`;
+      try {
+        const { data, error } = await createClient().from("profiles").select("id,full_name,email,phone,referral_code").eq("status", "active")
+          .not("referral_code", "is", null)
+          .or(`full_name.ilike.${pattern},phone.ilike.${pattern},referral_code.ilike.${pattern}`).order("full_name").limit(8);
+        if (active) setReferralResults(error ? localMatches : ((data as Row[] | null) ?? []).filter(client => String(client.referral_code ?? "").trim().length > 0));
+      } catch {
+        if (active) setReferralResults(localMatches);
+      } finally {
+        if (active) setSearchingReferrer(false);
+      }
+    }, 120);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [clients, mode, referred, referralQuery, selectedReferrer]);
 
   return <fieldset className="wide cashier-client-fields">
     <legend><span className="cashier-section-step">1</span> Datos del cliente</legend>
@@ -340,8 +367,47 @@ function ClientFields({ clients, mode, onClientChange, guestName, onGuestNameCha
         {searching && <p>Buscando…</p>}
       </div>}
     </div>}
-    {mode === "new" && <label className="wide cashier-product-toggle cashier-referral-toggle"><input type="checkbox" checked={referred} onChange={event => setReferred(event.target.checked)} /> Viene recomendado por otro cliente</label>}
-    {mode === "new" && referred && <label className="wide">Código del cliente que lo recomendó<input name="referral_code" placeholder="LC-..." autoCapitalize="characters" required /></label>}
+    {mode === "new" && <label className="wide cashier-product-toggle cashier-referral-toggle"><input type="checkbox" checked={referred} onChange={event => {
+      const enabled = event.target.checked;
+      setReferred(enabled);
+      setReferralQuery("");
+      setSelectedReferrer(null);
+      setReferralResults([]);
+      setSearchingReferrer(false);
+    }} /> Viene recomendado por otro cliente</label>}
+    {mode === "new" && referred && <div className="wide cashier-client-search cashier-referrer-search">
+      <input type="hidden" name="referral_code" value={String(selectedReferrer?.referral_code ?? "").trim()} />
+      {selectedReferrer ? <div className="cashier-client-selected"><span><strong>Cliente que recomend&#243;</strong><small>{String(selectedReferrer.full_name ?? "Cliente")} · {[selectedReferrer.phone, selectedReferrer.referral_code].filter(Boolean).map(String).join(" · ")}</small></span><button type="button" onClick={() => {
+        setSelectedReferrer(null);
+        setReferralQuery("");
+        setReferralResults([]);
+        setSearchingReferrer(false);
+      }}>Cambiar</button></div> : <>
+        <label htmlFor="cashier-referrer-search">Buscar cliente que lo recomend&#243; por nombre, tel&#233;fono o c&#243;digo
+          <input id="cashier-referrer-search" name="cashier-referrer-search" type="search" autoComplete="off" value={referralQuery} required aria-autocomplete="list" aria-controls="cashier-referrer-results" aria-busy={searchingReferrer} placeholder="Nombre, tel&#233;fono o c&#243;digo LC-..." onChange={event => {
+            const nextQuery = event.target.value;
+            const input = event.currentTarget;
+            const normalized = nextQuery.trim().toLocaleLowerCase("es");
+            input.setCustomValidity(normalized.length === 0 ? "" : normalized.length < 2 ? "Escribe al menos dos caracteres para buscar." : "Selecciona un cliente de los resultados.");
+            setReferralQuery(nextQuery);
+            setReferralResults(normalized.length >= 2 ? clients.filter(client => String(client.referral_code ?? "").trim().length > 0 && [client.full_name, client.phone, client.referral_code]
+              .some(value => String(value ?? "").toLocaleLowerCase("es").includes(normalized))).slice(0, 8) : []);
+            setSearchingReferrer(normalized.length >= 2);
+          }} />
+        </label>
+        {referralQuery.trim().length >= 2 && <div id="cashier-referrer-results" className="cashier-client-results" role="listbox" aria-label="Clientes que pueden recomendar" aria-live="polite" aria-busy={searchingReferrer}>
+          {referralResults.map(client => <button type="button" role="option" aria-selected="false" key={client.id} onClick={event => {
+            (event.currentTarget.form?.elements.namedItem("cashier-referrer-search") as HTMLInputElement | null)?.setCustomValidity("");
+            setSelectedReferrer(client);
+            setReferralQuery("");
+            setReferralResults([]);
+            setSearchingReferrer(false);
+          }}><strong>{String(client.full_name ?? "Sin nombre")}</strong><small>{[client.phone, client.referral_code].filter(Boolean).map(String).join(" · ")}</small></button>)}
+          {searchingReferrer && <p role="status">Buscando clientes...</p>}
+          {!searchingReferrer && referralResults.length === 0 && <p>No encontramos clientes con nombre, tel&#233;fono o c&#243;digo coincidente.</p>}
+        </div>}
+      </>}
+    </div>}
   </fieldset>;
 }
 function PaymentFields({ total, allowPromotion = false, children }: { total: number; allowPromotion?: boolean; children: (valid: boolean) => ReactNode }) {
