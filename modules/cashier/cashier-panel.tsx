@@ -344,6 +344,7 @@ function ClientFields({ clients, mode, onClientChange, guestName, onGuestNameCha
       <label><span className="sr-only">Teléfono opcional</span><input name="guest_phone" inputMode="tel" autoComplete="tel" placeholder="Teléfono · Ej. 70123456" /></label>
       <p className="wide cashier-client-help">El comprobante incluye un QR para vincular la compra y acumular puntos.</p>
     </div> : <div className="cashier-client-search">
+      {selected ? <div className="cashier-client-selected"><strong>Cliente seleccionado</strong><button type="button" onClick={() => { setSelected(null); setQuery(""); onClientChange(""); }}>Cambiar</button></div> : <>
       <label><span className="sr-only">Buscar por nombre, teléfono o código</span>
         <input name="client_search" type="search" autoComplete="off" value={query} required={!selected} onChange={event => {
           const nextQuery = event.target.value;
@@ -356,11 +357,12 @@ function ClientFields({ clients, mode, onClientChange, guestName, onGuestNameCha
           setSearching(normalized.length >= 2);
         }} placeholder="Buscar por nombre, teléfono o código" aria-autocomplete="list" aria-controls="cashier-service-client-results" aria-busy={searching} />
       </label>
-      {selected ? <div className="cashier-client-selected"><strong>Cliente seleccionado</strong><button type="button" onClick={() => { setSelected(null); setQuery(""); onClientChange(""); }}>Cambiar</button></div> : query.trim().length >= 2 && <div id="cashier-service-client-results" className="cashier-client-results" role="listbox" aria-label="Clientes encontrados" aria-live="polite" aria-busy={searching}>
+      {query.trim().length >= 2 && <div id="cashier-service-client-results" className="cashier-client-results" role="listbox" aria-label="Clientes encontrados" aria-live="polite" aria-busy={searching}>
         {results.map(client => <button type="button" role="option" aria-selected="false" key={client.id} onClick={event => { (event.currentTarget.form?.elements.namedItem("client_search") as HTMLInputElement | null)?.setCustomValidity(""); setSelected(client); onClientChange(client.id); setQuery(""); setResults([]); setSearching(false); }}><strong>{String(client.full_name ?? "Sin nombre")}</strong><small>{[client.phone, client.referral_code].filter(Boolean).map(String).join(" · ")}</small></button>)}
         {!searching && results.length === 0 && <p>No encontramos clientes con ese nombre, teléfono o código.</p>}
         {searching && <p>Buscando…</p>}
       </div>}
+      </>}
     </div>}
     {mode === "new" && <label className="wide cashier-product-toggle cashier-referral-toggle"><input type="checkbox" checked={referred} onChange={event => {
       const enabled = event.target.checked;

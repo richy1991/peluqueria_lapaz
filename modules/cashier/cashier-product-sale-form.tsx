@@ -224,16 +224,18 @@ export function PaymentSplits({ total, payments, setPayments, inlineAdd = false 
   const anchorPaymentId = splitAnchor?.paymentId ?? payments[0]?.id;
   const anchorCents = splitAnchor ? Math.min(totalCents, toCents(splitAnchor.amount)) : totalCents;
   const displayedPayments = inlineAdd && payments.length === 2
-    ? payments.map(payment => ({
-      ...payment,
-      amount: payment.id === anchorPaymentId
-        ? splitAnchor?.amount.trim() === ""
-          ? ""
-          : anchorCents === toCents(splitAnchor?.amount ?? "")
-            ? splitAnchor?.amount ?? formatCents(anchorCents)
-            : formatCents(anchorCents)
-        : formatCents(totalCents - anchorCents),
-    }))
+    ? !splitAnchor
+      ? payments.map(payment => ({ ...payment, amount: "" }))
+      : payments.map(payment => ({
+        ...payment,
+        amount: payment.id === anchorPaymentId
+          ? splitAnchor.amount.trim() === ""
+            ? ""
+            : anchorCents === toCents(splitAnchor.amount)
+              ? splitAnchor.amount
+              : formatCents(anchorCents)
+          : formatCents(totalCents - anchorCents),
+      }))
     : payments.length === 1 && payments[0].amount.trim() === ""
       ? [{ ...payments[0], amount: formatCents(totalCents) }]
       : payments;
@@ -262,13 +264,11 @@ export function PaymentSplits({ total, payments, setPayments, inlineAdd = false 
   const addPayment = () => {
     setSplitAmountEdit(null);
     setPayments(current => {
-      const withCurrentTotal = current.length === 1
-        ? [{ ...current[0], amount: formatCents(totalCents) }]
-        : current;
-      const method = paymentMethods.find(option => !withCurrentTotal.some(line => line.method === option.id));
+      const emptyCurrentPayments = current.map(line => ({ ...line, amount: "" }));
+      const method = paymentMethods.find(option => !emptyCurrentPayments.some(line => line.method === option.id));
       return method
-        ? [...withCurrentTotal, { id: "payment-" + Date.now(), method: method.id, amount: "0.00" }]
-        : withCurrentTotal;
+        ? [...emptyCurrentPayments, { id: "payment-" + Date.now(), method: method.id, amount: "" }]
+        : emptyCurrentPayments;
     });
   };
 
@@ -281,24 +281,23 @@ export function PaymentSplits({ total, payments, setPayments, inlineAdd = false 
   };
 
   const updateSplitAmount = (paymentId: string, rawAmount: string) => {
-    const amountCents = Math.min(totalCents, toCents(rawAmount));
-    const amount = rawAmount.trim() === "" ? "" : rawAmount;
+    const numericAmount = Number(rawAmount);
+    const parsedCents = Number.isFinite(numericAmount) ? Math.round(numericAmount * 100) : 0;
+    const amountCents = Math.max(0, Math.min(totalCents, parsedCents));
+    const amount = rawAmount.trim() === "" ? "" : parsedCents === amountCents ? rawAmount : formatCents(amountCents);
     setSplitAmountEdit({ paymentId, amount });
     setPayments(current => current.map(line => line.id === paymentId
       ? { ...line, amount }
       : { ...line, amount: formatCents(totalCents - amountCents) }));
   };
 
-  const removeSplitMethod = (methodId: string) => {
+  const cancelSplit = () => {
     setSplitAmountEdit(null);
-    setPayments(current => {
-      const remainingMethod = current.find(line => line.method !== methodId);
-      return remainingMethod ? [{ ...remainingMethod, amount: "" }] : current;
-    });
+    setPayments(current => current.length === 2 ? [{ ...current[0], amount: "" }] : current);
   };
 
-  return <section className={"cashier-payment-splits" + (inlineAdd ? " has-inline-add" : "")} aria-label="Formas de pago">
-    <div className="cashier-split-heading"><strong>Forma de pago</strong><span className={complete ? "complete" : ""}>{complete ? "Total distribuido" : "Faltan Bs " + remaining.toFixed(2)}</span></div>
+  return <section className={"cashier-payment-splits" + (inlineAdd ? " has-inline-add" : "")} aria-label="Pago distribuido">
+    <div className="cashier-split-heading"><strong>Pago distribuido</strong><span className={complete ? "complete" : ""}>{complete ? "Completo" : "Falta Bs " + remaining.toFixed(2)}</span></div>
     {inlineAdd ? <>
       {payments.length === 1
         ? <div className="cashier-payment-methods has-inline-add" role="group" aria-label="Seleccionar forma de pago">
@@ -309,22 +308,18 @@ export function PaymentSplits({ total, payments, setPayments, inlineAdd = false 
                 <Icon aria-hidden="true" /><span>{method.label}</span>
               </button>;
             })}
-            {payments.length < paymentMethods.length && <button type="button" className="cashier-split-add cashier-split-add-inline" aria-label="Agregar otra forma de pago" title="Dividir el cobro entre Efectivo y QR" onClick={addPayment}><Plus aria-hidden="true" /><span>Otra forma</span></button>}
+            {payments.length < paymentMethods.length && <button type="button" className="cashier-split-add cashier-split-add-inline" aria-label="Dividir el pago entre Efectivo y QR" title="Dividir el pago" onClick={addPayment}><span>Dividir</span></button>}
           </div>
         : <div className="cashier-inline-payment-amounts" role="group" aria-label="Distribuir el total entre Efectivo y QR">
             {paymentMethods.map(method => {
               const payment = orderedInlinePayments.find(line => line.method === method.id);
               if (!payment) return null;
-              const Icon = method.icon;
-              const remainingMethod = paymentMethods.find(option => option.id !== method.id);
-              return <div className="cashier-inline-payment-field" key={payment.id}>
-                <div className="cashier-inline-payment-field-heading">
-                  <label htmlFor={"cashier-payment-amount-" + payment.id}><Icon aria-hidden="true" /><span>{method.label}</span></label>
-                  <button type="button" className="cashier-inline-payment-remove" aria-label={"Quitar " + method.label + " y pagar el total solo con " + (remainingMethod?.label ?? "otra forma")} title="Quitar esta forma de pago" onClick={() => removeSplitMethod(method.id)}><X aria-hidden="true" /></button>
-                </div>
-                <input id={"cashier-payment-amount-" + payment.id} type="number" name="payment_amount_display" aria-label={"Monto en " + method.label} min="0" max={total} step="0.01" value={payment.amount} onChange={event => updateSplitAmount(payment.id, event.target.value)} />
-              </div>;
+              return <label className="cashier-inline-payment-field" key={payment.id}>
+                <span className="cashier-inline-payment-label">{method.label}</span>
+                <input id={"cashier-payment-amount-" + payment.id} type="number" name="payment_amount_display" aria-label={"Monto en " + method.label} placeholder="0,00" min="0" max={total} step="0.01" value={payment.amount} onChange={event => updateSplitAmount(payment.id, event.target.value)} />
+              </label>;
             })}
+            <button type="button" className="cashier-inline-payment-cancel" onClick={cancelSplit}>Cancelar</button>
           </div>}
       {displayedPayments.map(payment => <input key={"amount-" + payment.id} type="hidden" name="payment_amount" value={formatCents(toCents(payment.amount))} />)}
       {displayedPayments.map(payment => <input key={"method-" + payment.id} type="hidden" name="payment_method" value={payment.method} />)}
