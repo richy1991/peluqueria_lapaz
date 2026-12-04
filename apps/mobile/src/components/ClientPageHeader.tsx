@@ -10,7 +10,7 @@ import { ArrowLeft, Globe2, MessageCircle } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 
 import salonHeader from '../../assets/images/salon-header.jpg';
-import brandMark from '../../assets/images/legend-club-icon.png';
+import brandMark from '../../assets/images/legend-club-bear-mark.png';
 import { palette } from '@/components/ui';
 
 export function useClientHeaderHeight(contentHeight: number) {

@@ -11,12 +11,13 @@ type Props = {
   triggerIcon?: ReactNode;
   triggerContent?: ReactNode;
   triggerClassName?: string;
+  className?: string;
   variant?: "primary" | "secondary" | "ghost";
   size?: "default" | "large" | "compact" | "window";
   children: ReactNode;
 };
 
-export function CashierWorkflowWindow({ title, description, triggerLabel, triggerIcon, triggerContent, triggerClassName = "", variant = "secondary", size = "default", children }: Props) {
+export function CashierWorkflowWindow({ title, description, triggerLabel, triggerIcon, triggerContent, triggerClassName = "", className = "", variant = "secondary", size = "default", children }: Props) {
   const [open, setOpen] = useState(false);
   const [workflowError, setWorkflowError] = useState("");
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -54,10 +55,11 @@ export function CashierWorkflowWindow({ title, description, triggerLabel, trigge
     <button type="button" aria-label={triggerLabel} className={`cashier-workflow-launch ${variant} ${triggerClassName}`} onClick={() => { setWorkflowError(""); setOpen(true); }}>
       {triggerContent ?? <>{triggerIcon}<span>{triggerLabel}</span></>}
     </button>
-    {open && <dialog ref={dialogRef} className="cashier-workflow-dialog" data-size={size} aria-labelledby="cashier-workflow-title" onCancel={event => { event.preventDefault(); setOpen(false); }}>
+    {open && <dialog ref={dialogRef} className={`cashier-workflow-dialog ${className}`} data-size={size} aria-labelledby="cashier-workflow-title" onCancel={event => { event.preventDefault(); setOpen(false); }}>
       <div className="cashier-workflow-screen">
         <header className="cashier-workflow-header">
-          <div className="cashier-workflow-brand"><Brand linked={false} /><span>Caja</span></div>
+          <div className="cashier-workflow-brand"><Brand linked={false} /></div>
+          <span className="cashier-workflow-module">Caja</span>
           <button type="button" className="cashier-workflow-back" onClick={() => setOpen(false)}>
             <ArrowLeft aria-hidden="true" /><span>Volver al panel</span>
           </button>

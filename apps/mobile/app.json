@@ -4,7 +4,7 @@
     "slug": "legend-club",
     "version": "1.0.2",
     "orientation": "portrait",
-    "icon": "./assets/images/legend-club-icon.png",
+    "icon": "./assets/images/legend-club-app-icon.png",
     "scheme": "legendclub",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0B0D10",
@@ -16,12 +16,13 @@
       "package": "com.legendclub.barberia",
       "adaptiveIcon": {
         "backgroundColor": "#0B0D10",
-        "foregroundImage": "./assets/images/android-icon-foreground.png"
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
       }
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/legend-club-favicon.png"
     },
     "plugins": [
       "expo-router",

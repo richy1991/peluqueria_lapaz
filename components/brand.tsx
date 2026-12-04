@@ -5,7 +5,7 @@ export function Brand({ linked = true, href = "/" }: { linked?: boolean; href?: 
   const identity = (
     <>
       <span className="brand-mark" aria-hidden="true">
-        <Image src="/brand/legend-club-emblem.webp" alt="" width={52} height={52} priority />
+        <Image src="/brand/legend-club-bear-mark.png" alt="" width={52} height={52} priority />
       </span>
       <span>
         <strong>LEGEND CLUB</strong>

@@ -13,7 +13,14 @@ export const metadata: Metadata = {
     "Barbería LEGEND CLUB en La Paz. Tradición, calle y precisión. Conoce nuestros servicios y reserva tu cita.",
   applicationName: "Barbería LEGEND CLUB",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/brand/icon-512.png", apple: "/brand/icon-512.png" },
+  icons: {
+    icon: [
+      { url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/brand/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/brand/icon-180.png",
+  },
   other: {
     google: "notranslate",
   },
@@ -25,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0D0D0D",
+  themeColor: "#0B0D10",
   colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
