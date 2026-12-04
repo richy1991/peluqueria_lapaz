@@ -314,7 +314,7 @@ function PaymentFields({ total, allowPromotion = false, children }: { total: num
 type CashierChoice = { value: string; label: string; caption?: string; disabled?: boolean };
 type CatalogPresentation = "list" | "services" | "barbers";
 
-function CashierCatalogPicker({ id, name, label, value, options, onChange, placeholder, className = "", hint, disabled = false, icon, presentation = "list" }: { id: string; name?: string; label: string; value: string; options: CashierChoice[]; onChange: (value: string) => void; placeholder: string; className?: string; hint?: string; disabled?: boolean; icon?: ReactNode; presentation?: CatalogPresentation }) {
+function CashierCatalogPicker({ id, name, label, value, options, onChange, placeholder, className = "", hint, disabled = false, icon, presentation = "list", step, guided = false }: { id: string; name?: string; label: string; value: string; options: CashierChoice[]; onChange: (value: string) => void; placeholder: string; className?: string; hint?: string; disabled?: boolean; icon?: ReactNode; presentation?: CatalogPresentation; step?: string; guided?: boolean }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -352,9 +352,9 @@ function CashierCatalogPicker({ id, name, label, value, options, onChange, place
     setOpen(false);
   }
 
-  return <div className={`cashier-choice-field ${icon ? "cashier-console-choice" : ""} ${className}`}>
+  return <div className={`cashier-choice-field ${icon ? "cashier-console-choice" : ""} ${guided ? "cashier-guided-choice" : ""} ${className}`} data-complete={icon ? Boolean(value) : undefined} data-guided={icon ? guided : undefined}>
     {name && <input type="hidden" name={name} value={value} />}
-    <span>{label}</span>
+    {icon ? <span className="cashier-console-step-label" aria-current={guided ? "step" : undefined}><span className="cashier-console-step-number">{step}</span><strong>{label}</strong><span className="cashier-console-step-status">{value ? <><Check aria-hidden="true" /> Listo</> : "Requerido"}</span></span> : <span>{label}</span>}
     <button id={id} ref={triggerRef} type="button" className={`cashier-catalog-trigger ${icon ? "cashier-console-trigger" : ""}`} aria-label={`${label}: ${selected?.label ?? placeholder}`} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${id}-dialog`} aria-describedby={hint ? `${id}-hint` : undefined} disabled={disabled} onClick={() => { setQuery(""); setOpen(true); }}>
       {icon && <span className="cashier-console-icon">{icon}</span>}
       <span className="cashier-catalog-trigger-copy"><strong>{selected?.label ?? placeholder}</strong>{selected?.caption && <small>{selected.caption}</small>}</span><ChevronDown aria-hidden="true" />
@@ -502,8 +502,8 @@ function CashierUnexpectedCharge({ disabled, hasCharge, lineTitle, onAdd }: { di
   </>;
 }
 
-function ChoiceButtons({ name, label, value, options, onChange, className = "", popup = false, id, hint, placeholder, presentation = "list", icon }: { name: string; label: string; value: string; options: CashierChoice[]; onChange: (value: string) => void; className?: string; popup?: boolean; id?: string; hint?: string; placeholder?: string; presentation?: CatalogPresentation; icon?: ReactNode }) {
-  if (popup) return <CashierCatalogPicker id={id ?? name} name={name} label={label} value={value} options={options} onChange={onChange} placeholder={placeholder ?? `Seleccionar ${label.toLocaleLowerCase("es")}`} className={className} hint={hint} presentation={presentation} icon={icon} />;
+function ChoiceButtons({ name, label, value, options, onChange, className = "", popup = false, id, hint, placeholder, presentation = "list", icon, step, disabled = false, guided = false }: { name: string; label: string; value: string; options: CashierChoice[]; onChange: (value: string) => void; className?: string; popup?: boolean; id?: string; hint?: string; placeholder?: string; presentation?: CatalogPresentation; icon?: ReactNode; step?: string; disabled?: boolean; guided?: boolean }) {
+  if (popup) return <CashierCatalogPicker id={id ?? name} name={name} label={label} value={value} options={options} onChange={onChange} placeholder={placeholder ?? `Seleccionar ${label.toLocaleLowerCase("es")}`} className={className} hint={hint} presentation={presentation} icon={icon} step={step} guided={guided} disabled={disabled} />;
   return <div className={`cashier-choice-field ${className}`}>
     <span>{label}</span><input type="hidden" name={name} value={value} />
     <div className="cashier-choice-buttons" role="group" aria-label={label}>{options.map(option => <button type="button" key={option.value} aria-pressed={value === option.value} className={value === option.value ? "active" : ""} onClick={() => onChange(option.value)}><strong>{option.label}</strong>{option.caption && <small>{option.caption}</small>}</button>)}</div>
@@ -747,10 +747,10 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
           const serviceGuidance = guidedLine?.key === line.key && guidedField === "service";
           const barberGuidance = guidedLine?.key === line.key && guidedField === "barber";
           return <article className="cashier-attention-card" key={line.key}>
-            <header className="cashier-attention-heading"><strong>{serviceTitle(activeLineIndex, serviceLines.length)}</strong>{service && <span>Bs {Number(service.price).toFixed(2)}</span>}</header>
+            <header className="cashier-attention-heading"><strong>{serviceTitle(activeLineIndex, serviceLines.length)}</strong><span className="cashier-attention-progress">{line.serviceId && line.barberId ? <><Check aria-hidden="true" /> Listo para cobrar</> : line.serviceId ? "Paso 2 de 2" : "Paso 1 de 2"}</span>{service && <span className="cashier-attention-price">Bs {Number(service.price).toFixed(2)}</span>}</header>
             <div className="cashier-attention-fields">
-              <ChoiceButtons id={`cashier-service-${line.key}`} name="line_service_id" label="Servicio" placeholder="Selecciona servicio" presentation="services" icon={<Scissors aria-hidden="true" />} value={line.serviceId} onChange={value => { setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, serviceId: value, barberId: "" } : item)); guideFocus(`cashier-barber-${line.key}`); }} options={serviceOptions} className={`cashier-service-choice ${serviceGuidance ? "cashier-guided-choice" : ""}`} hint={serviceGuidance ? "Paso 1 · Selecciona el servicio que vas a cobrar." : undefined} popup />
-              <ChoiceButtons id={`cashier-barber-${line.key}`} name="line_barber_id" label="Peluquero" placeholder="Selecciona peluquero" presentation="barbers" icon={<UserRound aria-hidden="true" />} value={line.barberId} options={barberOptions} onChange={value => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, barberId: value } : item))} className={`cashier-barber-choice ${barberGuidance ? "cashier-guided-choice" : ""}`} hint={barberGuidance ? "Paso 2 · Selecciona el peluquero responsable." : undefined} popup />
+              <ChoiceButtons id={`cashier-service-${line.key}`} name="line_service_id" label="Selecciona servicio" placeholder="Elegir servicio" step="01" guided={serviceGuidance} presentation="services" icon={<Scissors aria-hidden="true" />} value={line.serviceId} onChange={value => { setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, serviceId: value, barberId: "" } : item)); guideFocus(`cashier-barber-${line.key}`); }} options={serviceOptions} className="cashier-service-choice" hint={line.serviceId ? "Servicio elegido; puedes cambiarlo si es necesario." : "Elige el servicio que se va a cobrar."} popup />
+              <ChoiceButtons id={`cashier-barber-${line.key}`} name="line_barber_id" label="Selecciona peluquero" placeholder="Elegir peluquero" step="02" guided={barberGuidance} presentation="barbers" icon={<UserRound aria-hidden="true" />} value={line.barberId} disabled={!line.serviceId} options={barberOptions} onChange={value => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, barberId: value } : item))} className="cashier-barber-choice" hint={!line.serviceId ? "Disponible al elegir el servicio." : barberGuidance ? "Elige quién realizará este servicio." : "Peluquero responsable del servicio."} popup />
             </div>
             {line.charges[0] && <p className="cashier-attention-charge-summary"><Check aria-hidden="true" /> Cargo en el detalle del cobro: {line.charges[0].description} · Bs {Number(line.charges[0].amount).toFixed(2)}</p>}
             <div className="cashier-attention-tools">
