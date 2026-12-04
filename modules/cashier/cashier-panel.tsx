@@ -1,10 +1,10 @@
 "use client";
 
-import { FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Calculator, Check, ChevronDown, CirclePlus, Gift, History, LockKeyhole, PackageCheck, PackageOpen, Printer, ReceiptText, RotateCcw, Scissors, Search, ShoppingBag, Trash2, WalletCards, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calculator, Check, ChevronDown, CirclePlus, Gift, Grid2X2, History, List, LockKeyhole, PackageCheck, PackageOpen, Printer, ReceiptText, RotateCcw, Scissors, Search, ShoppingBag, Trash2, UserRound, WalletCards, X } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { CashierWorkflowWindow } from "./cashier-workflow-window";
 import { clearFormErrors, dispatchDashboardError, dispatchDashboardSuccess, reportFormError } from "@/lib/form-feedback";
@@ -234,18 +234,23 @@ function ClientFields({ clients, mode, onModeChange, onClientChange, guestName, 
   const [referred, setReferred] = useState(false);
 
   useEffect(() => {
-    if (mode !== "existing" || query.trim().length < 2 || selected) return;
-    const search = query.trim().replace(/[%,_()]/g, " ");
+    if (mode !== "existing" || query.trim().length < 2 || selected) {
+      return;
+    }
+    const search = query.trim().replace(/[%,_().]/g, " ").replace(/\s+/g, " ").trim();
     const normalized = search.toLocaleLowerCase("es");
-    const localMatches = clients.filter(client => [client.full_name, client.email, client.phone].some(value => String(value ?? "").toLocaleLowerCase("es").includes(normalized))).slice(0, 8);
+    const localMatches = clients.filter(client => [client.full_name, client.email, client.phone, client.referral_code].some(value => String(value ?? "").toLocaleLowerCase("es").includes(normalized))).slice(0, 8);
     let active = true;
     const timer = window.setTimeout(async () => {
       const pattern = `%${search}%`;
-      const { data } = await createClient().from("profiles").select("id,full_name,email,phone,referral_code").eq("status", "active")
-        .or(`full_name.ilike.${pattern},email.ilike.${pattern},phone.ilike.${pattern}`).order("full_name").limit(8);
-      if (active) {
-        setResults((data as Row[] | null) ?? localMatches);
-        setSearching(false);
+      try {
+        const { data, error } = await createClient().from("profiles").select("id,full_name,email,phone,referral_code").eq("status", "active")
+          .or(`full_name.ilike.${pattern},phone.ilike.${pattern},referral_code.ilike.${pattern}`).order("full_name").limit(8);
+        if (active) setResults(error ? localMatches : (data as Row[] | null) ?? localMatches);
+      } catch {
+        if (active) setResults(localMatches);
+      } finally {
+        if (active) setSearching(false);
       }
     }, 120);
     return () => { active = false; window.clearTimeout(timer); };
@@ -274,7 +279,7 @@ function ClientFields({ clients, mode, onModeChange, onClientChange, guestName, 
       <label>Teléfono (opcional)<input name="guest_phone" inputMode="tel" autoComplete="tel" placeholder="Ej. 70123456" /></label>
       <p className="wide cashier-client-help">El comprobante incluirá un QR y código único. Al escanearlo e iniciar sesión, el cliente vinculará esta compra y recibirá sus puntos.</p>
     </div> : <div className="cashier-client-search">
-      <label>Buscar por nombre
+      <label>Buscar por nombre, teléfono o código
         <input name="client_search" type="search" autoComplete="off" value={query} required={!selected} onChange={event => {
           const nextQuery = event.target.value;
           const normalized = nextQuery.trim().toLocaleLowerCase("es");
@@ -282,13 +287,13 @@ function ClientFields({ clients, mode, onModeChange, onClientChange, guestName, 
           setQuery(nextQuery);
           setSelected(null);
           onClientChange("");
-          setResults(normalized.length >= 2 ? clients.filter(client => [client.full_name, client.email, client.phone].some(value => String(value ?? "").toLocaleLowerCase("es").includes(normalized))).slice(0, 8) : []);
+          setResults(normalized.length >= 2 ? clients.filter(client => [client.full_name, client.phone, client.referral_code].some(value => String(value ?? "").toLocaleLowerCase("es").includes(normalized))).slice(0, 8) : []);
           setSearching(normalized.length >= 2);
-        }} placeholder="Nombre, teléfono o correo" aria-autocomplete="list" aria-controls="cashier-service-client-results" aria-busy={searching} />
+        }} placeholder="Nombre, teléfono o código LC-…" aria-autocomplete="list" aria-controls="cashier-service-client-results" aria-busy={searching} />
       </label>
       {selected ? <div className="cashier-client-selected"><span><strong>Cliente elegido para este cobro</strong><small>El nombre aparece en el resumen de la derecha.</small></span><button type="button" onClick={() => { setSelected(null); setQuery(""); onClientChange(""); }}>Cambiar</button></div> : query.trim().length >= 2 && <div id="cashier-service-client-results" className="cashier-client-results" role="listbox" aria-label="Clientes encontrados" aria-live="polite" aria-busy={searching}>
-        {results.map(client => <button type="button" role="option" aria-selected="false" key={client.id} onClick={event => { (event.currentTarget.form?.elements.namedItem("client_search") as HTMLInputElement | null)?.setCustomValidity(""); setSelected(client); onClientChange(client.id); setQuery(""); setResults([]); setSearching(false); }}><strong>{String(client.full_name ?? "Sin nombre")}</strong><small>{String(client.phone ?? client.email ?? "")}</small></button>)}
-        {!searching && results.length === 0 && <p>No encontramos clientes con ese nombre.</p>}
+        {results.map(client => <button type="button" role="option" aria-selected="false" key={client.id} onClick={event => { (event.currentTarget.form?.elements.namedItem("client_search") as HTMLInputElement | null)?.setCustomValidity(""); setSelected(client); onClientChange(client.id); setQuery(""); setResults([]); setSearching(false); }}><strong>{String(client.full_name ?? "Sin nombre")}</strong><small>{[client.phone, client.referral_code].filter(Boolean).map(String).join(" · ")}</small></button>)}
+        {!searching && results.length === 0 && <p>No encontramos clientes con ese nombre, teléfono o código.</p>}
         {searching && <p>Buscando…</p>}
       </div>}
     </div>}
@@ -307,8 +312,9 @@ function PaymentFields({ total, allowPromotion = false, children }: { total: num
 }
 
 type CashierChoice = { value: string; label: string; caption?: string; disabled?: boolean };
+type CatalogPresentation = "list" | "services" | "barbers";
 
-function CashierCatalogPicker({ id, name, label, value, options, onChange, placeholder, className = "", hint, disabled = false }: { id: string; name?: string; label: string; value: string; options: CashierChoice[]; onChange: (value: string) => void; placeholder: string; className?: string; hint?: string; disabled?: boolean }) {
+function CashierCatalogPicker({ id, name, label, value, options, onChange, placeholder, className = "", hint, disabled = false, icon, presentation = "list" }: { id: string; name?: string; label: string; value: string; options: CashierChoice[]; onChange: (value: string) => void; placeholder: string; className?: string; hint?: string; disabled?: boolean; icon?: ReactNode; presentation?: CatalogPresentation }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -346,19 +352,23 @@ function CashierCatalogPicker({ id, name, label, value, options, onChange, place
     setOpen(false);
   }
 
-  return <div className={`cashier-choice-field ${className}`}>
+  return <div className={`cashier-choice-field ${icon ? "cashier-console-choice" : ""} ${className}`}>
     {name && <input type="hidden" name={name} value={value} />}
     <span>{label}</span>
-    <button id={id} ref={triggerRef} type="button" className="cashier-catalog-trigger" aria-label={`${label}: ${selected?.label ?? placeholder}`} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${id}-dialog`} aria-describedby={hint ? `${id}-hint` : undefined} disabled={disabled} onClick={() => { setQuery(""); setOpen(true); }}>
+    <button id={id} ref={triggerRef} type="button" className={`cashier-catalog-trigger ${icon ? "cashier-console-trigger" : ""}`} aria-label={`${label}: ${selected?.label ?? placeholder}`} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${id}-dialog`} aria-describedby={hint ? `${id}-hint` : undefined} disabled={disabled} onClick={() => { setQuery(""); setOpen(true); }}>
+      {icon && <span className="cashier-console-icon">{icon}</span>}
       <span className="cashier-catalog-trigger-copy"><strong>{selected?.label ?? placeholder}</strong>{selected?.caption && <small>{selected.caption}</small>}</span><ChevronDown aria-hidden="true" />
     </button>
     {hint && <small id={`${id}-hint`} className="cashier-choice-guidance" role="status">{hint}</small>}
-    {open && <dialog ref={dialogRef} id={`${id}-dialog`} className="cashier-catalog-dialog" aria-labelledby={`${id}-title`} onCancel={event => { event.preventDefault(); setOpen(false); }} onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
+    {open && <dialog ref={dialogRef} id={`${id}-dialog`} className="cashier-catalog-dialog" data-presentation={presentation} aria-labelledby={`${id}-title`} onCancel={event => { event.preventDefault(); setOpen(false); }} onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
       <div className="cashier-catalog-window">
-        <header className="cashier-catalog-heading"><div><small>Catálogo de caja</small><h2 id={`${id}-title`}>{placeholder}</h2></div><button type="button" className="cashier-catalog-close" aria-label="Cerrar catálogo" onClick={() => setOpen(false)}><X aria-hidden="true" /></button></header>
+        <header className="cashier-catalog-heading"><div><small>Catálogo de caja</small><h2 id={`${id}-title`}>{placeholder}</h2></div><button type="button" className="cashier-catalog-back" onClick={() => setOpen(false)}><ArrowLeft aria-hidden="true" /><span>Volver</span></button></header>
         <label className="cashier-catalog-search"><Search aria-hidden="true" /><input ref={searchRef} type="search" value={query} onChange={event => setQuery(event.target.value)} autoComplete="off" placeholder={`Buscar ${label.toLocaleLowerCase("es")}...`} aria-label={`Buscar ${label.toLocaleLowerCase("es")}`} /></label>
-        <div className="cashier-catalog-options" role="group" aria-label={`Opciones de ${label.toLocaleLowerCase("es")}`}>
-          {filteredOptions.map(option => <button type="button" key={option.value} className={`cashier-catalog-option ${option.value === value ? "selected" : ""}`} aria-pressed={option.value === value} disabled={option.disabled} onClick={() => choose(option)}><span><strong>{option.label}</strong>{option.caption && <small>{option.caption}</small>}</span>{option.value === value && <Check aria-hidden="true" />}</button>)}
+        <div className={`cashier-catalog-options is-${presentation}`} role="group" aria-label={`Opciones de ${label.toLocaleLowerCase("es")}`}>
+          {filteredOptions.map(option => <button type="button" key={option.value} className={`cashier-catalog-option ${option.value === value ? "selected" : ""}`} aria-pressed={option.value === value} disabled={option.disabled} onClick={() => choose(option)}>
+            {presentation !== "list" && <span className={`cashier-catalog-option-icon is-${presentation}`}>{presentation === "services" ? <Scissors aria-hidden="true" /> : <UserRound aria-hidden="true" />}</span>}
+            <span><strong>{option.label}</strong>{option.caption && <small>{option.caption}</small>}</span>{option.value === value && <Check aria-hidden="true" />}
+          </button>)}
           {filteredOptions.length === 0 && <p className="cashier-catalog-empty">No encontramos opciones con ese texto.</p>}
         </div>
       </div>
@@ -366,8 +376,134 @@ function CashierCatalogPicker({ id, name, label, value, options, onChange, place
   </div>;
 }
 
-function ChoiceButtons({ name, label, value, options, onChange, className = "", popup = false, id, hint }: { name: string; label: string; value: string; options: CashierChoice[]; onChange: (value: string) => void; className?: string; popup?: boolean; id?: string; hint?: string }) {
-  if (popup) return <CashierCatalogPicker id={id ?? name} name={name} label={label} value={value} options={options} onChange={onChange} placeholder={`Seleccionar ${label.toLocaleLowerCase("es")}`} className={className} hint={hint} />;
+function CashierProductPicker({ id, products, quantities, disabled, onChoose }: { id: string; products: Row[]; quantities: Record<string, number>; disabled: boolean; onChoose: (productId: string) => void }) {
+  const uniqueId = `${id}-${useId().replace(/:/g, "")}`;
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const wasOpen = useRef(false);
+  const availableProducts = products.filter(product => Number(product.stock ?? 0) > (quantities[String(product.id)] ?? 0));
+  const normalizedQuery = query.trim().toLocaleLowerCase("es");
+  const filteredProducts = normalizedQuery
+    ? availableProducts.filter(product => [product.name, product.brand, product.presentation, product.category].some(value => String(value ?? "").toLocaleLowerCase("es").includes(normalizedQuery)))
+    : availableProducts;
+
+  useEffect(() => {
+    if (!open) {
+      if (wasOpen.current) {
+        wasOpen.current = false;
+        triggerRef.current?.focus();
+      }
+      return;
+    }
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    searchRef.current?.focus();
+    wasOpen.current = true;
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, [open]);
+
+  function choose(productId: string) {
+    onChoose(productId);
+    setQuery("");
+    setOpen(false);
+  }
+
+  return <>
+    <button ref={triggerRef} id={uniqueId} type="button" className="cashier-product-picker-trigger" aria-haspopup="dialog" aria-expanded={open} aria-controls={`${uniqueId}-dialog`} disabled={disabled || availableProducts.length === 0} onClick={() => { setQuery(""); setOpen(true); }}>
+      <PackageOpen aria-hidden="true" /><span>Agregar producto</span><ChevronDown aria-hidden="true" />
+    </button>
+    <dialog ref={dialogRef} id={`${uniqueId}-dialog`} className="cashier-product-picker-dialog" aria-labelledby={`${uniqueId}-title`} onCancel={event => { event.preventDefault(); setOpen(false); }} onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
+      <section className="cashier-product-picker-window">
+        <header className="cashier-product-picker-heading"><div><small>Catálogo de productos</small><h2 id={`${uniqueId}-title`}>Agregar al cobro</h2></div><span>{filteredProducts.length} disponibles</span></header>
+        <label className="cashier-product-picker-search"><Search aria-hidden="true" /><input ref={searchRef} type="search" value={query} onChange={event => setQuery(event.target.value)} autoComplete="off" placeholder="Buscar producto, marca o categoría" aria-label="Buscar producto" /></label>
+        <div className={`cashier-product-picker-results is-${view}`} role="group" aria-label="Productos disponibles">
+          {filteredProducts.map(product => {
+            const stock = Math.max(0, Number(product.stock ?? 0) - (quantities[String(product.id)] ?? 0));
+            const meta = [product.brand, product.presentation].filter(Boolean).map(String).join(" · ");
+            return <button key={product.id} type="button" className="cashier-product-picker-option" aria-label={`Agregar ${String(product.name)} al cobro`} onClick={() => choose(String(product.id))}>
+              <span className="cashier-product-picker-icon"><PackageOpen aria-hidden="true" /></span>
+              <span className="cashier-product-picker-copy"><strong>{String(product.name)}</strong><small>{meta || String(product.category ?? "Producto")}</small></span>
+              <span className="cashier-product-picker-price"><strong>Bs {Number(product.price).toFixed(2)}</strong><small>{stock} disponibles</small></span>
+            </button>;
+          })}
+          {filteredProducts.length === 0 && <p className="cashier-product-picker-empty">No hay productos disponibles con esa búsqueda.</p>}
+        </div>
+        <footer className="cashier-product-picker-actions" aria-label="Acciones del catálogo">
+          <button type="button" aria-pressed={view === "grid"} className={view === "grid" ? "active" : ""} onClick={() => setView("grid")}><Grid2X2 aria-hidden="true" /><span>Cuadrícula</span></button>
+          <button type="button" aria-pressed={view === "list"} className={view === "list" ? "active" : ""} onClick={() => setView("list")}><List aria-hidden="true" /><span>Lista</span></button>
+          <button type="button" className="cancel" onClick={() => setOpen(false)}><X aria-hidden="true" /><span>Cancelar</span></button>
+        </footer>
+      </section>
+    </dialog>
+  </>;
+}
+
+function CashierUnexpectedCharge({ disabled, hasCharge, lineTitle, onAdd }: { disabled: boolean; hasCharge: boolean; lineTitle: string; onAdd: (description: string, amount: string) => void }) {
+  const titleId = `cashier-charge-title-${useId().replace(/:/g, "")}`;
+  const [open, setOpen] = useState(false);
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState("");
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const descriptionRef = useRef<HTMLInputElement>(null);
+  const wasOpen = useRef(false);
+  const parsedAmount = Number(amount);
+  const valid = description.trim().length >= 3 && Number.isFinite(parsedAmount) && parsedAmount > 0;
+
+  useEffect(() => {
+    if (!open) {
+      if (wasOpen.current) {
+        wasOpen.current = false;
+        triggerRef.current?.focus();
+      }
+      return;
+    }
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    descriptionRef.current?.focus();
+    wasOpen.current = true;
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, [open]);
+
+  function cancel() {
+    setDescription("");
+    setAmount("");
+    setOpen(false);
+  }
+
+  function add() {
+    if (!valid) return;
+    onAdd(description.trim(), amount);
+    cancel();
+  }
+
+  return <>
+    <button ref={triggerRef} type="button" className="cashier-inline-action" disabled={disabled || hasCharge} onClick={() => setOpen(true)}>
+      {hasCharge ? <Check aria-hidden="true" /> : <CirclePlus aria-hidden="true" />}{hasCharge ? "Cargo agregado" : "Cargo imprevisto"}
+    </button>
+    <dialog ref={dialogRef} className="cashier-charge-dialog" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); cancel(); }} onClick={event => { if (event.target === event.currentTarget) cancel(); }}>
+      <section className="cashier-charge-window">
+        <header><small>{lineTitle}</small><h2 id={titleId}>Agregar cargo imprevisto</h2><p>Ingresa el detalle y el monto. Se añadirá solo a este servicio.</p></header>
+        <label>Detalle<input ref={descriptionRef} value={description} onChange={event => setDescription(event.target.value)} maxLength={160} placeholder="Ej. Diseño o tratamiento adicional" /></label>
+        <label>Monto en Bs<input type="number" min="0.01" step="0.01" value={amount} onChange={event => setAmount(event.target.value)} placeholder="0,00" /></label>
+        <footer><button type="button" className="cancel" onClick={cancel}>Cancelar</button><button type="button" className="confirm" disabled={!valid} onClick={add}>Agregar cargo</button></footer>
+      </section>
+    </dialog>
+  </>;
+}
+
+function ChoiceButtons({ name, label, value, options, onChange, className = "", popup = false, id, hint, placeholder, presentation = "list", icon }: { name: string; label: string; value: string; options: CashierChoice[]; onChange: (value: string) => void; className?: string; popup?: boolean; id?: string; hint?: string; placeholder?: string; presentation?: CatalogPresentation; icon?: ReactNode }) {
+  if (popup) return <CashierCatalogPicker id={id ?? name} name={name} label={label} value={value} options={options} onChange={onChange} placeholder={placeholder ?? `Seleccionar ${label.toLocaleLowerCase("es")}`} className={className} hint={hint} presentation={presentation} icon={icon} />;
   return <div className={`cashier-choice-field ${className}`}>
     <span>{label}</span><input type="hidden" name={name} value={value} />
     <div className="cashier-choice-buttons" role="group" aria-label={label}>{options.map(option => <button type="button" key={option.value} aria-pressed={value === option.value} className={value === option.value ? "active" : ""} onClick={() => onChange(option.value)}><strong>{option.label}</strong>{option.caption && <small>{option.caption}</small>}</button>)}</div>
@@ -378,6 +514,16 @@ type ServiceLine = { key: string; serviceId: string; barberId: string; attendeeL
 type GroupedCharge = { key: string; description: string; amount: string; unitPrice: number };
 type GroupedProduct = { key: string; productId: string; quantity: number; unitPrice: number };
 type GroupedServiceLine = { key: string; serviceId: string; barberId: string; attendeeLabel: string; charges: GroupedCharge[]; products: GroupedProduct[]; unitPrice: number };
+
+function createEmptyServiceLine(): GroupedServiceLine {
+  return { key: `service-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, serviceId: "", barberId: "", attendeeLabel: "Titular", charges: [], products: [], unitPrice: 0 };
+}
+
+function serviceTitle(index: number, total: number) {
+  if (total === 1) return "Servicio";
+  const ordinals = ["Primer servicio", "Segundo servicio", "Tercer servicio", "Cuarto servicio", "Quinto servicio"];
+  return ordinals[index] ?? `Servicio ${index + 1}`;
+}
 
 function useCashierRedemptionQuote(code: string, clientId: string, serviceLines: ServiceLine[]) {
   const [quote, setQuote] = useState<RedemptionQuote | null>(null);
@@ -426,6 +572,7 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
     };
     return checkout?.extra_service_id ? [primary, { key: "checkout-extra", serviceId: String(checkout.extra_service_id), barberId: primary.barberId, attendeeLabel: "Titular", charges: [], products: [], unitPrice: 0 }] : [primary];
   });
+  const [activeServiceKey, setActiveServiceKey] = useState("primary");
   const [benefitMode, setBenefitMode] = useState<"none" | "manual" | "points" | "promotion" | "code" | "frequent">("none");
   const [benefitOpen, setBenefitOpen] = useState(false);
   const [manualPrices, setManualPrices] = useState<Record<string, string>>({});
@@ -468,16 +615,16 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
   const redemptionQuote = useCashierRedemptionQuote(benefitMode === "code" ? redemptionCode : "", clientId, quoteLines);
   const chargeableLines = serviceLines.flatMap((line, serviceIndex) => {
     const service = services.find(item => item.id === line.serviceId);
-    const entries: Array<{ key: string; label: string; detail: string; base: number; quantity: number }> = [];
-    if (service) entries.push({ key: `service:${line.key}`, label: String(service.name), detail: `Servicio ${serviceIndex + 1} · ${String(barbers.find(item => item.id === line.barberId)?.display_name ?? "Peluquero")}`, base: Number(service.price), quantity: 1 });
+    const entries: Array<{ key: string; lineKey: string; label: string; detail: string; base: number; quantity: number }> = [];
+    if (service) entries.push({ key: `service:${line.key}`, lineKey: line.key, label: String(service.name), detail: `Servicio ${serviceIndex + 1} · ${String(barbers.find(item => item.id === line.barberId)?.display_name ?? "Peluquero")}`, base: Number(service.price), quantity: 1 });
     line.charges.forEach(charge => {
       const amount = Number(charge.amount);
       if (charge.description.trim().length < 3 || !Number.isFinite(amount) || amount <= 0) return;
-      entries.push({ key: `charge:${charge.key}`, label: charge.description, detail: `Atención ${serviceIndex + 1} · adicional`, base: amount, quantity: 1 });
+      entries.push({ key: `charge:${charge.key}`, lineKey: line.key, label: charge.description, detail: `Atención ${serviceIndex + 1} · adicional`, base: amount, quantity: 1 });
     });
     line.products.forEach(item => {
       const product = products.find(row => row.id === item.productId);
-      if (product) entries.push({ key: `product:${item.key}`, label: String(product.name), detail: `Atención ${serviceIndex + 1} · ${item.quantity} ${item.quantity === 1 ? "unidad" : "unidades"}`, base: Number(product.price), quantity: item.quantity });
+      if (product) entries.push({ key: `product:${item.key}`, lineKey: line.key, label: String(product.name), detail: `Atención ${serviceIndex + 1} · ${item.quantity} ${item.quantity === 1 ? "unidad" : "unidades"}`, base: Number(product.price), quantity: item.quantity });
     });
     return entries;
   });
@@ -487,6 +634,8 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
     line.products.forEach(item => { totals[item.productId] = (totals[item.productId] ?? 0) + item.quantity; });
     return totals;
   }, {});
+  const activeLine = serviceLines.find(line => line.key === activeServiceKey) ?? serviceLines[0] ?? null;
+  const activeLineIndex = activeLine ? serviceLines.findIndex(line => line.key === activeLine.key) : 0;
   const guidedLine = serviceLines.find(line => !line.serviceId || !line.barberId) ?? null;
   const guidedField = guidedLine ? (!guidedLine.serviceId ? "service" : "barber") : null;
   const manuallyAdjustedTotal = chargeableLines.reduce((total, item) => {
@@ -529,15 +678,48 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
       const target = document.getElementById(id);
       if (!(target instanceof HTMLElement)) return;
       target.focus({ preventScroll: true });
-      target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
     });
+  };
+  const removeServiceLine = (lineKey: string) => {
+    const nextLines = serviceLines.filter(line => line.key !== lineKey);
+    if (nextLines.length === serviceLines.length) return;
+    if (nextLines.length === 0) {
+      const emptyLine = createEmptyServiceLine();
+      setServiceLines([emptyLine]);
+      setActiveServiceKey(emptyLine.key);
+      return;
+    }
+    setServiceLines(nextLines);
+    if (activeServiceKey === lineKey || !nextLines.some(line => line.key === activeServiceKey)) setActiveServiceKey(nextLines[0].key);
+  };
+  const addServiceLine = () => {
+    if (serviceLines.length >= 12 || serviceLines.some(line => !line.serviceId || !line.barberId)) return;
+    const line = createEmptyServiceLine();
+    setServiceLines(current => [...current, line]);
+    setActiveServiceKey(line.key);
+    guideFocus(`cashier-service-${line.key}`);
+  };
+  const addUnexpectedCharge = (lineKey: string, description: string, amount: string) => {
+    setServiceLines(lines => lines.map(line => line.key === lineKey && line.charges.length === 0
+      ? { ...line, charges: [{ key: `charge-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, description, amount, unitPrice: Number(amount) }] }
+      : line));
+  };
+  const addProductToService = (lineKey: string, productId: string) => {
+    const product = products.find(item => item.id === productId);
+    if (!product || productUnits >= 100 || (productQuantities[productId] ?? 0) >= Number(product.stock ?? 0)) return;
+    setServiceLines(lines => lines.map(line => {
+      if (line.key !== lineKey) return line;
+      const existing = line.products.find(item => item.productId === productId);
+      if (existing) return { ...line, products: line.products.map(item => item.productId === productId ? { ...item, quantity: item.quantity + 1 } : item) };
+      return { ...line, products: [...line.products, { key: `product-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, productId, quantity: 1, unitPrice: Number(product.price) }] };
+    }));
   };
   const removeCartItem = (key: string) => {
     const separator = key.indexOf(":");
     const kind = key.slice(0, separator);
     const itemKey = key.slice(separator + 1);
     if (kind === "service") {
-      setServiceLines(lines => lines.filter(line => line.key !== itemKey));
+      removeServiceLine(itemKey);
       return;
     }
     setServiceLines(lines => lines.map(line => kind === "charge"
@@ -558,44 +740,26 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
     <input type="hidden" name="manual_discount" value={benefitMode === "frequent" ? frequentDiscount : 0} />
     <div className="cashier-service-details">
       {!appointment && <ClientFields clients={clients} mode={customerMode} onModeChange={mode => { setCustomerMode(mode); setBenefitMode("none"); setGuestName(""); }} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} />}
-      <fieldset className="wide cashier-line-group cashier-attention-group"><legend>Atenciones</legend>
-        <div className="cashier-attention-list">{serviceLines.map((line, index) => {
+      <fieldset className="wide cashier-line-group cashier-attention-group"><legend>Servicio a cobrar</legend>
+        <div className="cashier-attention-list">{activeLine && (() => {
+          const line = activeLine;
           const service = services.find(item => item.id === line.serviceId);
           const serviceGuidance = guidedLine?.key === line.key && guidedField === "service";
           const barberGuidance = guidedLine?.key === line.key && guidedField === "barber";
-          const hasIncompleteCharge = line.charges.some(charge => charge.description.trim().length < 3 || !Number.isFinite(Number(charge.amount)) || Number(charge.amount) <= 0);
           return <article className="cashier-attention-card" key={line.key}>
-            <header className="cashier-attention-heading"><strong>Atención {index + 1}</strong>{service && <span>Bs {Number(service.price).toFixed(2)}</span>}{serviceLines.length > 1 && <button type="button" className="cashier-icon-remove" aria-label={`Quitar atención ${index + 1}`} onClick={() => setServiceLines(lines => lines.filter(item => item.key !== line.key))}><Trash2 /></button>}</header>
+            <header className="cashier-attention-heading"><strong>{serviceTitle(activeLineIndex, serviceLines.length)}</strong>{service && <span>Bs {Number(service.price).toFixed(2)}</span>}</header>
             <div className="cashier-attention-fields">
-              <ChoiceButtons id={`cashier-service-${line.key}`} name="line_service_id" label="Servicio" value={line.serviceId} onChange={value => { setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, serviceId: value, barberId: "" } : item)); guideFocus(`cashier-barber-${line.key}`); }} options={serviceOptions} className={`cashier-service-choice ${serviceGuidance ? "cashier-guided-choice" : ""}`} hint={serviceGuidance ? "Paso 1 · Selecciona el servicio que vas a cobrar." : undefined} popup />
-              <ChoiceButtons id={`cashier-barber-${line.key}`} name="line_barber_id" label="Peluquero" value={line.barberId} onChange={value => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, barberId: value } : item))} options={barberOptions} className={`cashier-barber-choice ${barberGuidance ? "cashier-guided-choice" : ""}`} hint={barberGuidance ? "Paso 2 · Selecciona el peluquero responsable." : undefined} popup />
+              <ChoiceButtons id={`cashier-service-${line.key}`} name="line_service_id" label="Servicio" placeholder="Selecciona servicio" presentation="services" icon={<Scissors aria-hidden="true" />} value={line.serviceId} onChange={value => { setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, serviceId: value, barberId: "" } : item)); guideFocus(`cashier-barber-${line.key}`); }} options={serviceOptions} className={`cashier-service-choice ${serviceGuidance ? "cashier-guided-choice" : ""}`} hint={serviceGuidance ? "Paso 1 · Selecciona el servicio que vas a cobrar." : undefined} popup />
+              <ChoiceButtons id={`cashier-barber-${line.key}`} name="line_barber_id" label="Peluquero" placeholder="Selecciona peluquero" presentation="barbers" icon={<UserRound aria-hidden="true" />} value={line.barberId} options={barberOptions} onChange={value => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, barberId: value } : item))} className={`cashier-barber-choice ${barberGuidance ? "cashier-guided-choice" : ""}`} hint={barberGuidance ? "Paso 2 · Selecciona el peluquero responsable." : undefined} popup />
             </div>
-            {line.charges.length > 0 && <div className="cashier-attention-extras"><div className="cashier-subsection-label">Cargos de esta atención</div>{line.charges.map((charge, chargeIndex) => <div className="cashier-extra-row" key={charge.key}><label><span>Detalle {chargeIndex + 1}</span><input autoFocus={chargeIndex === line.charges.length - 1 && hasIncompleteCharge} value={charge.description} onChange={event => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, charges: item.charges.map(row => row.key === charge.key ? { ...row, description: event.target.value } : row) } : item))} required minLength={3} maxLength={160} placeholder="Ej. Diseño o tratamiento adicional" /></label><label className="cashier-extra-amount"><span>Monto Bs</span><input type="number" min="0.5" step="0.01" value={charge.amount} onChange={event => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, charges: item.charges.map(row => row.key === charge.key ? { ...row, amount: event.target.value } : row) } : item))} required /></label><button type="button" className="cashier-icon-remove" aria-label="Quitar cargo" onClick={() => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, charges: item.charges.filter(row => row.key !== charge.key) } : item))}><Trash2 /></button></div>)}{hasIncompleteCharge && <p className="cashier-extra-draft-note" role="status">Completa el detalle y el monto; el cargo aparecerá en la cuenta al ingresar ambos.</p>}</div>}
+            {line.charges[0] && <p className="cashier-attention-charge-summary"><Check aria-hidden="true" /> Cargo en el detalle del cobro: {line.charges[0].description} · Bs {Number(line.charges[0].amount).toFixed(2)}</p>}
             <div className="cashier-attention-tools">
-              <button type="button" className="cashier-inline-action" disabled={line.charges.length >= 10} onClick={() => setServiceLines(lines => lines.map(item => item.key === line.key ? { ...item, charges: [...item.charges, { key: `charge-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, description: "", amount: "", unitPrice: 0 }] } : item))}><CirclePlus /> Cargo imprevisto</button>
-              <div className="cashier-product-adder"><CashierCatalogPicker id={`cashier-product-${line.key}`} label="Producto" value="" placeholder="Agregar producto" disabled={productUnits >= 100} className="cashier-product-choice" options={products.map(product => ({ value: product.id, label: String(product.name), caption: `${product.brand ? `${String(product.brand)} · ` : ""}Bs ${Number(product.price).toFixed(2)} · ${Math.max(0, Number(product.stock ?? 0) - (productQuantities[product.id] ?? 0))} disponibles`, disabled: (productQuantities[product.id] ?? 0) >= Number(product.stock ?? 0) }))} onChange={productId => {
-                const product = products.find(item => item.id === productId);
-                if (!product || productUnits >= 100 || (productQuantities[productId] ?? 0) >= Number(product.stock ?? 0)) return;
-                setServiceLines(lines => lines.map(item => {
-                  if (item.key !== line.key) return item;
-                  const existing = item.products.find(row => row.productId === productId);
-                  if (existing) return { ...item, products: item.products.map(row => row.productId === productId ? { ...row, quantity: row.quantity + 1 } : row) };
-                  return { ...item, products: [...item.products, { key: `product-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, productId, quantity: 1, unitPrice: Number(product.price) }] };
-                }));
-              }} /></div>
+              <CashierUnexpectedCharge disabled={!line.serviceId || !line.barberId} hasCharge={line.charges.length > 0} lineTitle={serviceTitle(activeLineIndex, serviceLines.length)} onAdd={(description, amount) => addUnexpectedCharge(line.key, description, amount)} />
+              <CashierProductPicker id={`cashier-product-${line.key}`} products={products} quantities={productQuantities} disabled={!line.serviceId || !line.barberId || productUnits >= 100} onChoose={productId => addProductToService(line.key, productId)} />
             </div>
-            {line.products.length > 0 && <div className="cashier-attention-products"><div className="cashier-subsection-label">Productos en esta atención</div>{line.products.map(item => {
-              const product = products.find(row => row.id === item.productId);
-              if (!product) return null;
-              return <div className="cashier-attention-product" key={item.key}><span><strong>{String(product.name)}</strong><small>{[product.brand, product.presentation].filter(Boolean).map(String).join(" · ")} · Bs {Number(product.price).toFixed(2)}</small></span><div className="cashier-product-stepper"><button type="button" aria-label="Quitar unidad" disabled={item.quantity <= 1} onClick={() => setServiceLines(lines => lines.map(entry => entry.key === line.key ? { ...entry, products: entry.products.map(row => row.key === item.key ? { ...row, quantity: Math.max(1, row.quantity - 1) } : row) } : entry))}>−</button><b>{item.quantity}</b><button type="button" aria-label="Agregar unidad" disabled={(productQuantities[product.id] ?? 0) >= Number(product.stock ?? 0) || productUnits >= 100} onClick={() => setServiceLines(lines => lines.map(entry => entry.key === line.key ? { ...entry, products: entry.products.map(row => row.key === item.key ? { ...row, quantity: Math.min(Number(product.stock ?? 0), row.quantity + 1) } : row) } : entry))}>+</button></div><b>Bs {(Number(product.price) * item.quantity).toFixed(2)}</b><button type="button" className="cashier-icon-remove" aria-label={`Quitar ${String(product.name)}`} onClick={() => setServiceLines(lines => lines.map(entry => entry.key === line.key ? { ...entry, products: entry.products.filter(row => row.key !== item.key) } : entry))}><Trash2 /></button></div>;
-            })}</div>}
           </article>;
-        })}</div>
-        <button type="button" className="cashier-add-line" disabled={serviceLines.length >= 12} onClick={() => {
-          const line = { key: `service-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, serviceId: "", barberId: "", attendeeLabel: "Titular", charges: [], products: [], unitPrice: 0 };
-          setServiceLines(lines => [...lines, line]);
-          guideFocus(`cashier-service-${line.key}`);
-        }}><CirclePlus /> Agregar otra atención</button>
+        })()}</div>
+        <div className="cashier-service-line-actions"><button type="button" className="cashier-add-line" disabled={serviceLines.length >= 12 || serviceLines.some(line => !line.serviceId || !line.barberId)} onClick={addServiceLine}><CirclePlus aria-hidden="true" /> Agregar otro servicio</button><span>{serviceLines.length} {serviceLines.length === 1 ? "servicio en cobro" : "servicios en cobro"}</span></div>
       </fieldset>
     </div>
     <aside className="cashier-service-payment">
@@ -609,7 +773,7 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
           const requested = manualPrices[item.key] === undefined ? item.base : Number(manualPrices[item.key]);
           const unitPrice = benefitMode === "manual" ? Math.max(0, Math.min(item.base, Number.isFinite(requested) ? requested : item.base)) : item.base;
           const removeLabel = item.key.startsWith("service:") ? `Quitar ${item.label} y sus adicionales del cobro` : `Quitar ${item.label} del cobro`;
-          return <article className="cashier-checkout-cart-line" key={item.key}><span><strong>{item.label}</strong><small>{item.detail}</small></span><b>Bs {(unitPrice * item.quantity).toFixed(2)}</b><button type="button" className="cashier-checkout-cart-remove" aria-label={removeLabel} onClick={() => removeCartItem(item.key)}><Trash2 aria-hidden="true" /></button></article>;
+          return <article className={`cashier-checkout-cart-line ${activeServiceKey === item.lineKey ? "is-active" : ""}`} key={item.key}><button type="button" className="cashier-checkout-cart-edit" aria-label={`Editar ${item.label} en la consola de servicio`} aria-current={activeServiceKey === item.lineKey ? "true" : undefined} onClick={() => setActiveServiceKey(item.lineKey)}><strong>{item.label}</strong><small>{item.detail}</small></button><b>Bs {(unitPrice * item.quantity).toFixed(2)}</b><button type="button" className="cashier-checkout-cart-remove" aria-label={removeLabel} onClick={() => removeCartItem(item.key)}><Trash2 aria-hidden="true" /></button></article>;
         })}</div> : <p className="cashier-checkout-cart-empty"><ShoppingBag aria-hidden="true" />Añade un servicio o producto para comenzar el cobro.</p>}
       </section>
       <div className="cashier-total-preview"><span>Subtotal <b>Bs {checkoutSubtotal.toFixed(2)}</b></span>{discountAmount > 0 && <span>{discountLabel}<b>− Bs {discountAmount.toFixed(2)}</b></span>}<strong>Total a cobrar <b>Bs {estimatedTotal.toFixed(2)}</b></strong></div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Brand } from "@/components/brand";
 
 type Props = {
@@ -60,9 +60,6 @@ export function CashierWorkflowWindow({ title, description, triggerLabel, trigge
           <div className="cashier-workflow-brand"><Brand linked={false} /><span>Caja</span></div>
           <button type="button" className="cashier-workflow-back" onClick={() => setOpen(false)}>
             <ArrowLeft aria-hidden="true" /><span>Volver al panel</span>
-          </button>
-          <button type="button" className="cashier-workflow-close" aria-label="Cerrar ventana de caja" onClick={() => setOpen(false)}>
-            <X aria-hidden="true" />
           </button>
         </header>
         <main className="cashier-workflow-main">
