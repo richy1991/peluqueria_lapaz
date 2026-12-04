@@ -1471,3 +1471,69 @@
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-workflow-back { justify-self: start; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-details.has-client-fields { grid-template-rows: none; }
 }
+
+/* El split convierte el selector en sus dos campos de importe y conserva los colores del tema. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-payment .cashier-payment-splits.has-inline-add {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: var(--cashier-palette-raised);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-amounts {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-field { min-width: 0; display: grid; gap: 4px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-field-heading { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-field-heading label {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cashier-palette-text);
+  font-size: 12px;
+  font-weight: 750;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-field-heading label svg { width: 15px; height: 15px; color: var(--cashier-palette-accent-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 7px 9px;
+  color: var(--cashier-palette-text);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 10px;
+  background: var(--cashier-palette-control);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-field input:focus-visible { outline: 2px solid var(--cashier-palette-action); outline-offset: 2px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-remove {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--cashier-palette-muted);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 8px;
+  background: var(--cashier-palette-control);
+  cursor: pointer;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-remove svg { width: 13px; height: 13px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-remove:focus-visible { outline: 2px solid var(--cashier-palette-action); outline-offset: 2px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-payment .cashier-payment-methods button.active {
+  color: var(--cashier-palette-on-action);
+  border-color: var(--cashier-palette-action);
+  background: var(--cashier-palette-action);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-payment .cashier-payment-methods button:not(.active) {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: var(--cashier-palette-control);
+}
