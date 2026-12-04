@@ -1326,25 +1326,24 @@
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-checkout .cashier-total-preview > strong { min-height: 42px; padding-top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 0; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-checkout .cashier-total-preview:has(> span) > strong { padding-top: 7px; border-top: 1px solid var(--cashier-palette-border); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-checkout .cashier-total-preview > strong b { font-size: 25px; }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-payment .cashier-payment-methods.has-inline-add { grid-template-columns: minmax(78px,1.2fr) minmax(56px,.9fr) minmax(40px,.62fr); gap: 6px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-payment .cashier-payment-methods.has-inline-add { grid-template-columns: minmax(78px,1.2fr) minmax(56px,.9fr) minmax(72px,.85fr); gap: 6px; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-payment .cashier-split-add-inline {
   min-width: 0;
+  width: 100%;
   min-height: 48px;
-  padding: 0 8px;
+  padding: 0 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  border-style: dashed;
+  border: 1px solid var(--cashier-palette-action);
   border-radius: 12px;
   color: var(--cashier-palette-accent-text);
   background: var(--cashier-palette-hover);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 750;
   white-space: nowrap;
 }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-payment .cashier-split-add-inline svg { width: 15px; height: 15px; }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-payment .cashier-split-add-inline span { display: none; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-payment .cashier-split-add-inline:hover { background: var(--cashier-palette-raised); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-payment .cashier-benefit-panel { max-height: min(20dvh,180px); margin-top: 0; padding: 8px; gap: 7px; overflow: auto; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-checkout > .cashier-service-payment > .button-dark { min-height: 50px; padding: 8px 12px; gap: 8px; font-size: 15px; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-line-actions.is-canceling { justify-content: flex-start; }
@@ -1481,7 +1480,7 @@
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-amounts {
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(78px,1.2fr) minmax(56px,.9fr) minmax(40px,.62fr);
+  grid-template-columns: minmax(78px,1.2fr) minmax(56px,.9fr) minmax(72px,.85fr);
   gap: 6px;
 }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-field {
@@ -1546,7 +1545,6 @@
 }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-cancel:hover { border-color: var(--cashier-palette-action); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-cancel:focus-visible { outline: 2px solid var(--cashier-palette-action); outline-offset: 2px; }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-split-add-inline span { display: inline; }
 @media (min-width: 761px) {
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-field,
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-inline-payment-cancel { min-height: 38px; }

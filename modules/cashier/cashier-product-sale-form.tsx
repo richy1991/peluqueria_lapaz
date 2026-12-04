@@ -296,8 +296,13 @@ export function PaymentSplits({ total, payments, setPayments, inlineAdd = false 
     setPayments(current => current.length === 2 ? [{ ...current[0], amount: "" }] : current);
   };
 
+  if (totalCents === 0) return <>
+    <input type="hidden" name="payment_amount" value="0.00" />
+    <input type="hidden" name="payment_method" value={payments[0]?.method ?? "cash"} />
+  </>;
+
   return <section className={"cashier-payment-splits" + (inlineAdd ? " has-inline-add" : "")} aria-label="Pago distribuido">
-    <div className="cashier-split-heading"><strong>Pago distribuido</strong><span className={complete ? "complete" : ""}>{complete ? "Completo" : "Falta Bs " + remaining.toFixed(2)}</span></div>
+    {payments.length > 1 && <div className="cashier-split-heading"><strong>Pago distribuido</strong><span className={complete ? "complete" : ""}>{complete ? "Completo" : "Falta Bs " + remaining.toFixed(2)}</span></div>}
     {inlineAdd ? <>
       {payments.length === 1
         ? <div className="cashier-payment-methods has-inline-add" role="group" aria-label="Seleccionar forma de pago">
@@ -316,7 +321,7 @@ export function PaymentSplits({ total, payments, setPayments, inlineAdd = false 
               if (!payment) return null;
               return <label className="cashier-inline-payment-field" key={payment.id}>
                 <span className="cashier-inline-payment-label">{method.label}</span>
-                <input id={"cashier-payment-amount-" + payment.id} type="number" name="payment_amount_display" aria-label={"Monto en " + method.label} placeholder="0,00" min="0" max={total} step="0.01" value={payment.amount} onChange={event => updateSplitAmount(payment.id, event.target.value)} />
+                <input id={"cashier-payment-amount-" + payment.id} type="number" name="payment_amount_display" aria-label={"Monto en " + method.label} min="0" max={total} step="0.01" value={payment.amount} onChange={event => updateSplitAmount(payment.id, event.target.value)} />
               </label>;
             })}
             <button type="button" className="cashier-inline-payment-cancel" onClick={cancelSplit}>Cancelar</button>
