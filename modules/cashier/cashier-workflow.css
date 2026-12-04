@@ -390,27 +390,44 @@
   border: 3px solid rgba(255, 255, 255, .94);
   border-radius: 23px;
   color: var(--sale-ink);
-  background-color: #6a51bf;
-  background-image: linear-gradient(180deg, rgba(31, 24, 58, .02) 34%, rgba(31, 24, 58, .24) 100%), url("/cashier/illustrations/service-tools.jpg");
-  background-position: center, center 43%;
-  background-size: cover;
+  background-color: var(--sale-action);
+  background-image: none;
   box-shadow: 0 12px 24px rgba(48, 36, 70, .15);
   text-align: left;
   transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-barber-choice .cashier-console-trigger {
   background-color: #b87787;
-  background-image: linear-gradient(180deg, rgba(60, 31, 47, .02) 32%, rgba(60, 31, 47, .28) 100%), url("/cashier/illustrations/barber.jpg");
-  background-position: center, center 35%;
+  background-image: none;
 }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-trigger:hover:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: white;
-  box-shadow: 0 17px 32px rgba(48, 36, 70, .2);
+  transform: translateY(-1px);
+  border-color: var(--sale-action);
+  outline: 3px solid color-mix(in srgb, var(--sale-action) 34%, transparent);
+  outline-offset: 2px;
+  color: var(--sale-ink);
+  box-shadow: 0 13px 25px rgba(48, 36, 70, .18);
 }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-trigger:focus-visible {
+  outline: 3px solid var(--sale-action);
+  outline-offset: 3px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-art {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  background-position: center 43%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  pointer-events: none;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-barber-choice .cashier-console-art { background-position: center 31%; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-choice[data-complete="true"] .cashier-console-trigger { border-color: #e4dcff; box-shadow: 0 0 0 2px var(--sale-action), 0 13px 28px rgba(69, 48, 128, .18); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-choice[data-guided="true"] .cashier-console-trigger { animation: cashier-sale-step-focus 1.1s cubic-bezier(.2,.75,.24,1) 1; }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-trigger:disabled { cursor: not-allowed; filter: saturate(.72); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-trigger:disabled { cursor: not-allowed; filter: none; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-trigger:disabled .cashier-console-art { filter: saturate(.78); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-icon { display: none; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-catalog-trigger-copy {
   position: absolute;
@@ -422,6 +439,7 @@
   gap: 4px;
   border: 1px solid rgba(255, 255, 255, .82);
   border-radius: 17px;
+  z-index: 1;
   background: rgba(255, 255, 255, .91);
   box-shadow: 0 5px 20px rgba(43, 34, 58, .08);
   backdrop-filter: blur(15px) saturate(1.08);
@@ -439,11 +457,14 @@
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale :is(.cashier-service-choice,.cashier-barber-choice) .cashier-catalog-trigger-copy::after { display: none; content: none; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-trigger > svg:last-child {
   position: absolute;
-  right: 25px;
-  bottom: 30px;
-  width: 42px;
-  height: 42px;
-  padding: 12px;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  bottom: auto;
+  width: 38px;
+  height: 38px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, .78);
   border-radius: 50%;
   color: var(--sale-on-action);
   background: var(--sale-action);
@@ -470,41 +491,63 @@
   font-size: 12px;
 }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions {
-  min-height: 70px;
+  width: 100%;
+  height: 60px;
+  min-height: 60px;
   margin: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 12px;
+  align-self: start;
+  align-items: center;
+  gap: 10px;
 }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line, .cashier-inline-action, .cashier-product-picker-trigger) {
   width: 100%;
+  height: 54px;
   min-width: 0;
-  min-height: 68px;
+  min-height: 54px;
+  max-height: 54px;
+  align-self: center;
   margin: 0;
-  padding: 10px 12px;
+  padding: 0 11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  border: 2px dashed rgba(112, 81, 200, .42);
-  border-radius: 18px;
+  gap: 8px;
+  border: 1px solid color-mix(in srgb, var(--sale-action) 28%, var(--sale-line));
+  border-radius: 14px;
   color: var(--sale-action);
-  background: rgba(255, 255, 255, .54);
+  background: color-mix(in srgb, var(--sale-action-soft) 68%, var(--sale-paper-solid));
   box-shadow: none;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 780;
   text-align: center;
-  white-space: normal;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line, .cashier-inline-action, .cashier-product-picker-trigger) svg { width: 19px; height: 19px; flex: 0 0 auto; color: var(--sale-action); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > .cashier-product-picker-trigger > svg:last-child { margin: 0; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line, .cashier-inline-action, .cashier-product-picker-trigger):hover:not(:disabled) {
   border-color: var(--sale-action);
-  background: rgba(255, 255, 255, .9);
+  color: var(--sale-ink);
+  background: var(--sale-action-soft);
+  outline: 2px solid color-mix(in srgb, var(--sale-action) 34%, transparent);
+  outline-offset: 2px;
   transform: translateY(-1px);
+  box-shadow: 0 5px 13px rgba(56, 41, 104, .12);
 }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line, .cashier-inline-action, .cashier-product-picker-trigger):disabled { opacity: .48; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line, .cashier-inline-action, .cashier-product-picker-trigger):focus-visible {
+  outline: 3px solid var(--sale-action);
+  outline-offset: 3px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line, .cashier-inline-action, .cashier-product-picker-trigger):disabled {
+  opacity: .78;
+  color: var(--sale-muted);
+  border-color: var(--sale-line);
+  background: color-mix(in srgb, var(--sale-action-soft) 46%, var(--sale-paper-solid));
+  cursor: not-allowed;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line, .cashier-inline-action, .cashier-product-picker-trigger):disabled svg { color: var(--sale-muted); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-payment {
   position: relative;
   height: 100%;
@@ -709,8 +752,9 @@
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-referral-toggle { min-height: 38px; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-attention-group { padding: 12px 14px 10px; gap: 6px; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-trigger { height: clamp(112px,18dvh,156px); }
-  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions { min-height: 50px; gap: 8px; }
-  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line,.cashier-inline-action,.cashier-product-picker-trigger) { min-height: 48px; font-size: 12px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions { height: 54px; min-height: 54px; gap: 7px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line,.cashier-inline-action,.cashier-product-picker-trigger) { height: 48px; min-height: 48px; max-height: 48px; padding-inline: 6px; gap: 5px; font-size: 12px; white-space: normal; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line,.cashier-inline-action,.cashier-product-picker-trigger) svg { width: 16px; height: 16px; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-payment { padding: 13px; gap: 8px; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-checkout-client { min-height: 70px; padding: 10px 13px; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-checkout-cart { min-height: 92px; padding: 12px; gap: 8px; }
@@ -729,8 +773,8 @@
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-client-fields > legend { max-width: 100%; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-client-modes button { min-height: 34px; padding-inline: 10px; font-size: 12px; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-details { gap: 10px; }
-  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions { gap: 6px; }
-  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line,.cashier-inline-action,.cashier-product-picker-trigger) { padding-inline: 7px; font-size: 12px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions { height: 54px; min-height: 54px; gap: 6px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line,.cashier-inline-action,.cashier-product-picker-trigger) { height: 48px; min-height: 48px; max-height: 48px; padding-inline: 6px; gap: 5px; font-size: 12px; white-space: normal; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-workflow-heading.has-client-modes { grid-template-columns: minmax(190px,1fr) auto minmax(200px,.9fr); column-gap: 12px; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-client-modes-heading { grid-column: 2; grid-row: 1 / 3; justify-self: center; }
 }
@@ -768,8 +812,8 @@
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-attention-card { height: auto; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-attention-fields { grid-template-columns: minmax(0,1fr); }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-console-trigger { height: 210px; }
-  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions { grid-template-columns: minmax(0,1fr); }
-  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line,.cashier-inline-action,.cashier-product-picker-trigger) { min-height: 48px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions { width: 100%; height: auto; min-height: 0; align-self: stretch; grid-template-columns: minmax(0,1fr); grid-auto-rows: 54px; gap: 8px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line,.cashier-inline-action,.cashier-product-picker-trigger) { height: 54px; min-height: 54px; max-height: 54px; white-space: normal; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-service-sale .cashier-service-payment { position: static; height: auto; max-height: none; grid-template-rows: none; overflow: visible; padding: 12px; }
 }
 

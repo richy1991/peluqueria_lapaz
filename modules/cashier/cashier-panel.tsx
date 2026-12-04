@@ -365,6 +365,9 @@ function CashierCatalogPicker({ id, name, label, value, options, onChange, place
   const searchRef = useRef<HTMLInputElement>(null);
   const wasOpen = useRef(false);
   const selected = options.find(option => option.value === value);
+  const consoleArtwork = icon
+    ? selected?.imageUrl ?? (presentation === "barbers" ? "/cashier/illustrations/barber.jpg" : "/cashier/illustrations/service-tools.jpg")
+    : null;
   const normalizedQuery = query.trim().toLocaleLowerCase("es");
   const filteredOptions = normalizedQuery
     ? options.filter(option => `${option.label} ${option.caption ?? ""}`.toLocaleLowerCase("es").includes(normalizedQuery))
@@ -399,8 +402,9 @@ function CashierCatalogPicker({ id, name, label, value, options, onChange, place
     {name && <input type="hidden" name={name} value={value} />}
     {icon ? <span className="cashier-console-step-label" aria-current={guided ? "step" : undefined}><span className="cashier-console-step-number">{step}</span><strong>{label}</strong><span className="cashier-console-step-status">{value ? <><Check aria-hidden="true" /> Listo</> : "Requerido"}</span></span> : <span>{label}</span>}
     <button id={id} ref={triggerRef} type="button" className={`cashier-catalog-trigger ${icon ? "cashier-console-trigger" : ""}`} aria-label={`${label}: ${selected?.label ?? placeholder}`} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${id}-dialog`} aria-describedby={hint ? `${id}-hint` : undefined} disabled={disabled} onClick={() => { setQuery(""); setOpen(true); }}>
+      {consoleArtwork && <span className="cashier-console-art" aria-hidden="true" style={{ backgroundImage: `linear-gradient(180deg, rgba(30, 23, 49, .04) 30%, rgba(30, 23, 49, .36) 100%), url(${JSON.stringify(consoleArtwork)})` }} />}
       {icon && <span className="cashier-console-icon">{icon}</span>}
-      <span className="cashier-catalog-trigger-copy"><strong>{selected?.label ?? placeholder}</strong>{selected?.caption && <small>{selected.caption}</small>}</span><ChevronDown aria-hidden="true" />
+      <span className="cashier-catalog-trigger-copy"><strong>{selected?.label ?? placeholder}</strong>{!icon && selected?.caption && <small>{selected.caption}</small>}</span><ChevronDown aria-hidden="true" />
     </button>
     {hint && <small id={`${id}-hint`} className="cashier-choice-guidance" role="status">{hint}</small>}
     {open && <dialog ref={dialogRef} id={`${id}-dialog`} className="cashier-catalog-dialog" data-presentation={presentation} aria-labelledby={`${id}-title`} onCancel={event => { event.preventDefault(); setOpen(false); }} onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
