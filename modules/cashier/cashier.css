@@ -2281,15 +2281,16 @@
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-copy strong { color: #50354a; font-size: 15px; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-copy > span { color: #817481; font-size: 10px; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-action { width: 30px; height: 30px; justify-content: center; border: 1px solid rgba(99,56,79,.14); border-radius: 50%; color: #63384f; background: rgba(255,255,255,.45); }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-card.cashier-tool-cobrar { color: #fff9fc; border-color: rgba(99,56,79,.1); background: linear-gradient(112deg,#63384f,#7a506a); box-shadow: 0 10px 24px rgba(83,46,69,.18); }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-card.cashier-tool-cobrar :is(.cashier-tool-copy small,.cashier-tool-copy strong,.cashier-tool-copy > span,.cashier-tool-action) { color: #fff7fb; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-card.cashier-tool-cobrar { color: var(--cashier-palette-text); border-color: var(--cashier-palette-border); background: var(--cashier-palette-glass); box-shadow: 0 10px 24px rgba(83,56,79,.12); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-card.cashier-tool-cobrar :is(.cashier-tool-copy small,.cashier-tool-copy strong,.cashier-tool-copy > span) { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-card.cashier-tool-cobrar .cashier-tool-action { color: var(--cashier-palette-accent-text); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-card.cashier-tool-cobrar .cashier-tool-icon { color: #f5e8ef; border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.12); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-card:hover, [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-launch.cashier-tool-card:hover { border-color: rgba(99,56,79,.3); box-shadow: 0 12px 27px rgba(70,49,66,.14); transform: translateY(-1px); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-tool-card, [data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-workflow-launch.cashier-tool-card { color: #f4edf3; border-color: rgba(238,220,237,.17); background: rgba(48,39,52,.84); box-shadow: 0 9px 24px rgba(8,6,12,.2),inset 0 1px rgba(255,255,255,.045); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-tool-copy :is(small,strong,span) { color: #f4edf3; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-tool-icon { color: #e7c5d9; border-color: rgba(238,220,237,.16); background: rgba(211,175,199,.1); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-tool-action { color: #f4edf3; border-color: rgba(238,220,237,.16); background: rgba(255,255,255,.05); }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-tool-card.cashier-tool-cobrar { color: #fff9fc; background: linear-gradient(112deg,#63384f,#7a506a); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-tool-card.cashier-tool-cobrar { color: var(--cashier-palette-text); background: var(--cashier-palette-glass); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-compact-status { gap: 7px; margin: 0 0 11px; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-compact-status span { padding: 6px 10px; border-color: var(--cashier-line); color: var(--cashier-muted); background: var(--cashier-paper); font-size: 10px; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-compact-status b { color: var(--cashier-accent); }
@@ -2697,11 +2698,11 @@
   background: linear-gradient(125deg,rgba(255,250,248,.94),rgba(237,232,244,.9));
 }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell a.cashier-tool-card.cashier-tool-products .cashier-tool-icon { color: #72506c; border-color: rgba(99,56,79,.14); background: rgba(171,147,187,.18); }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell a.cashier-tool-card.cashier-tool-products .cashier-tool-copy small { color: #91647e; }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell a.cashier-tool-card.cashier-tool-products .cashier-tool-action { color: #63384f; border-color: rgba(99,56,79,.14); background: rgba(255,255,255,.55); }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell a.cashier-tool-card.cashier-tool-products { color: #f4edf3; border-color: rgba(238,220,237,.17); background: linear-gradient(125deg,rgba(68,57,78,.96),rgba(57,55,83,.94)); }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell a.cashier-tool-card.cashier-tool-products .cashier-tool-copy :is(small,strong,span) { color: #f4edf3; }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell a.cashier-tool-card.cashier-tool-products :is(.cashier-tool-icon,.cashier-tool-action) { color: #ead9e8; border-color: rgba(255,255,255,.15); background: rgba(255,255,255,.08); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell a.cashier-tool-card.cashier-tool-products .cashier-tool-copy small { color: var(--cashier-palette-accent-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell a.cashier-tool-card.cashier-tool-products .cashier-tool-action { color: var(--cashier-palette-accent-text); border-color: var(--cashier-palette-border); background: var(--cashier-palette-raised); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell a.cashier-tool-card.cashier-tool-products { color: var(--cashier-palette-text); border-color: var(--cashier-palette-border); background: var(--cashier-palette-glass); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell a.cashier-tool-card.cashier-tool-products .cashier-tool-copy :is(small,strong,span) { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell a.cashier-tool-card.cashier-tool-products :is(.cashier-tool-icon,.cashier-tool-action) { color: var(--cashier-palette-accent-text); border-color: var(--cashier-palette-border); background: var(--cashier-palette-raised); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell a.cashier-tool-card.cashier-tool-products:focus-visible { outline: 3px solid #a36f90; outline-offset: 3px; }
 @media (max-width: 620px) {
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-service-choice .cashier-choice-menu > .cashier-choice-options { width: min(520px,calc(100vw - 24px)); max-height: min(72dvh,560px); grid-template-columns: minmax(0,1fr); }
@@ -3987,12 +3988,90 @@
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell:has(.cashier-product-workspace) {
   background-image: linear-gradient(var(--cashier-palette-wall-tint), var(--cashier-palette-wall-tint)), var(--cashier-wallpaper-sale);
 }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell :is(.cashier-topbar,.dash-header,.cashier-toolbar,.admin-panel,.cashier-tool-card,.cashier-service-payment,.cashier-client-fields,.cashier-line-group,.cashier-benefits,.cashier-catalog,.cashier-cart,.cashier-product-workspace .cashier-cart,.settlement-columns > section,.settlement-action-panel,.settlement-history) {
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell :is(.cashier-topbar,.dash-header,.cashier-toolbar,.admin-panel,.cashier-service-payment,.cashier-client-fields,.cashier-line-group,.cashier-benefits,.cashier-catalog,.cashier-cart,.cashier-product-workspace .cashier-cart,.settlement-columns > section,.settlement-action-panel,.settlement-history) {
   color: var(--cashier-palette-text);
   border-color: var(--cashier-palette-border);
   background: var(--cashier-palette-glass);
   box-shadow: 0 14px 34px rgba(34, 27, 54, .08), inset 0 1px rgba(255, 255, 255, .72);
   backdrop-filter: blur(18px) saturate(1.14);
+}
+
+/* Accesos de Caja: imagen real en un bloque propio y texto con tokens del tema. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell a.cashier-tool-card:is(.cashier-tool-cobrar,.cashier-tool-products) {
+  min-height: 112px;
+  padding: 9px;
+  grid-template-columns: minmax(94px, 128px) minmax(0, 1fr) 32px;
+  gap: 12px;
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: var(--cashier-palette-glass);
+  box-shadow: 0 10px 25px rgba(34,27,54,.08), inset 0 1px rgba(255,255,255,.64);
+  transform: none;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-art {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 92px;
+  min-height: 0;
+  display: block;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--cashier-palette-border) 75%, transparent);
+  border-radius: 13px;
+  background-color: color-mix(in srgb, var(--cashier-palette-action) 17%, var(--cashier-palette-raised));
+  background-position: center;
+  background-size: cover;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-art-service {
+  background-image: linear-gradient(0deg, rgba(27,20,38,.15), transparent 58%), url("/cashier/illustrations/service-tools.jpg");
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-art-product:not(.has-photo) {
+  background-image: linear-gradient(140deg, color-mix(in srgb, var(--cashier-palette-action) 28%, transparent), transparent 68%), linear-gradient(135deg, var(--cashier-palette-raised), color-mix(in srgb, var(--cashier-palette-action) 16%, var(--cashier-palette-page)));
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-art-mark {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--cashier-palette-border) 75%, transparent);
+  border-radius: 10px;
+  color: var(--cashier-palette-accent-text);
+  background: color-mix(in srgb, var(--cashier-palette-raised) 92%, transparent);
+  box-shadow: 0 3px 10px rgba(23,18,32,.16);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-art-mark svg { width: 17px; height: 17px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-copy { min-width: 0; position: relative; z-index: 1; gap: 3px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-copy small { color: var(--cashier-palette-accent-text); font-size: 10px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-copy strong { color: var(--cashier-palette-text); font-size: 16px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-copy > span { color: var(--cashier-palette-muted); font-size: 12px; line-height: 1.35; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-action {
+  position: relative;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 50%;
+  color: var(--cashier-palette-accent-text);
+  background: var(--cashier-palette-raised);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell a.cashier-tool-card:is(.cashier-tool-cobrar,.cashier-tool-products):hover {
+  border-color: var(--cashier-palette-action);
+  box-shadow: 0 13px 29px rgba(34,27,54,.12);
+  transform: translateY(-2px);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell a.cashier-tool-card:is(.cashier-tool-cobrar,.cashier-tool-products):focus-visible {
+  outline: 3px solid var(--cashier-palette-action);
+  outline-offset: 3px;
+}
+@media (max-width: 620px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell a.cashier-tool-card:is(.cashier-tool-cobrar,.cashier-tool-products) { grid-template-columns: 76px minmax(0,1fr) 28px; gap: 9px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-art { height: 78px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-tool-copy > span { font-size: 11px; }
 }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell :is(.admin-list article,.cashier-ledger-summary article,.cashier-reservation-overview article,.cashier-settlement-overview article,.cashier-reservation-list > article,.settlement-metrics article) {
   color: var(--cashier-palette-text);
