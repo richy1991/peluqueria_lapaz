@@ -1,14 +1,15 @@
 /* Cobro de servicio: composición de referencia Legend Club para la consola de escritorio. */
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog.cashier-workflow-service-sale {
   position: fixed;
-  inset: 50% auto auto 50%;
-  width: min(1840px, calc(100vw - 28px));
+  inset: 12px;
+  width: min(1840px, calc(100vw - 24px));
   height: min(1160px, calc(100dvh - 24px));
   max-width: none;
   max-height: none;
-  margin: 0;
+  margin: auto;
+  box-sizing: border-box;
   overflow: hidden;
-  transform: translate(-50%, -50%);
+  transform: none;
   border: 0;
   border-radius: 32px;
   color-scheme: light;
@@ -695,6 +696,7 @@
     inset: 0;
     width: 100vw;
     height: 100dvh;
+    margin: 0;
     border-radius: 0;
     transform: none;
   }
