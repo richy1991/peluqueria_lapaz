@@ -267,7 +267,7 @@ function ClientFields({ clients, mode, onModeChange, onClientChange, guestName, 
   }
 
   return <fieldset className="wide cashier-client-fields">
-    <legend>Datos del cliente</legend>
+    <legend><span className="cashier-section-step">1</span> Datos del cliente</legend>
     <div className="cashier-client-modes" role="group" aria-label="Tipo de cliente">
       <button type="button" aria-pressed={mode === "new"} className={mode === "new" ? "active" : ""} onClick={() => chooseMode("new")}>Cliente nuevo</button>
       <button type="button" aria-pressed={mode === "existing"} className={mode === "existing" ? "active" : ""} onClick={() => chooseMode("existing")}>Cliente registrado</button>
@@ -740,7 +740,7 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
     <input type="hidden" name="manual_discount" value={benefitMode === "frequent" ? frequentDiscount : 0} />
     <div className="cashier-service-details">
       {!appointment && <ClientFields clients={clients} mode={customerMode} onModeChange={mode => { setCustomerMode(mode); setBenefitMode("none"); setGuestName(""); }} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} />}
-      <fieldset className="wide cashier-line-group cashier-attention-group"><legend>Servicio a cobrar</legend>
+      <fieldset className="wide cashier-line-group cashier-attention-group"><legend><span className="cashier-section-step">2</span> Servicio a cobrar</legend>
         <div className="cashier-attention-list">{activeLine && (() => {
           const line = activeLine;
           const service = services.find(item => item.id === line.serviceId);
