@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import { FormEvent, ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -205,19 +205,9 @@ export function CashierPanel(props: Props) {
       <div className="cashier-workflow-service-sale cashier-service-sale-page">
         <div className="cashier-workflow-screen">
           <header className="cashier-workflow-header">
-            <div className="cashier-workflow-brand"><Brand linked={false} /></div>
-            <span className="cashier-workflow-module">Caja</span>
             <Link href="/caja" className="cashier-workflow-back"><ArrowLeft aria-hidden="true" /><span>Volver al panel</span></Link>
           </header>
           <main className="cashier-workflow-main">
-            <div className={`cashier-workflow-heading${appointment ? "" : " has-client-modes"}`}>
-              <p>Transacción de caja</p>
-              <h1 id="cashier-workflow-title">Cobrar servicio</h1>
-              {!appointment && <div className="cashier-client-modes cashier-client-modes-heading" role="group" aria-label="Tipo de cliente">
-                <button type="button" aria-pressed={customerMode === "new"} className={customerMode === "new" ? "active" : ""} onClick={() => changeCustomerMode("new")}>Cliente nuevo</button>
-                <button type="button" aria-pressed={customerMode === "existing"} className={customerMode === "existing" ? "active" : ""} onClick={() => changeCustomerMode("existing")}>Cliente registrado</button>
-              </div>}
-            </div>
             <div className="cashier-workflow-content">
               <div className="cashier-workflow-message-stack">
                 {error && <p className="cashier-workflow-error" role="alert">{error}</p>}
@@ -231,7 +221,7 @@ export function CashierPanel(props: Props) {
                   {"receipt_id" in result && <Link className="primary" href={`/comprobante/${String(result.receipt_id)}`}>Ver comprobante #{String(result.receipt_number)}</Link>}
                   <Link href="/caja">Volver a Caja</Link>
                 </div>
-              </section> : !shift ? <OpenShift onSubmit={open} busy={busy} /> : <GroupedServiceSaleForm appointment={appointment ?? undefined} customerMode={customerMode} clientId={clientId} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} benefitMode={benefitMode} onBenefitModeChange={setBenefitMode} checkout={checkout} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={sell} />}
+              </section> : !shift ? <OpenShift onSubmit={open} busy={busy} /> : <GroupedServiceSaleForm appointment={appointment ?? undefined} customerMode={customerMode} onCustomerModeChange={changeCustomerMode} clientId={clientId} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} benefitMode={benefitMode} onBenefitModeChange={setBenefitMode} checkout={checkout} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={sell} />}
             </div>
           </main>
         </div>
@@ -415,14 +405,14 @@ function ClientFields({ clients, mode, onClientChange, guestName, onGuestNameCha
     </div>}
   </fieldset>;
 }
-function PaymentFields({ total, allowPromotion = false, children }: { total: number; allowPromotion?: boolean; children: (valid: boolean) => ReactNode }) {
+function PaymentFields({ total, allowPromotion = false, compactAdd = false, children }: { total: number; allowPromotion?: boolean; compactAdd?: boolean; children: (valid: boolean) => ReactNode }) {
   const [payments, setPayments] = useState<PaymentLine[]>([{ id: "payment-1", method: "cash", amount: "" }]);
   const [promotion, setPromotion] = useState(false);
   const [promotionCode, setPromotionCode] = useState("");
   const promotionQuote = useCashierPromotionQuote(promotion ? promotionCode : "", total);
   const payableTotal = promotion ? promotionQuote.total : total;
   const paymentValid = isPaymentSplitValid(payableTotal, payments) && (!promotion || (!promotionQuote.loading && promotionQuote.valid));
-  return <>{allowPromotion && <button type="button" className={`cashier-option-toggle ${promotion ? "active" : ""}`} aria-pressed={promotion} onClick={() => { setPromotion(value => !value); setPromotionCode(""); }}><Gift />{promotion ? "Quitar promoción" : "Aplicar promoción"}</button>}{promotion && <label className="wide">Código de promoción<input name="promotion_code" value={promotionCode} onChange={event => setPromotionCode(event.target.value)} autoCapitalize="characters" required />{promotionQuote.loading ? <small role="status">Validando código…</small> : promotionCode.trim() && !promotionQuote.valid ? <small role="alert">{promotionQuote.message ?? "Código no válido o agotado."}</small> : promotionQuote.valid ? <small className="cashier-promotion-valid">Descuento aplicado: Bs {promotionQuote.discount.toFixed(2)}</small> : null}</label>}{!promotion && <input type="hidden" name="promotion_code" value="" />}<PaymentSplits total={payableTotal} payments={payments} setPayments={setPayments} />{promotion && promotionQuote.valid && <p className="cashier-promotion-valid wide">Total con promoción: Bs {payableTotal.toFixed(2)}</p>}{children(paymentValid)}</>;
+  return <>{allowPromotion && <button type="button" className={`cashier-option-toggle ${promotion ? "active" : ""}`} aria-pressed={promotion} onClick={() => { setPromotion(value => !value); setPromotionCode(""); }}><Gift />{promotion ? "Quitar promoción" : "Aplicar promoción"}</button>}{promotion && <label className="wide">Código de promoción<input name="promotion_code" value={promotionCode} onChange={event => setPromotionCode(event.target.value)} autoCapitalize="characters" required />{promotionQuote.loading ? <small role="status">Validando código…</small> : promotionCode.trim() && !promotionQuote.valid ? <small role="alert">{promotionQuote.message ?? "Código no válido o agotado."}</small> : promotionQuote.valid ? <small className="cashier-promotion-valid">Descuento aplicado: Bs {promotionQuote.discount.toFixed(2)}</small> : null}</label>}{!promotion && <input type="hidden" name="promotion_code" value="" />}<PaymentSplits total={payableTotal} payments={payments} setPayments={setPayments} inlineAdd={compactAdd} />{promotion && promotionQuote.valid && <p className="cashier-promotion-valid wide">Total con promoción: Bs {payableTotal.toFixed(2)}</p>}{children(paymentValid)}</>;
 }
 
 type CashierChoice = { value: string; label: string; caption?: string; imageUrl?: string; disabled?: boolean };
@@ -676,7 +666,7 @@ function useCashierRedemptionQuote(code: string, clientId: string, serviceLines:
   return { loading: Boolean(normalizedCode) && (loading || !current), valid: Boolean(current?.valid), discount: current?.discount ?? 0, message: current?.message };
 }
 
-function GroupedServiceSaleForm({ appointment, customerMode, clientId, onClientChange, guestName, onGuestNameChange, benefitMode, onBenefitModeChange, checkout, clients, visitHistory, services, barbers, products, busy, onSubmit }: { appointment?: Row; customerMode: "new" | "existing"; clientId: string; onClientChange: (id: string) => void; guestName: string; onGuestNameChange: (name: string) => void; benefitMode: CashierBenefitMode; onBenefitModeChange: (mode: CashierBenefitMode) => void; checkout?: Row | null; clients: Row[]; visitHistory: Row[]; services: Row[]; barbers: Row[]; products: Row[]; busy: boolean; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
+function GroupedServiceSaleForm({ appointment, customerMode, onCustomerModeChange, clientId, onClientChange, guestName, onGuestNameChange, benefitMode, onBenefitModeChange, checkout, clients, visitHistory, services, barbers, products, busy, onSubmit }: { appointment?: Row; customerMode: "new" | "existing"; onCustomerModeChange: (mode: "new" | "existing") => void; clientId: string; onClientChange: (id: string) => void; guestName: string; onGuestNameChange: (name: string) => void; benefitMode: CashierBenefitMode; onBenefitModeChange: (mode: CashierBenefitMode) => void; checkout?: Row | null; clients: Row[]; visitHistory: Row[]; services: Row[]; barbers: Row[]; products: Row[]; busy: boolean; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
   const [serviceLines, setServiceLines] = useState<GroupedServiceLine[]>(() => {
     const primary: GroupedServiceLine = {
       key: "primary",
@@ -691,6 +681,7 @@ function GroupedServiceSaleForm({ appointment, customerMode, clientId, onClientC
   });
   const [activeServiceKey, setActiveServiceKey] = useState("primary");
   const [benefitOpen, setBenefitOpen] = useState(false);
+  const [clientPointsState, setClientPointsState] = useState<{ clientId: string; points: number } | null>(null);
   const [manualPrices, setManualPrices] = useState<Record<string, string>>({});
   const [rewardQuotes, setRewardQuotes] = useState<RewardQuote[]>([]);
   const [quotedFingerprint, setQuotedFingerprint] = useState("");
@@ -749,7 +740,8 @@ function GroupedServiceSaleForm({ appointment, customerMode, clientId, onClientC
     line.products.forEach(item => { totals[item.productId] = (totals[item.productId] ?? 0) + item.quantity; });
     return totals;
   }, {});
-  const activeLine = serviceLines.find(line => line.key === activeServiceKey) ?? serviceLines[0] ?? null;
+  const pendingExtraLine = serviceLines.slice(1).find(line => !line.serviceId || !line.barberId) ?? null;
+  const activeLine = pendingExtraLine ?? serviceLines.find(line => line.key === activeServiceKey) ?? serviceLines[0] ?? null;
   const activeLineIndex = activeLine ? serviceLines.findIndex(line => line.key === activeLine.key) : 0;
   const guidedLine = serviceLines.find(line => !line.serviceId || !line.barberId) ?? null;
   const guidedField = guidedLine ? (!guidedLine.serviceId ? "service" : "barber") : null;
@@ -770,6 +762,8 @@ function GroupedServiceSaleForm({ appointment, customerMode, clientId, onClientC
   const checkoutClient = appointmentProfile ?? (clientId ? clients.find(client => client.id === clientId) ?? null : null);
   const checkoutClientName = String(checkoutClient?.full_name ?? checkoutClient?.email ?? (guestName.trim() || "Cliente nuevo"));
   const checkoutClientContact = String(checkoutClient?.phone ?? checkoutClient?.email ?? (guestName.trim() ? "Cliente sin cuenta registrada" : "Completa sus datos en el panel de ingreso"));
+  const clientPointsText = !clientId ? "Sin cuenta" : clientPointsState?.clientId === clientId ? `${clientPointsState.points} puntos` : "Consultando…";
+  const reportClientPoints = useCallback((profileId: string, points: number) => setClientPointsState(current => current?.clientId === profileId && current.points === points ? current : { clientId: profileId, points }), []);
   const payloadLines = serviceLines.map(line => {
     const servicePrice = Number(services.find(item => item.id === line.serviceId)?.price ?? 0);
     const safePrice = (key: string, base: number) => {
@@ -788,6 +782,11 @@ function GroupedServiceSaleForm({ appointment, customerMode, clientId, onClientC
   const discountLabel = benefitMode === "manual" ? "Ajuste manual" : benefitMode === "frequent" ? "Cliente frecuente" : benefitMode === "points" ? `Canje · ${chosenQuote?.points_cost ?? "—"} puntos` : benefitMode === "promotion" ? "Promoción" : benefitMode === "code" ? "Canje" : "";
   const discountAmount = benefitMode === "manual" ? manualLineDiscount : benefitMode === "frequent" ? frequentDiscount : benefitMode === "points" ? Number(chosenQuote?.discount_amount ?? 0) : benefitMode === "promotion" ? promotionQuote.discount : benefitMode === "code" ? redemptionQuote.discount : 0;
   const selectBenefit = (mode: typeof benefitMode) => { onBenefitModeChange(mode); setPromotionCode(""); setRedemptionCode(""); };
+  const hasFiftyPointReward = pointsRewards.some(reward => reward.points_cost === 50);
+  const benefitTrigger = <div className="cashier-client-benefit-actions">
+    {benefitOpen && <span className="cashier-client-points-reveal" role="status" aria-live="polite">{clientPointsText}</span>}
+    <button type="button" className={`cashier-benefit-icon-trigger${benefitOpen ? " is-open" : ""}${hasFiftyPointReward ? " is-points-ready" : ""}`} aria-label={hasFiftyPointReward ? "Hay un descuento disponible con 50 puntos. Abrir beneficios" : "Ver puntos y beneficios del cliente"} aria-expanded={benefitOpen} aria-controls="cashier-service-benefits" onClick={() => setBenefitOpen(open => !open)}><Gift aria-hidden="true" /></button>
+  </div>;
   const guideFocus = (id: string) => {
     window.requestAnimationFrame(() => {
       const target = document.getElementById(id);
@@ -806,6 +805,12 @@ function GroupedServiceSaleForm({ appointment, customerMode, clientId, onClientC
     }
     setServiceLines(nextLines);
     if (activeServiceKey === lineKey || !nextLines.some(line => line.key === activeServiceKey)) setActiveServiceKey(nextLines[0].key);
+  };
+  const cancelPendingService = () => {
+    if (!pendingExtraLine) return;
+    const previousLine = [...serviceLines].reverse().find(line => line.key !== pendingExtraLine.key);
+    removeServiceLine(pendingExtraLine.key);
+    setActiveServiceKey(previousLine?.key ?? serviceLines[0]?.key ?? "primary");
   };
   const addServiceLine = () => {
     if (serviceLines.length >= 12 || serviceLines.some(line => !line.serviceId || !line.barberId)) return;
@@ -853,7 +858,15 @@ function GroupedServiceSaleForm({ appointment, customerMode, clientId, onClientC
     <input type="hidden" name="redemption_code" value={benefitMode === "code" ? redemptionCode : ""} />
     <input type="hidden" name="promotion_code" value={benefitMode === "promotion" ? promotionCode : ""} />
     <input type="hidden" name="manual_discount" value={benefitMode === "frequent" ? frequentDiscount : 0} />
-    <div className="cashier-service-details">
+    <div className={appointment ? "cashier-service-details" : "cashier-service-details has-client-fields"}>
+      <div className={appointment ? "cashier-workflow-heading" : "cashier-workflow-heading has-client-modes"}>
+        <p>Transacción de caja</p>
+        <h1 id="cashier-workflow-title">Cobrar servicio</h1>
+        {!appointment && <div className="cashier-client-modes cashier-client-modes-heading" role="group" aria-label="Tipo de cliente">
+          <button type="button" aria-pressed={customerMode === "new"} className={customerMode === "new" ? "active" : ""} onClick={() => onCustomerModeChange("new")}>Cliente nuevo</button>
+          <button type="button" aria-pressed={customerMode === "existing"} className={customerMode === "existing" ? "active" : ""} onClick={() => onCustomerModeChange("existing")}>Cliente registrado</button>
+        </div>}
+      </div>
       {!appointment && <ClientFields key={customerMode} clients={clients} mode={customerMode} onClientChange={onClientChange} guestName={guestName} onGuestNameChange={onGuestNameChange} />}
       <fieldset className="wide cashier-line-group cashier-attention-group"><legend><span className="cashier-section-step">2</span> Servicio a cobrar <span className="cashier-service-count">{serviceLines.length} {serviceLines.length === 1 ? "servicio" : "servicios"} en cobro</span></legend>
         <div className="cashier-attention-list">{activeLine && (() => {
@@ -870,31 +883,30 @@ function GroupedServiceSaleForm({ appointment, customerMode, clientId, onClientC
             {line.charges[0] && <p className="cashier-attention-charge-summary"><Check aria-hidden="true" /> Cargo agregado: {line.charges[0].description} · Bs {Number(line.charges[0].amount).toFixed(2)}</p>}
           </article>;
         })()}</div>
-        <div className="cashier-service-line-actions">
-          <button type="button" className="cashier-add-line" aria-label="Agregar otro servicio al cobro" disabled={serviceLines.length >= 12 || serviceLines.some(line => !line.serviceId || !line.barberId)} onClick={addServiceLine}><CirclePlus aria-hidden="true" /> Otro servicio</button>
-          {activeLine && <CashierUnexpectedCharge disabled={!activeLine.serviceId || !activeLine.barberId} hasCharge={activeLine.charges.length > 0} lineTitle={serviceTitle(activeLineIndex, serviceLines.length)} onAdd={(description, amount) => addUnexpectedCharge(activeLine.key, description, amount)} />}
-          {activeLine && <CashierProductPicker id={`cashier-product-${activeLine.key}`} products={products} quantities={productQuantities} disabled={!activeLine.serviceId || !activeLine.barberId || productUnits >= 100} onChoose={productId => addProductToService(activeLine.key, productId)} />}
-        </div>
+        {pendingExtraLine ? <div className="cashier-service-line-actions is-canceling"><button type="button" className="cashier-cancel-service" aria-label={`Cancelar ${serviceTitle(serviceLines.findIndex(line => line.key === pendingExtraLine.key), serviceLines.length).toLocaleLowerCase("es")}`} onClick={cancelPendingService}><X aria-hidden="true" /> Cancelar</button></div> : activeLine?.serviceId && activeLine.barberId && <div className="cashier-service-line-actions">
+          <button type="button" className="cashier-add-line" aria-label="Agregar otro servicio al cobro" disabled={serviceLines.length >= 12} onClick={addServiceLine}><CirclePlus aria-hidden="true" /> Otro servicio</button>
+          <CashierUnexpectedCharge disabled={false} hasCharge={activeLine.charges.length > 0} lineTitle={serviceTitle(activeLineIndex, serviceLines.length)} onAdd={(description, amount) => addUnexpectedCharge(activeLine.key, description, amount)} />
+          <CashierProductPicker id={`cashier-product-${activeLine.key}`} products={products} quantities={productQuantities} disabled={productUnits >= 100} onChoose={productId => addProductToService(activeLine.key, productId)} />
+        </div>}
       </fieldset>
     </div>
     <aside className="cashier-service-payment">
-      {checkoutClient ? <div className="cashier-checkout-client-profile"><CashierClientProfileCard client={checkoutClient} visitHistory={visitHistory} /></div> : <section className="cashier-checkout-client" aria-label="Cliente del cobro">
+      <header className="cashier-checkout-summary-heading"><h2 id="cashier-checkout-cart-title">Detalle del cobro</h2><span>{chargeableLines.length} {chargeableLines.length === 1 ? "artículo" : "artículos"}</span></header>
+      {checkoutClient ? <div className="cashier-checkout-client-profile"><CashierClientProfileCard client={checkoutClient} visitHistory={visitHistory} compact showPoints={false} actions={benefitTrigger} onPointsBalance={reportClientPoints} /></div> : <section className="cashier-checkout-client" aria-label="Cliente del cobro">
         <span className="cashier-checkout-client-avatar" aria-hidden="true">{checkoutClientName.trim().slice(0, 1).toLocaleUpperCase("es")}</span>
         <span className="cashier-checkout-client-copy"><small>Cliente</small><strong>{checkoutClientName}</strong><span>{checkoutClientContact}</span></span>
+        {benefitTrigger}
       </section>}
       <section className="cashier-checkout-cart" aria-labelledby="cashier-checkout-cart-title">
-        <header className="cashier-checkout-cart-heading"><h2 id="cashier-checkout-cart-title">Detalle del cobro</h2><span>{chargeableLines.length} {chargeableLines.length === 1 ? "artículo" : "artículos"}</span></header>
         {chargeableLines.length ? <div className="cashier-checkout-cart-list">{chargeableLines.map(item => {
           const requested = manualPrices[item.key] === undefined ? item.base : Number(manualPrices[item.key]);
           const unitPrice = benefitMode === "manual" ? Math.max(0, Math.min(item.base, Number.isFinite(requested) ? requested : item.base)) : item.base;
           const removeLabel = item.key.startsWith("service:") ? `Quitar ${item.label} y sus adicionales del cobro` : `Quitar ${item.label} del cobro`;
           return <article className={`cashier-checkout-cart-line ${activeServiceKey === item.lineKey ? "is-active" : ""}`} key={item.key}><button type="button" className="cashier-checkout-cart-edit" aria-label={`Editar ${item.label} en la consola de servicio`} aria-current={activeServiceKey === item.lineKey ? "true" : undefined} onClick={() => setActiveServiceKey(item.lineKey)}><strong>{item.label}</strong><small>{item.detail}</small></button><b>Bs {(unitPrice * item.quantity).toFixed(2)}</b><button type="button" className="cashier-checkout-cart-remove" aria-label={removeLabel} onClick={() => removeCartItem(item.key)}><Trash2 aria-hidden="true" /></button></article>;
-        })}</div> : <p className="cashier-checkout-cart-empty"><ShoppingBag aria-hidden="true" />Añade un servicio o producto para comenzar el cobro.</p>}
+        })}</div> : <p className="cashier-checkout-cart-empty"><ShoppingBag aria-hidden="true" />Agrega artículos desde la consola.</p>}
       </section>
-      <div className="cashier-total-preview"><span>Subtotal <b>Bs {checkoutSubtotal.toFixed(2)}</b></span>{discountAmount > 0 && <span>{discountLabel}<b>− Bs {discountAmount.toFixed(2)}</b></span>}<strong>Total a cobrar <b>Bs {estimatedTotal.toFixed(2)}</b></strong></div>
-      <div className="cashier-benefit-area">
-        <button type="button" className={`cashier-benefit-trigger ${benefitMode !== "none" ? "active" : ""}`} aria-expanded={benefitOpen} onClick={() => setBenefitOpen(open => !open)}><Gift /><span><strong>Beneficios y descuentos</strong><small>{benefitMode === "none" ? "Opcional · elegir una opción" : discountLabel}</small></span><span>{benefitOpen ? "Cerrar" : "Abrir"}</span></button>
-        {benefitOpen && <section className="cashier-benefit-panel" aria-label="Beneficios y descuentos">
+      <div className="cashier-total-preview">{discountAmount > 0 && <span>{discountLabel}<b>− Bs {discountAmount.toFixed(2)}</b></span>}<strong>Total a cobrar <b>Bs {estimatedTotal.toFixed(2)}</b></strong></div>
+      {benefitOpen && <section id="cashier-service-benefits" className="cashier-benefit-panel" aria-label="Beneficios y descuentos">
           <div className="cashier-benefit-modes" role="group" aria-label="Tipo de descuento">
             <button type="button" aria-pressed={benefitMode === "manual"} className={benefitMode === "manual" ? "active" : ""} onClick={() => selectBenefit("manual")}>Manual</button>
             {pointsRewards.length > 0 && <button type="button" aria-pressed={benefitMode === "points"} className={`cashier-points-option ${benefitMode === "points" ? "active" : ""}`} onClick={() => { selectBenefit("points"); setSelectedReward(rewardKey(pointsRewards[0])); }}><Gift /> Puntos</button>}
@@ -908,8 +920,7 @@ function GroupedServiceSaleForm({ appointment, customerMode, clientId, onClientC
           {benefitMode === "code" && <label className="cashier-benefit-code">Código de canje<input name="redemption_code_input" value={redemptionCode} onChange={event => setRedemptionCode(event.target.value)} autoCapitalize="characters" required />{redemptionQuote.loading ? <small role="status">Validando canje…</small> : redemptionCode.trim() && !redemptionQuote.valid ? <small role="alert">{redemptionQuote.message ?? "Canje no válido, vencido o sin servicios elegibles."}</small> : redemptionQuote.valid ? <small className="cashier-promotion-valid">Descuento: Bs {redemptionQuote.discount.toFixed(2)}</small> : null}</label>}
           {benefitMode === "frequent" && <p className="cashier-benefit-note">Descuento de cliente frecuente: Bs {frequentDiscount.toFixed(2)}</p>}
         </section>}
-      </div>
-      <PaymentFields total={estimatedTotal}>{paymentValid => <button type="submit" className="button button-dark wide" disabled={busy || !paymentValid || (benefitMode === "promotion" && (promotionQuote.loading || !promotionQuote.valid)) || (benefitMode === "code" && (redemptionQuote.loading || !redemptionQuote.valid)) || malformedLines || (benefitMode === "points" && !chosenQuote)}><ReceiptText /> Confirmar pago · Bs {estimatedTotal.toFixed(2)}</button>}</PaymentFields>
+      <PaymentFields total={estimatedTotal} compactAdd>{paymentValid => <button type="submit" className="button button-dark wide" disabled={busy || !paymentValid || (benefitMode === "promotion" && (promotionQuote.loading || !promotionQuote.valid)) || (benefitMode === "code" && (redemptionQuote.loading || !redemptionQuote.valid)) || malformedLines || (benefitMode === "points" && !chosenQuote)}><ReceiptText /> Confirmar pago</button>}</PaymentFields>
     </aside>
   </form>;
 }
