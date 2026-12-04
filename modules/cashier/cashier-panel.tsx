@@ -23,6 +23,7 @@ type RedemptionQuote = { code: string; clientId: string; fingerprint: string; va
 type Capabilities = { isAdmin: boolean; isSuperadmin: boolean; isCashier: boolean; barber: { id: string; display_name: string } | null };
 type CashierSection = Exclude<CashierNavigationSection, "reservas">;
 type CashierRouteSection = CashierNavigationSection | "cobrar-servicio";
+type CashierBenefitMode = "none" | "manual" | "points" | "promotion" | "code" | "frequent";
 type Props = { userName: string; userEmail: string; capabilities: Capabilities; shift: Row | null; services: Row[]; barbers: Row[]; products: Row[]; clients: Row[]; appointments: Row[]; appointment?: Row | null; visitHistory: Row[]; sales: Row[]; earnings: Row[]; servicesToday: Record<string, number>; expenses: Row[]; payouts: Row[]; productReservations: Row[]; movements: Row[]; workDate: string; businessTimezone: string; section: CashierRouteSection };
 
 export function CashierPanel(props: Props) {
@@ -31,6 +32,18 @@ export function CashierPanel(props: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [customerMode, setCustomerMode] = useState<"new" | "existing">("new");
+  const [clientId, setClientId] = useState(String(appointment?.client_id ?? ""));
+  const [guestName, setGuestName] = useState("");
+  const [benefitMode, setBenefitMode] = useState<CashierBenefitMode>("none");
+
+  function changeCustomerMode(next: "new" | "existing") {
+    if (customerMode === next) return;
+    setCustomerMode(next);
+    setClientId("");
+    setGuestName("");
+    setBenefitMode("none");
+  }
 
   useEffect(() => {
     const supabase = createClient();
@@ -197,9 +210,13 @@ export function CashierPanel(props: Props) {
             <Link href="/caja" className="cashier-workflow-back"><ArrowLeft aria-hidden="true" /><span>Volver al panel</span></Link>
           </header>
           <main className="cashier-workflow-main">
-            <div className="cashier-workflow-heading">
+            <div className={`cashier-workflow-heading${appointment ? "" : " has-client-modes"}`}>
               <p>Transacción de caja</p>
               <h1 id="cashier-workflow-title">Cobrar servicio</h1>
+              {!appointment && <div className="cashier-client-modes cashier-client-modes-heading" role="group" aria-label="Tipo de cliente">
+                <button type="button" aria-pressed={customerMode === "new"} className={customerMode === "new" ? "active" : ""} onClick={() => changeCustomerMode("new")}>Cliente nuevo</button>
+                <button type="button" aria-pressed={customerMode === "existing"} className={customerMode === "existing" ? "active" : ""} onClick={() => changeCustomerMode("existing")}>Cliente registrado</button>
+              </div>}
               <span>Busca al cliente, añade servicios y define el pago.</span>
             </div>
             <div className="cashier-workflow-content">
@@ -215,7 +232,7 @@ export function CashierPanel(props: Props) {
                   {"receipt_id" in result && <Link className="primary" href={`/comprobante/${String(result.receipt_id)}`}>Ver comprobante #{String(result.receipt_number)}</Link>}
                   <Link href="/caja">Volver a Caja</Link>
                 </div>
-              </section> : !shift ? <OpenShift onSubmit={open} busy={busy} /> : <GroupedServiceSaleForm appointment={appointment ?? undefined} checkout={checkout} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={sell} />}
+              </section> : !shift ? <OpenShift onSubmit={open} busy={busy} /> : <GroupedServiceSaleForm appointment={appointment ?? undefined} customerMode={customerMode} clientId={clientId} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} benefitMode={benefitMode} onBenefitModeChange={setBenefitMode} checkout={checkout} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={sell} />}
             </div>
           </main>
         </div>
@@ -266,7 +283,7 @@ function QueueItem({ appointment }: { appointment: Row }) {
   return <article><div><strong>{client?.full_name ?? "Cliente"} · {String(appointment.service_name_snapshot)}</strong><span>{barber?.display_name ?? "Peluquero"}{details?.notes ? ` · ${String(details.notes)}` : ""}</span></div><Link className="cashier-queue-charge" href={`/caja/cobrar-servicio/${appointment.id}`}><ReceiptText /> Revisar y cobrar</Link></article>;
 }
 
-function ClientFields({ clients, mode, onModeChange, onClientChange, guestName, onGuestNameChange }: { clients: Row[]; mode: "new" | "existing"; onModeChange: (mode: "new" | "existing") => void; onClientChange: (id: string) => void; guestName: string; onGuestNameChange: (name: string) => void }) {
+function ClientFields({ clients, mode, onClientChange, guestName, onGuestNameChange }: { clients: Row[]; mode: "new" | "existing"; onClientChange: (id: string) => void; guestName: string; onGuestNameChange: (name: string) => void }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Row | null>(null);
   const [results, setResults] = useState<Row[]>([]);
@@ -296,22 +313,8 @@ function ClientFields({ clients, mode, onModeChange, onClientChange, guestName, 
     return () => { active = false; window.clearTimeout(timer); };
   }, [clients, mode, query, selected]);
 
-  function chooseMode(next: "new" | "existing") {
-    onModeChange(next);
-    onClientChange("");
-    setQuery("");
-    setSelected(null);
-    setResults([]);
-    setSearching(false);
-    setReferred(false);
-  }
-
   return <fieldset className="wide cashier-client-fields">
     <legend><span className="cashier-section-step">1</span> Datos del cliente</legend>
-    <div className="cashier-client-modes" role="group" aria-label="Tipo de cliente">
-      <button type="button" aria-pressed={mode === "new"} className={mode === "new" ? "active" : ""} onClick={() => chooseMode("new")}>Cliente nuevo</button>
-      <button type="button" aria-pressed={mode === "existing"} className={mode === "existing" ? "active" : ""} onClick={() => chooseMode("existing")}>Cliente registrado</button>
-    </div>
     <input type="hidden" name="customer_mode" value={mode} />
     <input type="hidden" name="client_id" value={selected?.id ?? ""} />
     {mode === "new" ? <div className="cashier-client-grid">
@@ -598,10 +601,7 @@ function useCashierRedemptionQuote(code: string, clientId: string, serviceLines:
   return { loading: Boolean(normalizedCode) && (loading || !current), valid: Boolean(current?.valid), discount: current?.discount ?? 0, message: current?.message };
 }
 
-function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, services, barbers, products, busy, onSubmit }: { appointment?: Row; checkout?: Row | null; clients: Row[]; visitHistory: Row[]; services: Row[]; barbers: Row[]; products: Row[]; busy: boolean; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
-  const [customerMode, setCustomerMode] = useState<"new" | "existing">("new");
-  const [clientId, setClientId] = useState(String(appointment?.client_id ?? ""));
-  const [guestName, setGuestName] = useState("");
+function GroupedServiceSaleForm({ appointment, customerMode, clientId, onClientChange, guestName, onGuestNameChange, benefitMode, onBenefitModeChange, checkout, clients, visitHistory, services, barbers, products, busy, onSubmit }: { appointment?: Row; customerMode: "new" | "existing"; clientId: string; onClientChange: (id: string) => void; guestName: string; onGuestNameChange: (name: string) => void; benefitMode: CashierBenefitMode; onBenefitModeChange: (mode: CashierBenefitMode) => void; checkout?: Row | null; clients: Row[]; visitHistory: Row[]; services: Row[]; barbers: Row[]; products: Row[]; busy: boolean; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
   const [serviceLines, setServiceLines] = useState<GroupedServiceLine[]>(() => {
     const primary: GroupedServiceLine = {
       key: "primary",
@@ -615,7 +615,6 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
     return checkout?.extra_service_id ? [primary, { key: "checkout-extra", serviceId: String(checkout.extra_service_id), barberId: primary.barberId, attendeeLabel: "Titular", charges: [], products: [], unitPrice: 0 }] : [primary];
   });
   const [activeServiceKey, setActiveServiceKey] = useState("primary");
-  const [benefitMode, setBenefitMode] = useState<"none" | "manual" | "points" | "promotion" | "code" | "frequent">("none");
   const [benefitOpen, setBenefitOpen] = useState(false);
   const [manualPrices, setManualPrices] = useState<Record<string, string>>({});
   const [rewardQuotes, setRewardQuotes] = useState<RewardQuote[]>([]);
@@ -624,7 +623,6 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
   const [promotionCode, setPromotionCode] = useState("");
   const [redemptionCode, setRedemptionCode] = useState("");
   const [checkoutKey] = useState(() => typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `checkout-${Date.now()}-${Math.random()}`);
-
   const quoteLinesPayload = JSON.stringify(serviceLines.map(line => ({ key: line.key, service_id: line.serviceId, barber_id: line.barberId, attendee_label: line.attendeeLabel })));
   const quoteFingerprint = `${clientId}:${quoteLinesPayload}`;
   useEffect(() => {
@@ -714,7 +712,7 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
   const malformedLines = chargeableLines.length === 0 || productUnits > 100 || serviceLines.some(line => !line.serviceId || !line.barberId || line.charges.length > 10 || line.charges.some(charge => charge.description.trim().length < 3 || !Number.isFinite(Number(charge.amount)) || Number(charge.amount) <= 0) || line.products.some(item => !item.productId || item.quantity < 1 || item.quantity > Number(products.find(product => product.id === item.productId)?.stock ?? 0)));
   const discountLabel = benefitMode === "manual" ? "Ajuste manual" : benefitMode === "frequent" ? "Cliente frecuente" : benefitMode === "points" ? `Canje · ${chosenQuote?.points_cost ?? "—"} puntos` : benefitMode === "promotion" ? "Promoción" : benefitMode === "code" ? "Canje" : "";
   const discountAmount = benefitMode === "manual" ? manualLineDiscount : benefitMode === "frequent" ? frequentDiscount : benefitMode === "points" ? Number(chosenQuote?.discount_amount ?? 0) : benefitMode === "promotion" ? promotionQuote.discount : benefitMode === "code" ? redemptionQuote.discount : 0;
-  const selectBenefit = (mode: typeof benefitMode) => { setBenefitMode(mode); setPromotionCode(""); setRedemptionCode(""); };
+  const selectBenefit = (mode: typeof benefitMode) => { onBenefitModeChange(mode); setPromotionCode(""); setRedemptionCode(""); };
   const guideFocus = (id: string) => {
     window.requestAnimationFrame(() => {
       const target = document.getElementById(id);
@@ -781,7 +779,7 @@ function GroupedServiceSaleForm({ appointment, checkout, clients, visitHistory, 
     <input type="hidden" name="promotion_code" value={benefitMode === "promotion" ? promotionCode : ""} />
     <input type="hidden" name="manual_discount" value={benefitMode === "frequent" ? frequentDiscount : 0} />
     <div className="cashier-service-details">
-      {!appointment && <ClientFields clients={clients} mode={customerMode} onModeChange={mode => { setCustomerMode(mode); setBenefitMode("none"); setGuestName(""); }} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} />}
+      {!appointment && <ClientFields key={customerMode} clients={clients} mode={customerMode} onClientChange={onClientChange} guestName={guestName} onGuestNameChange={onGuestNameChange} />}
       <fieldset className="wide cashier-line-group cashier-attention-group"><legend><span className="cashier-section-step">2</span> Servicio a cobrar <span className="cashier-service-count">{serviceLines.length} {serviceLines.length === 1 ? "servicio" : "servicios"} en cobro</span></legend>
         <div className="cashier-attention-list">{activeLine && (() => {
           const line = activeLine;
