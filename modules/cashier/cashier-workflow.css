@@ -1737,3 +1737,271 @@
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-service-sale-page.cashier-workflow-service-sale .cashier-service-line-actions > :is(.cashier-add-line, .cashier-inline-action, .cashier-product-picker-trigger):disabled svg {
   color: var(--cashier-palette-muted);
 }
+
+/* Venta de productos también funciona como pantalla secundaria de Caja. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell.cashier-product-sale-page-shell {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: none;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-secondary-page {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-secondary-page .cashier-workflow-screen {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 58px minmax(0, 1fr);
+  overflow: hidden;
+  color: var(--cashier-palette-text);
+  border: 0;
+  border-radius: 0;
+  background-color: var(--cashier-palette-page);
+  background-image: linear-gradient(var(--cashier-palette-wall-tint), var(--cashier-palette-wall-tint)), var(--cashier-wallpaper-service);
+  background-size: cover;
+  background-position: center;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-secondary-page .cashier-workflow-header {
+  min-height: 0;
+  padding: 7px clamp(16px, 2vw, 28px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: start;
+  border-bottom: 1px solid var(--cashier-palette-border);
+  background: var(--cashier-palette-header);
+  box-shadow: 0 5px 18px rgba(20, 16, 29, .12);
+  backdrop-filter: blur(20px) saturate(1.12);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-secondary-page .cashier-workflow-back {
+  min-height: 38px;
+  justify-self: start;
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: color-mix(in srgb, var(--cashier-palette-raised) 86%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-main {
+  min-height: 0;
+  padding: 10px clamp(16px, 2.2vw, 32px) 14px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 9px;
+  overflow: hidden;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading {
+  min-width: 0;
+  min-height: 38px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading h1 {
+  margin: 0;
+  color: var(--cashier-palette-text);
+  font-size: clamp(22px, 2vw, 29px);
+  font-weight: 790;
+  letter-spacing: -.025em;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading span {
+  color: var(--cashier-palette-muted);
+  font-size: 13px;
+  text-align: right;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-content {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  overflow: hidden;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-pos-form,
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-pos-layout {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-pos-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.15fr) minmax(350px, .85fr);
+  align-items: stretch;
+  gap: 13px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-page {
+  min-width: 0;
+  min-height: 0;
+  padding: 15px;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 19px;
+  color: var(--cashier-palette-text);
+  background: color-mix(in srgb, var(--cashier-palette-glass) 94%, transparent);
+  box-shadow: 0 12px 30px rgba(20, 16, 29, .13), inset 0 1px rgba(255, 255, 255, .12);
+  backdrop-filter: blur(18px) saturate(1.14);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-heading h2 {
+  color: var(--cashier-palette-text);
+  font-size: 20px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-heading small {
+  color: var(--cashier-palette-accent-text);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-heading p {
+  color: var(--cashier-palette-muted);
+  font-size: 12px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-count {
+  padding: 6px 9px;
+  flex: 0 0 auto;
+  color: var(--cashier-palette-muted);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cashier-palette-raised) 75%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-page .cashier-product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 9px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-page .cashier-product-grid.is-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-page .cashier-product-tile-copy > :is(strong, small, span b, span i) {
+  color: var(--cashier-palette-text);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-page .cashier-product-tile-copy > small,
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-page .cashier-product-tile-copy > span i {
+  color: var(--cashier-palette-muted);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-page .cashier-product-tile-copy > span b {
+  color: var(--cashier-palette-accent-text);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart {
+  width: auto;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  position: static;
+  overflow: hidden;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 19px;
+  color: var(--cashier-palette-text);
+  background: color-mix(in srgb, var(--cashier-palette-glass) 94%, transparent);
+  box-shadow: 0 12px 30px rgba(20, 16, 29, .13), inset 0 1px rgba(255, 255, 255, .12);
+  backdrop-filter: blur(18px) saturate(1.14);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart-heading {
+  min-height: 42px;
+  margin: 0 0 8px;
+  flex: 0 0 auto;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart-heading h2 {
+  color: var(--cashier-palette-text);
+  font-size: 20px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-cart-item-count {
+  margin-inline-start: 7px;
+  color: var(--cashier-palette-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart-body {
+  min-height: 0;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart-lines {
+  min-height: 72px;
+  flex: 1 1 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart-checkout {
+  min-height: 0;
+  max-height: 64%;
+  padding: 2px 2px 0;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-error {
+  margin: 0;
+  border-color: color-mix(in srgb, var(--cashier-palette-danger) 38%, transparent);
+  color: var(--cashier-palette-danger);
+  background: var(--cashier-palette-danger-surface);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-pending,
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-submit-guidance {
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--cashier-palette-muted);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--cashier-palette-raised) 78%, transparent);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-pending {
+  color: var(--cashier-palette-accent-text);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-workflow-error {
+  color: #ffe5ea;
+  border-color: rgba(241, 165, 181, .38);
+  background: rgba(113, 39, 60, .38);
+}
+@media (max-width: 900px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-pos-layout { grid-template-columns: minmax(0, 1fr) minmax(310px, .88fr); gap: 9px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-page { padding: 11px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart { padding: 11px; }
+}
+@media (max-width: 760px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell.cashier-product-sale-page-shell { height: 100dvh; min-height: 0; overflow: hidden; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-secondary-page .cashier-workflow-screen { grid-template-rows: 54px minmax(0, 1fr); }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-main { padding: 9px 10px 10px; overflow: auto; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading { align-items: start; flex-direction: column; gap: 2px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading span { text-align: left; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-content { height: auto; min-height: 0; overflow: visible; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace { height: auto; min-height: 0; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-pos-form,
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-pos-layout { height: auto; min-height: 0; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-pos-layout { grid-template-columns: minmax(0, 1fr); }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-page { min-height: 460px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart { height: auto; min-height: 460px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart-body { min-height: 390px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart-checkout { max-height: none; overflow: visible; }
+}

@@ -26,15 +26,23 @@ function getErrorMessage(reason: unknown) {
   return "No se pudo completar la operación.";
 }
 
+function getVisibleFormControl(form: HTMLFormElement, name: string) {
+  const element = form.elements.namedItem(name);
+  const control = element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement ? element : null;
+  if (!control || control.disabled || (control instanceof HTMLInputElement && control.type === "hidden")) return null;
+  return control;
+}
+
 function fieldNames(form: HTMLFormElement) {
   return Array.from(form.elements)
-    .map((element) => (element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement ? element.name : ""))
+    .map((element) => (element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement)
+      && !(element instanceof HTMLInputElement && element.type === "hidden")
+      && !element.disabled ? element.name : "")
     .filter((name): name is string => Boolean(name));
 }
 
 function focusField(form: HTMLFormElement, name: string, message: string) {
-  const element = form.elements.namedItem(name);
-  const control = element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement ? element : null;
+  const control = getVisibleFormControl(form, name);
   if (!control) return false;
   control.classList.add("field-error");
   control.setAttribute("aria-invalid", "true");
@@ -47,7 +55,7 @@ function inferFieldName(form: HTMLFormElement, message: string) {
   const lower = message.toLowerCase();
   const directNames = Array.from(message.matchAll(/"([^"]+)"/g)).map((match) => match[1]);
   for (const name of directNames) {
-    if (form.elements.namedItem(name)) return name;
+    if (getVisibleFormControl(form, name)) return name;
   }
 
   const patterns: Array<[RegExp, string[]]> = [

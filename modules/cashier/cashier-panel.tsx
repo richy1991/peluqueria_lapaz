@@ -26,16 +26,42 @@ type CashierRouteSection = CashierNavigationSection | "cobrar-servicio";
 type CashierBenefitMode = "none" | "manual" | "points" | "promotion" | "code" | "frequent";
 type Props = { userName: string; userEmail: string; capabilities: Capabilities; shift: Row | null; services: Row[]; barbers: Row[]; products: Row[]; clients: Row[]; appointments: Row[]; appointment?: Row | null; visitHistory: Row[]; sales: Row[]; earnings: Row[]; servicesToday: Record<string, number>; expenses: Row[]; payouts: Row[]; productReservations: Row[]; movements: Row[]; workDate: string; businessTimezone: string; section: CashierRouteSection };
 
+function cashierErrorMessage(reason: unknown, fallback: string) {
+  const error = reason && typeof reason === "object" ? reason as { message?: unknown; code?: unknown } : null;
+  const rawMessage = reason instanceof Error ? reason.message : typeof reason === "string" ? reason : String(error?.message ?? "");
+  const message = rawMessage.trim();
+  const lower = `${String(error?.code ?? "")} ${message}`.toLocaleLowerCase("es");
+  if (message === "CASHIER_RPC_TIMEOUT") {
+    return "Caja tardó más de 45 segundos en confirmar el cobro. Revisa Historial antes de repetirlo; si no aparece, vuelve a intentarlo desde esta misma pantalla.";
+  }
+  if (/failed to fetch|networkerror|network request failed|load failed|offline|fetch failed/.test(lower)) {
+    return "No se pudo conectar con el servidor de Caja. Comprueba la conexión y revisa Historial antes de repetir el cobro.";
+  }
+  if (/pgrst202|pgrst203|schema cache|could not find the function/.test(lower)) {
+    return "El servidor de Caja no reconoce esta operación. El cobro no fue confirmado; solicita revisar la actualización del sistema.";
+  }
+  if (/42501|401|403|acceso de caja requerido|permission denied|not authorized/.test(lower)) {
+    return "Tu usuario no tiene permiso para registrar cobros. Solicita que habiliten el acceso de Caja.";
+  }
+  if (/duplicate key|unique constraint|ya est.{0,12}procesado|already processed|checkout_key/.test(lower)) {
+    return "Este cobro podría haberse registrado. Actualiza Historial para confirmarlo antes de volver a cobrar.";
+  }
+  return message || fallback;
+}
+
 export function CashierPanel(props: Props) {
   const { userEmail, capabilities, shift, services, barbers, products, clients, appointments, appointment, visitHistory, sales, earnings, servicesToday, payouts, productReservations, movements, workDate, businessTimezone, section } = props;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [busyMessage, setBusyMessage] = useState("");
+  const [requestSlow, setRequestSlow] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [customerMode, setCustomerMode] = useState<"new" | "existing">("new");
   const [clientId, setClientId] = useState(String(appointment?.client_id ?? ""));
   const [guestName, setGuestName] = useState("");
   const [benefitMode, setBenefitMode] = useState<CashierBenefitMode>("none");
+  const actionLock = useRef(false);
 
   function changeCustomerMode(next: "new" | "existing") {
     if (customerMode === next) return;
@@ -55,25 +81,56 @@ export function CashierPanel(props: Props) {
     return () => { void supabase.removeChannel(channel); };
   }, [router]);
 
-  async function call(name: string, args: Record<string, unknown>, form?: HTMLFormElement, preferredField?: string) {
+  async function call(name: string, args: Record<string, unknown>, form?: HTMLFormElement, preferredField?: string, timeoutMs = 0) {
+    if (actionLock.current) {
+      const message = "Hay una operación de Caja en curso. Espera su respuesta antes de iniciar otra.";
+      setError(message);
+      dispatchDashboardError(message);
+      return null;
+    }
     if (form) clearFormErrors(form);
+    actionLock.current = true;
     window.dispatchEvent(new Event("cashier:workflow-start"));
-    setBusy(true); setError("");
+    setBusy(true);
+    setBusyMessage(name === "register_counter_service_sale_v7_mixed" ? "Enviando el cobro al servidor…" : name === "register_counter_product_sale_batch_mixed" ? "Registrando la venta de productos…" : "Guardando en Caja…");
+    setRequestSlow(false);
+    setError("");
+    const checkoutTimeout = timeoutMs || (name === "register_counter_service_sale_v7_mixed" ? 45_000 : 0);
+    const slowTimer = window.setTimeout(() => setRequestSlow(true), 8_000);
+    let timeoutTimer: number | undefined;
     try {
-      const { data, error: rpcError } = await createClient().rpc(name, args);
+      const request = createClient().rpc(name, args);
+      const response = checkoutTimeout
+        ? await Promise.race([
+          request,
+          new Promise<never>((_, reject) => {
+            timeoutTimer = window.setTimeout(() => reject(new Error("CASHIER_RPC_TIMEOUT")), checkoutTimeout);
+          }),
+        ])
+        : await request;
+      const { data, error: rpcError } = response;
       if (rpcError) {
-        const message = reportFormError(form, rpcError, preferredField);
+        const rawMessage = reportFormError(preferredField ? form : undefined, rpcError, preferredField);
+        const message = cashierErrorMessage(rpcError, rawMessage);
         window.dispatchEvent(new CustomEvent("cashier:workflow-error", { detail: message }));
         setError(message); dispatchDashboardError(message); return null;
       }
+      if (data === false) throw new Error("El servidor rechazó la operación sin explicar el motivo.");
+      if ((name.includes("register_counter_service_sale") || name.includes("register_counter_product_sale")) && data == null) throw new Error("El servidor no devolvió confirmación del cobro.");
       window.dispatchEvent(new Event("cashier:workflow-complete"));
       return data ?? true;
     } catch (reason) {
-      const message = reportFormError(form, reason, preferredField);
+      const rawMessage = reportFormError(preferredField ? form : undefined, reason, preferredField);
+      const message = cashierErrorMessage(reason, rawMessage || "No se recibió confirmación de Caja.");
       window.dispatchEvent(new CustomEvent("cashier:workflow-error", { detail: message }));
       setError(message); dispatchDashboardError(message); return null;
     } finally {
+      window.clearTimeout(slowTimer);
+      if (timeoutTimer !== undefined) window.clearTimeout(timeoutTimer);
+      actionLock.current = false;
       setBusy(false);
+      setBusyMessage("");
+      setRequestSlow(false);
     }
   }
 
@@ -86,8 +143,17 @@ export function CashierPanel(props: Props) {
 
   async function sell(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
+    clearFormErrors(form);
+    setError("");
     const saleKind = String(data.get("sale_kind") ?? "service");
     if (saleKind === "product") {
+      const checkoutBlocker = String(data.get("checkout_blocker") ?? "").trim();
+      if (checkoutBlocker) {
+        setError(checkoutBlocker);
+        dispatchDashboardError(checkoutBlocker);
+        window.dispatchEvent(new CustomEvent("cashier:workflow-error", { detail: checkoutBlocker }));
+        return;
+      }
       const productIds = data.getAll("product_id").map(String);
       const quantities = data.getAll("quantity").map(Number);
       const paymentMethods = data.getAll("payment_method").map(String);
@@ -101,24 +167,41 @@ export function CashierPanel(props: Props) {
         promotion_code: String(data.get("promotion_code") ?? "") || null,
       }, form);
       if (response) {
+        if (typeof response !== "object" || Array.isArray(response) || !("sale_id" in response) || !("receipt_id" in response)) {
+          const message = "Caja respondió sin los datos del comprobante. Revisa Historial antes de repetir la venta.";
+          setError(message);
+          dispatchDashboardError(message);
+          window.dispatchEvent(new CustomEvent("cashier:workflow-error", { detail: message }));
+          return;
+        }
         setResult(response as Record<string, unknown>);
         dispatchDashboardSuccess("Venta de productos registrada y comprobante generado.");
         router.refresh();
       }
       return;
     }
-    const searchInput = form.elements.namedItem("client_search") as HTMLInputElement | null;
-    if (!data.get("appointment_id") && data.get("customer_mode") === "existing" && !data.get("client_id")) {
-      searchInput?.setCustomValidity("Selecciona un cliente de los resultados de búsqueda.");
-      searchInput?.reportValidity();
+    const checkoutBlocker = String(data.get("checkout_blocker") ?? "").trim();
+    if (checkoutBlocker) {
+      setError(checkoutBlocker);
+      dispatchDashboardError(checkoutBlocker);
+      window.dispatchEvent(new CustomEvent("cashier:workflow-error", { detail: checkoutBlocker }));
       return;
     }
-    searchInput?.setCustomValidity("");
+    const searchInput = form.elements.namedItem("client_search") as HTMLInputElement | null;
+    if (!data.get("appointment_id") && data.get("customer_mode") === "existing" && !data.get("client_id")) {
+      const message = "Selecciona un cliente de los resultados de búsqueda antes de cobrar.";
+      setError(message);
+      dispatchDashboardError(message);
+      searchInput?.focus();
+      return;
+    }
     let serviceLines: GroupedServiceLine[];
     try {
       serviceLines = JSON.parse(String(data.get("service_lines_payload") ?? "[]")) as GroupedServiceLine[];
     } catch {
-      reportFormError(form, new Error("No se pudieron leer las atenciones. Revisa el cobro e inténtalo de nuevo."));
+      const message = "No se pudieron leer las atenciones. Revisa los servicios y vuelve a intentarlo.";
+      setError(message);
+      dispatchDashboardError(message);
       return;
     }
     const paymentMethods = data.getAll("payment_method").map(String);
@@ -151,8 +234,15 @@ export function CashierPanel(props: Props) {
       promotion_code: String(data.get("promotion_code") ?? "") || null,
       manual_discount: Number(data.get("manual_discount") ?? 0),
       checkout_idempotency_key: String(data.get("checkout_idempotency_key") ?? ""),
-    }, form);
+    }, form, undefined, 45_000);
     if (response) {
+      if (typeof response !== "object" || Array.isArray(response) || !("sale_id" in response) || !("receipt_id" in response)) {
+        const message = "Caja respondió sin los datos del comprobante. Revisa Historial antes de repetir el cobro.";
+        setError(message);
+        dispatchDashboardError(message);
+        window.dispatchEvent(new CustomEvent("cashier:workflow-error", { detail: message }));
+        return;
+      }
       setResult(response as Record<string, unknown>);
     }
   }
@@ -209,7 +299,8 @@ export function CashierPanel(props: Props) {
           <main className="cashier-workflow-main">
             <div className="cashier-workflow-content">
               <div className="cashier-workflow-message-stack">
-                {error && <p className="cashier-workflow-error" role="alert">{error}</p>}
+                {error && <p className="cashier-workflow-error" role="alert" aria-live="assertive" aria-atomic="true">{error}</p>}
+                {busy && requestSlow && <p className="cashier-workflow-pending" role="status" aria-live="polite">{busyMessage} El servidor tarda más de lo normal; espera la confirmación y no pulses otra vez.</p>}
               </div>
               {!shift ? <OpenShift onSubmit={open} busy={busy} /> : <GroupedServiceSaleForm appointment={appointment ?? undefined} customerMode={customerMode} onCustomerModeChange={changeCustomerMode} clientId={clientId} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} benefitMode={benefitMode} onBenefitModeChange={setBenefitMode} checkout={checkout} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={sell} />}
               {result && <CashierSaleCompleteDialog result={result} />}
@@ -220,13 +311,35 @@ export function CashierPanel(props: Props) {
     </div>;
   }
 
+  if (section === "productos") {
+    return <div className="admin-shell dash-workspace cashier-shell cashier-product-sale-page-shell">
+      <section className="cashier-product-sale-secondary-page">
+        <div className="cashier-workflow-screen">
+          <header className="cashier-workflow-header">
+            <Link href="/caja" className="cashier-workflow-back"><ArrowLeft aria-hidden="true" /><span>Volver al panel</span></Link>
+          </header>
+          <main className="cashier-workflow-main cashier-product-sale-main">
+            <div className="cashier-product-sale-page-heading"><h1>Venta de productos</h1><span>Selecciona productos, confirma el cliente y registra el pago.</span></div>
+            <div className="cashier-workflow-content cashier-product-sale-content">
+              <div className="cashier-workflow-message-stack">
+                {error && <p className="cashier-workflow-error" role="alert" aria-live="assertive" aria-atomic="true">{error}</p>}
+                {busy && requestSlow && <p className="cashier-workflow-pending" role="status" aria-live="polite">{busyMessage} El servidor tarda más de lo normal; espera la confirmación y no pulses otra vez.</p>}
+              </div>
+              {!shift ? <OpenShift onSubmit={open} busy={busy} /> : <ProductDashboard products={products} barbers={barbers} clients={clients} visitHistory={visitHistory} busy={busy} onSubmit={sell} />}
+              {result && <CashierSaleCompleteDialog result={result} />}
+            </div>
+          </main>
+        </div>
+      </section>
+    </div>;
+  }
+
   return <main className="admin-shell dash-workspace cashier-shell">
     <CashierHeader userName={props.userName} userEmail={userEmail} capabilities={capabilities} shiftOpen={Boolean(shift)} />
     <div className="admin-layout cashier-layout"><section className="cashier-content"><div className="cashier-toolbar"><CashierDesktopNavigation section={section} reservationCount={productReservations.length} /></div><div className="dash-page-heading"><div className="admin-title"><WalletCards /><div><p>TERMINAL POS</p><h1>{section === "reservas" ? "Reservas de productos" : titles[section]}</h1></div></div><span className={`dash-status-pill ${shift ? "online" : "offline"}`}><i />{shift ? "Turno abierto" : "Turno cerrado"}</span></div>
         {error && <p className="admin-error">{error}</p>}{result && <div className="admin-message"><strong>Operación completada.</strong>{"receipt_id" in result && <Link href={`/comprobante/${String(result.receipt_id)}`}> Ver comprobante #{String(result.receipt_number)}</Link>}{Boolean(result.claim_code) && <span> Código: <b>{String(result.claim_code)}</b></span>}</div>}
         {!shift ? <OpenShift onSubmit={open} busy={busy} /> : <>
           {section === "servicios" && <ServiceDashboard appointments={appointments} products={products} sales={sales} />}
-          {section === "productos" && <ProductDashboard products={products} barbers={barbers} clients={clients} visitHistory={visitHistory} busy={busy} onSubmit={sell} />}
           {section === "reservas" && <ReservationDashboard reservations={productReservations} barbers={barbers} visitHistory={visitHistory} busy={busy} onCollect={collectReservation} timezone={businessTimezone} />}
           {section === "movimientos" && <DailyLedger movements={movements} shift={shift} operator={userEmail} busy={busy} onMovement={movement} onClose={close} workDate={workDate} timezone={businessTimezone} />}
           {section === "liquidaciones" && <Settlements barbers={barbers} payouts={payouts} pendingByBarber={pendingByBarber} servicesToday={servicesToday} workDate={workDate} />}
@@ -797,7 +910,28 @@ function GroupedServiceSaleForm({ appointment, customerMode, onCustomerModeChang
       products: line.products.map(item => ({ ...item, unitPrice: safePrice(`product:${item.key}`, Number(products.find(product => product.id === item.productId)?.price ?? 0)) })),
     };
   });
-  const malformedLines = chargeableLines.length === 0 || productUnits > 100 || serviceLines.some(line => !line.serviceId || !line.barberId || line.charges.length > 10 || line.charges.some(charge => charge.description.trim().length < 3 || !Number.isFinite(Number(charge.amount)) || Number(charge.amount) <= 0) || line.products.some(item => !item.productId || item.quantity < 1 || item.quantity > Number(products.find(product => product.id === item.productId)?.stock ?? 0)));
+  const checkoutBlockers: string[] = [];
+  if (!appointment && customerMode === "existing" && !clientId) checkoutBlockers.push("Busca y selecciona un cliente antes de cobrar.");
+  if (!appointment && customerMode === "new" && !guestName.trim()) checkoutBlockers.push("Escribe el nombre del cliente antes de cobrar.");
+  if (serviceLines.length === 0) checkoutBlockers.push("Agrega al menos un servicio.");
+  if (chargeableLines.length === 0) checkoutBlockers.push("Selecciona un servicio para iniciar el cobro.");
+  if (productUnits > 100) checkoutBlockers.push("El cobro admite hasta 100 unidades de producto.");
+  serviceLines.forEach((line, index) => {
+    const lineName = serviceTitle(index, serviceLines.length);
+    if (!line.serviceId) checkoutBlockers.push(`Selecciona un servicio en ${lineName.toLocaleLowerCase("es")}.`);
+    else if (!line.barberId) checkoutBlockers.push(`Selecciona el peluquero de ${lineName.toLocaleLowerCase("es")}.`);
+    if (line.charges.length > 10) checkoutBlockers.push(`Quita cargos de ${lineName.toLocaleLowerCase("es")}; el máximo es 10.`);
+    if (line.charges.some(charge => charge.description.trim().length < 3 || charge.description.trim().length > 160)) checkoutBlockers.push(`Completa el detalle del cargo de ${lineName.toLocaleLowerCase("es")} (3 a 160 caracteres).`);
+    if (line.charges.some(charge => !Number.isFinite(Number(charge.amount)) || Number(charge.amount) <= 0 || Number(charge.amount) > 10_000)) checkoutBlockers.push(`Revisa el monto del cargo de ${lineName.toLocaleLowerCase("es")}; debe ser mayor a Bs 0 y no superar Bs 10.000.`);
+    if (line.products.some(item => !item.productId || item.quantity < 1 || item.quantity > Number(products.find(product => product.id === item.productId)?.stock ?? 0))) checkoutBlockers.push(`Revisa los productos de ${lineName.toLocaleLowerCase("es")}; puede faltar stock.`);
+  });
+  if (!Number.isFinite(estimatedTotal) || estimatedTotal < 0) checkoutBlockers.push("El total no es válido. Revisa los precios y descuentos.");
+  if (benefitMode === "promotion" && promotionQuote.loading) checkoutBlockers.push("Espera a que se valide el código de promoción.");
+  else if (benefitMode === "promotion" && !promotionQuote.valid) checkoutBlockers.push(promotionQuote.message ?? "El código de promoción no es válido. Corrígelo o quítalo para continuar.");
+  if (benefitMode === "code" && redemptionQuote.loading) checkoutBlockers.push("Espera a que se valide el código de canje.");
+  else if (benefitMode === "code" && !redemptionQuote.valid) checkoutBlockers.push(redemptionQuote.message ?? "El código de canje no es válido. Corrígelo o quítalo para continuar.");
+  if (benefitMode === "points" && !chosenQuote) checkoutBlockers.push("Selecciona una recompensa disponible antes de cobrar.");
+  if (benefitMode === "manual" && chargeableLines.some(item => manualPrices[item.key] !== undefined && manualPrices[item.key].trim() === "")) checkoutBlockers.push("Completa todos los precios del ajuste manual.");
   const discountLabel = benefitMode === "manual" ? "Ajuste manual" : benefitMode === "frequent" ? "Cliente frecuente" : benefitMode === "points" ? `Canje · ${chosenQuote?.points_cost ?? "—"} puntos` : benefitMode === "promotion" ? "Promoción" : benefitMode === "code" ? "Canje" : "";
   const discountAmount = benefitMode === "manual" ? manualLineDiscount : benefitMode === "frequent" ? frequentDiscount : benefitMode === "points" ? Number(chosenQuote?.discount_amount ?? 0) : benefitMode === "promotion" ? promotionQuote.discount : benefitMode === "code" ? redemptionQuote.discount : 0;
   const selectBenefit = (mode: typeof benefitMode) => { onBenefitModeChange(mode); setPromotionCode(""); setRedemptionCode(""); };
@@ -939,7 +1073,14 @@ function GroupedServiceSaleForm({ appointment, customerMode, onCustomerModeChang
           {benefitMode === "code" && <label className="cashier-benefit-code">Código de canje<input name="redemption_code_input" value={redemptionCode} onChange={event => setRedemptionCode(event.target.value)} autoCapitalize="characters" required />{redemptionQuote.loading ? <small role="status">Validando canje…</small> : redemptionCode.trim() && !redemptionQuote.valid ? <small role="alert">{redemptionQuote.message ?? "Canje no válido, vencido o sin servicios elegibles."}</small> : redemptionQuote.valid ? <small className="cashier-promotion-valid">Descuento: Bs {redemptionQuote.discount.toFixed(2)}</small> : null}</label>}
           {benefitMode === "frequent" && <p className="cashier-benefit-note">Descuento de cliente frecuente: Bs {frequentDiscount.toFixed(2)}</p>}
         </section>}
-      <PaymentFields total={estimatedTotal} compactAdd>{paymentValid => <button type="submit" className="button button-dark wide" disabled={busy || !paymentValid || (benefitMode === "promotion" && (promotionQuote.loading || !promotionQuote.valid)) || (benefitMode === "code" && (redemptionQuote.loading || !redemptionQuote.valid)) || malformedLines || (benefitMode === "points" && !chosenQuote)}><ReceiptText /> Confirmar pago</button>}</PaymentFields>
+      <PaymentFields total={estimatedTotal} compactAdd>{paymentValid => {
+        const submitBlocker = checkoutBlockers[0] ?? (!paymentValid ? `El pago distribuido debe sumar Bs ${estimatedTotal.toFixed(2)}. Ajusta los montos de efectivo y QR.` : "");
+        return <>
+          <input type="hidden" name="checkout_blocker" value={submitBlocker} />
+          {submitBlocker && <p id="cashier-service-submit-guidance" className="cashier-submit-guidance" role="status" aria-live="polite">{submitBlocker}</p>}
+          <button type="submit" className="button button-dark wide" disabled={busy} aria-describedby={submitBlocker ? "cashier-service-submit-guidance" : undefined}><ReceiptText aria-hidden="true" /> {busy ? "Registrando cobro…" : "Confirmar pago"}</button>
+        </>;
+      }}</PaymentFields>
     </aside>
   </form>;
 }
