@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { Banknote, Check, Gift, Grid2X2, ImageOff, List, Minus, Plus, QrCode, Search, ShoppingBag, Trash2, X } from "lucide-react";
+import { Banknote, Check, Gift, ImageOff, Plus, QrCode, Search, ShoppingBag, Trash2, UserRound, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { publicMediaUrl } from "@/lib/public-media";
 import { CashierClientProfileCard, type CashierVisit } from "./cashier-client-profile";
@@ -52,7 +52,6 @@ export function CashierProductSaleForm({ products, barbers, clients, visitHistor
   const [lines, setLines] = useState<CartLine[]>([]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todos");
-  const [catalogLayout, setCatalogLayout] = useState<"grid" | "list">("grid");
   const [clientId, setClientId] = useState("");
   const [selectedClient, setSelectedClient] = useState<CashierRow | null>(null);
   const [clientQuery, setClientQuery] = useState("");
@@ -98,6 +97,14 @@ export function CashierProductSaleForm({ products, barbers, clients, visitHistor
   const clientSearchIsCurrent = clientSearchState.query === normalizedClientSearch;
   const clientResults = clientSearchIsCurrent ? clientSearchState.results : localClientMatches;
   const clientSearching = shouldSearchClients && !clientSearchIsCurrent;
+  const recommenderPicker = <label className="cashier-product-recommender" title="Peluquero que recomendó estos productos">
+    <UserRound aria-hidden="true" />
+    <span className="sr-only">Peluquero que recomendó estos productos</span>
+    <select name="recommended_by" aria-label="Peluquero que recomendó estos productos" value={barberId} onChange={event => setBarberId(event.target.value)} required={Boolean(clientId)}>
+      <option value="">{clientId ? "Elegir peluquero" : "Sin recomendación"}</option>
+      {barbers.map(barber => <option key={barber.id} value={barber.id}>{String(barber.display_name)}</option>)}
+    </select>
+  </label>;
 
   useEffect(() => {
     if (!shouldSearchClients) return;
@@ -139,22 +146,17 @@ export function CashierProductSaleForm({ products, barbers, clients, visitHistor
     setClientQuery(String(selected.full_name ?? selected.email ?? ""));
   }
 
-  return <form className="cashier-pos-form" onSubmit={onSubmit}>
+  return <form className="cashier-pos-form" noValidate onSubmit={onSubmit}>
     <input type="hidden" name="sale_kind" value="product" />
     <input type="hidden" name="checkout_blocker" value={checkoutBlocker} />
     {lines.map(line => <span className="cashier-hidden-fields" key={line.productId}><input type="hidden" name="product_id" value={line.productId} /><input type="hidden" name="quantity" value={line.quantity} /></span>)}
     <input type="hidden" name="client_id" value={clientId} />
     <div className="cashier-pos-layout">
       <section id="cashier-product-sale-catalog" className="cashier-product-sale-catalog-window cashier-product-sale-catalog-page" aria-labelledby="cashier-product-sale-catalog-title">
-          <header className="cashier-product-sale-catalog-heading"><div><small>Catálogo</small><h2 id="cashier-product-sale-catalog-title">Elige productos</h2><p>Toca un producto para añadirlo al carrito.</p></div><span className="cashier-product-sale-catalog-count">{filteredProducts.length} disponibles</span></header>
-          <label className="cashier-catalog-search"><Search aria-hidden="true" /><span className="sr-only">Buscar productos</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Nombre, marca o presentación" /></label>
-          <div className="cashier-product-sale-catalog-actions" role="group" aria-label="Vista del catálogo">
-            <button type="button" aria-pressed={catalogLayout === "grid"} className={catalogLayout === "grid" ? "active" : ""} onClick={() => setCatalogLayout("grid")}><Grid2X2 aria-hidden="true" /> Cuadrícula</button>
-            <button type="button" aria-pressed={catalogLayout === "list"} className={catalogLayout === "list" ? "active" : ""} onClick={() => setCatalogLayout("list")}><List aria-hidden="true" /> Lista</button>
-          </div>
+          <header className="cashier-product-sale-catalog-heading"><h2 id="cashier-product-sale-catalog-title">Catálogo</h2><label className="cashier-product-sale-search"><Search aria-hidden="true" /><span className="sr-only">Buscar productos</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar nombre, marca o presentación" /></label><span className="cashier-product-sale-catalog-count">{filteredProducts.length} disponibles</span></header>
           <div className="cashier-product-sale-catalog-content">
             <div className="cashier-category-tabs" role="group" aria-label="Filtrar por categoría">{categories.map(item => <button type="button" key={item} aria-pressed={category === item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
-            <div className={`cashier-product-grid ${catalogLayout === "list" ? "is-list" : ""}`}>{filteredProducts.map(product => {
+            <div className="cashier-product-grid">{filteredProducts.map(product => {
               const imagePaths = Array.isArray(product.image_paths) ? product.image_paths.map(String) : [];
               const imageUrl = publicMediaUrl(imagePaths[0] ?? String(product.image_path ?? ""));
               const quantity = lines.find(line => line.productId === product.id)?.quantity ?? 0;
@@ -167,39 +169,20 @@ export function CashierProductSaleForm({ products, barbers, clients, visitHistor
           </div>
       </section>
 
-      <aside className="cashier-cart">
-        <div className="cashier-cart-heading"><div><p>Venta actual</p><h2><ShoppingBag /> Carrito <span className="cashier-cart-item-count">{units} {units === 1 ? "producto" : "productos"}</span></h2></div><button type="button" className="cashier-cart-clear" disabled={!lines.length} onClick={() => setLines([])}>Vaciar</button></div>
-        <div className="cashier-cart-body">
-          <div className="cashier-cart-lines">{lines.length ? lines.map(line => {
+      <aside className="cashier-cart cashier-service-payment cashier-product-payment">
+        <header className="cashier-checkout-summary-heading"><h2>Detalle del cobro</h2><span>{units} {units === 1 ? "artículo" : "artículos"}</span></header>
+        {client ? <div className="cashier-checkout-client-profile cashier-product-client-profile"><CashierClientProfileCard client={client} visitHistory={visitHistory} compact showPoints={false} actions={<div className="cashier-product-client-actions">{recommenderPicker}<button type="button" className={"cashier-benefit-icon-trigger" + (promotion ? " is-open" : "")} aria-label={promotion ? "Quitar promoción" : "Aplicar promoción"} aria-pressed={promotion} onClick={() => { setPromotion(value => !value); setPromotionCode(""); }}><Gift aria-hidden="true" /></button><button type="button" className="cashier-product-client-change" onClick={() => { setClientId(""); setSelectedClient(null); setClientQuery(""); }}>Cambiar</button></div>} /></div> : <section className="cashier-checkout-client cashier-product-client-empty" aria-label="Cliente opcional"><span className="cashier-checkout-client-avatar" aria-hidden="true">C</span><span className="cashier-checkout-client-copy"><small>Cliente</small><strong>Cliente nuevo</strong><span>Opcional · asociar compra para acumular puntos</span></span><div className="cashier-product-client-actions">{recommenderPicker}<button type="button" className={"cashier-benefit-icon-trigger" + (promotion ? " is-open" : "")} aria-label={promotion ? "Quitar promoción" : "Aplicar promoción"} aria-pressed={promotion} onClick={() => { setPromotion(value => !value); setPromotionCode(""); }}><Gift aria-hidden="true" /></button></div><div className="cashier-product-client-search"><Search aria-hidden="true" /><input id="cashier-product-client-search" type="search" value={clientQuery} onChange={event => { setClientQuery(event.target.value); setClientId(""); setSelectedClient(null); }} placeholder="Buscar nombre, teléfono, código o correo" autoComplete="off" aria-autocomplete="list" aria-controls="cashier-product-client-results" />{clientQuery.trim().length >= 2 && <div id="cashier-product-client-results" className="cashier-client-results" role="listbox" aria-label="Clientes encontrados" aria-busy={clientSearching}>{clientResults.map(item => <button type="button" role="option" aria-selected="false" key={item.id} onClick={() => chooseClient(item)}><strong>{String(item.full_name ?? "Sin nombre")}</strong><small>{String(item.phone ?? item.email ?? "")}{item.referral_code ? " · " + String(item.referral_code) : ""}</small></button>)}{clientSearching && <p role="status">Buscando...</p>}{!clientSearching && clientResults.length === 0 && <p>No encontramos clientes.</p>}</div>}</div></section>}
+        <section className="cashier-checkout-cart cashier-product-checkout-cart" aria-label="Productos incluidos en el cobro"><div className="cashier-checkout-cart-list">{lines.length ? lines.map(line => {
           const product = products.find(item => item.id === line.productId);
           if (!product) return null;
-          const imagePaths = Array.isArray(product.image_paths) ? product.image_paths.map(String) : [];
-          const imageUrl = publicMediaUrl(imagePaths[0] ?? String(product.image_path ?? ""));
-          return <article className="cashier-cart-line" key={line.productId}>
-            <span className="cashier-cart-photo">{imageUrl ? <Image src={imageUrl} alt="" fill sizes="52px" unoptimized /> : <ImageOff aria-hidden="true" />}</span>
-            <span className="cashier-cart-line-copy"><strong>{String(product.name)}</strong><small>Bs {Number(product.price).toFixed(2)} c/u</small><span className="cashier-quantity-control"><button type="button" aria-label={`Quitar una unidad de ${String(product.name)}`} onClick={() => setQuantity(line.productId, line.quantity - 1)}><Minus /></button><b>{line.quantity}</b><button type="button" aria-label={`Agregar una unidad de ${String(product.name)}`} disabled={line.quantity >= Number(product.stock)} onClick={() => setQuantity(line.productId, line.quantity + 1)}><Plus /></button><button type="button" className="remove" aria-label={`Quitar ${String(product.name)} del carrito`} onClick={() => setQuantity(line.productId, 0)}><Trash2 /></button></span></span>
-            <strong className="cashier-cart-line-total">Bs {(Number(product.price) * line.quantity).toFixed(2)}</strong>
-          </article>;
-        }) : <div className="cashier-cart-empty"><ShoppingBag /><strong>Tu carrito está vacío</strong><span>Usa «Agregar producto» para empezar.</span></div>}</div>
-
-          <div className="cashier-cart-checkout">
-          <div className="cashier-cart-client">
-          <label htmlFor="cashier-product-client-search">Cliente <small>Opcional</small></label>
-          {client ? <><div className="cashier-client-picked"><span><strong>Cliente seleccionado</strong></span><button type="button" onClick={() => { setClientId(""); setSelectedClient(null); setClientQuery(""); }}>Cambiar</button></div><CashierClientProfileCard client={client} visitHistory={visitHistory} /></> : <div className="cashier-client-picker"><Search aria-hidden="true" /><input id="cashier-product-client-search" type="search" value={clientQuery} onChange={event => { setClientQuery(event.target.value); setClientId(""); setSelectedClient(null); }} placeholder="Buscar nombre, teléfono, código o correo" autoComplete="off" aria-autocomplete="list" aria-controls="cashier-product-client-results" />{clientQuery.trim().length >= 2 && <div id="cashier-product-client-results" className="cashier-client-results" role="listbox" aria-label="Clientes encontrados" aria-busy={clientSearching}>{clientResults.map(item => <button type="button" role="option" aria-selected="false" key={item.id} onClick={() => chooseClient(item)}><strong>{String(item.full_name ?? "Sin nombre")}</strong><small>{String(item.phone ?? item.email ?? "")}{item.referral_code ? ` · ${String(item.referral_code)}` : ""}</small></button>)}{clientSearching && <p role="status">Buscando clientes…</p>}{!clientSearching && clientResults.length === 0 && <p>No encontramos clientes.</p>}</div>}</div>}
-          {clientId && <label className="cashier-barber-picker">Peluquero asociado<select name="recommended_by" value={barberId} onChange={event => setBarberId(event.target.value)} required><option value="">Elige quién recomendó</option>{barbers.map(barber => <option key={barber.id} value={barber.id}>{String(barber.display_name)}</option>)}</select></label>}
-          {!clientId && <input type="hidden" name="recommended_by" value="" />}
-          {clientId && <p className="cashier-cart-note">La compra acreditará {units * 5} puntos al cliente.</p>}
-        </div>
-
-        <button type="button" className={`cashier-option-toggle ${promotion ? "active" : ""}`} aria-pressed={promotion} onClick={() => { setPromotion(value => !value); setPromotionCode(""); }}><Gift />{promotion ? "Quitar promoción" : "Aplicar promoción"}</button>
-        {promotion && <label className="cashier-promotion-code">Código de promoción<input name="promotion_code" value={promotionCode} onChange={event => setPromotionCode(event.target.value)} autoCapitalize="characters" required />{promotionQuote.loading ? <small role="status">Validando código…</small> : promotionCode.trim() && !promotionQuote.valid ? <small role="alert">{promotionQuote.message ?? "Código no válido o agotado."}</small> : promotionQuote.valid ? <small className="cashier-promotion-valid">Descuento aplicado: Bs {promotionQuote.discount.toFixed(2)}</small> : null}</label>}
+          return <article className="cashier-checkout-cart-line" key={line.productId}><span><strong>{String(product.name)}</strong><small>{line.quantity} {line.quantity === 1 ? "unidad" : "unidades"}{product.brand ? " \u00b7 " + String(product.brand) : ""}</small></span><b>Bs {(Number(product.price) * line.quantity).toFixed(2)}</b><button type="button" className="cashier-checkout-cart-remove" aria-label={"Quitar " + String(product.name) + " del cobro"} onClick={() => setQuantity(line.productId, 0)}><Trash2 aria-hidden="true" /></button></article>;
+        }) : <p className="cashier-checkout-cart-empty"><ShoppingBag aria-hidden="true" />Agrega productos desde el cat&#225;logo.</p>}</div></section>
+        <div className="cashier-total-preview">{promotion && promotionQuote.discount > 0 && <span>Descuento promocional <b>- Bs {promotionQuote.discount.toFixed(2)}</b></span>}<strong>Total a cobrar <b>Bs {payableTotal.toFixed(2)}</b></strong></div>
+        {promotion && <label className="cashier-benefit-code">C&#243;digo de promoci&#243;n<input name="promotion_code" value={promotionCode} onChange={event => setPromotionCode(event.target.value)} autoCapitalize="characters" required />{promotionQuote.loading ? <small role="status">Validando...</small> : promotionCode.trim() && !promotionQuote.valid ? <small role="alert">{promotionQuote.message ?? "C\u00f3digo no v\u00e1lido o agotado."}</small> : promotionQuote.valid ? <small className="cashier-promotion-valid">Descuento aplicado: Bs {promotionQuote.discount.toFixed(2)}</small> : null}</label>}
         {!promotion && <input type="hidden" name="promotion_code" value="" />}
-        <PaymentSplits total={payableTotal} payments={payments} setPayments={setPayments} />
-        {checkoutBlocker && <p id="cashier-product-submit-guidance" className="cashier-submit-guidance" role="status" aria-live="polite">{checkoutBlocker}</p>}
-        <div className="cashier-cart-total"><span>{units} {units === 1 ? "unidad" : "unidades"}{promotion && promotionQuote.discount > 0 && <small>Subtotal Bs {total.toFixed(2)} · descuento − Bs {promotionQuote.discount.toFixed(2)}</small>}</span><div><small>Total a cobrar</small><strong>Bs {payableTotal.toFixed(2)}</strong></div></div>
-        <button className="cashier-checkout-button" type="submit" disabled={busy}><Check aria-hidden="true" />{busy ? "Registrando venta…" : "Cobrar y emitir comprobante"}</button>
-          </div>
-        </div>
+        <PaymentSplits total={payableTotal} payments={payments} setPayments={setPayments} inlineAdd />
+        {units > 0 && checkoutBlocker && <p id="cashier-product-submit-guidance" className="cashier-submit-guidance" role="status" aria-live="polite">{checkoutBlocker}</p>}
+        <button className="button button-dark wide cashier-checkout-button" type="submit" disabled={busy}><Check aria-hidden="true" />{busy ? "Registrando cobro..." : "Confirmar pago \u00b7 Bs " + payableTotal.toFixed(2)}</button>
       </aside>
     </div>
   </form>;

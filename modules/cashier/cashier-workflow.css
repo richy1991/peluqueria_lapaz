@@ -2005,3 +2005,536 @@
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart-body { min-height: 390px; }
   [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-workspace .cashier-cart-checkout { max-height: none; overflow: visible; }
 }
+
+/* Venta de productos: el resumen usa el mismo orden y los mismos controles de caja. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment {
+  width: auto;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  position: static;
+  overflow: hidden;
+  color: var(--cashier-palette-text);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 19px;
+  background: color-mix(in srgb, var(--cashier-palette-glass) 94%, transparent);
+  box-shadow: 0 12px 30px rgba(20,16,29,.13), inset 0 1px rgba(255,255,255,.12);
+  backdrop-filter: blur(18px) saturate(1.14);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-summary-heading { flex: 0 0 auto; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-summary-heading h2 { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-summary-heading > span { color: var(--cashier-palette-muted); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-client-profile,
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-product-client-empty {
+  min-width: 0;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 9px;
+  flex: 0 0 auto;
+  color: var(--cashier-palette-text);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--cashier-palette-raised) 76%, transparent);
+  box-shadow: inset 0 1px rgba(255,255,255,.08);
+  backdrop-filter: blur(12px) saturate(1.08);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-client-profile .cashier-client-profile { min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-profile-head { min-width: 0; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 9px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-avatar { width: 34px; height: 34px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-profile-head > span:nth-child(2) { min-width: 0; gap: 1px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-profile-head small { color: var(--cashier-palette-muted); font-size: 10px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-profile-head strong { overflow: hidden; color: var(--cashier-palette-text); font-size: 14px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-profile-head > span:nth-child(2) > span { overflow: hidden; color: var(--cashier-palette-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-profile-meta,
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-profile ol { display: none; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-actions { min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-product-client-change {
+  min-height: 34px;
+  padding: 0 10px;
+  color: var(--cashier-palette-text);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 9px;
+  background: var(--cashier-palette-control);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-client {
+  grid-template-columns: 34px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 9px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-client-avatar { width: 34px; height: 34px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-client-copy { min-width: 0; gap: 1px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-client-copy :is(small,span) { color: var(--cashier-palette-muted); font-size: 11px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-client-copy strong { color: var(--cashier-palette-text); font-size: 14px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-search {
+  min-width: 0;
+  margin-top: 7px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  color: var(--cashier-palette-muted);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 10px;
+  background: var(--cashier-palette-control);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-search > svg { width: 16px; height: 16px; flex: 0 0 auto; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
+  color: var(--cashier-palette-text);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-search input:focus { border: 0; box-shadow: none; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-results { color: var(--cashier-palette-text); border-color: var(--cashier-palette-border); background: var(--cashier-palette-raised); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-results button { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-results button:hover { background: var(--cashier-palette-hover); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-client-results :is(button small,p) { color: var(--cashier-palette-muted); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-barber-picker {
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  flex: 0 0 auto;
+  color: var(--cashier-palette-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-barber-picker select {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  color: var(--cashier-palette-text);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 10px;
+  background: var(--cashier-palette-control);
+  font: inherit;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-checkout-cart {
+  min-width: 0;
+  min-height: 84px;
+  margin: 0;
+  padding: 8px 9px;
+  display: flex;
+  flex: 1 1 100px;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--cashier-palette-text);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--cashier-palette-raised) 68%, transparent);
+  backdrop-filter: blur(12px) saturate(1.08);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-checkout-cart .cashier-checkout-cart-list { min-width: 0; min-height: 0; max-height: none; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-cart-line { min-height: 48px; grid-template-columns: minmax(0,1fr) auto 36px; align-items: center; gap: 8px; border-color: var(--cashier-palette-border); background: color-mix(in srgb, var(--cashier-palette-raised) 72%, transparent); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-cart-line > span { min-width: 0; display: grid; gap: 2px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-cart-line strong { overflow: hidden; color: var(--cashier-palette-text); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-cart-line small { overflow: hidden; color: var(--cashier-palette-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-cart-line > b { color: var(--cashier-palette-accent-text); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-cart-remove { width: 34px; height: 34px; color: var(--cashier-palette-danger); border-color: var(--cashier-palette-border); background: var(--cashier-palette-control); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-cart-remove svg { width: 15px; height: 15px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-cart-empty { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 8px; color: var(--cashier-palette-muted); font-size: 13px; text-align: center; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-cart-empty svg { width: 23px; height: 23px; color: var(--cashier-palette-accent-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-total-preview {
+  min-height: 70px;
+  margin: 0;
+  padding: 10px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  color: var(--cashier-palette-text);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 15px;
+  background: var(--cashier-palette-total-surface);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-total-preview > span { display: flex; justify-content: space-between; gap: 8px; color: var(--cashier-palette-muted); font-size: 11px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-total-preview > strong { min-height: 38px; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--cashier-palette-text); border: 0; font-size: 14px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-total-preview > strong b { color: var(--cashier-palette-text); font-size: clamp(22px,2vw,30px); font-variant-numeric: tabular-nums; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-benefit-code { min-width: 0; margin: 0; display: grid; gap: 4px; flex: 0 0 auto; color: var(--cashier-palette-text); font-size: 11px; font-weight: 700; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-benefit-code input { width: 100%; min-height: 36px; margin: 0; color: var(--cashier-palette-text); border: 1px solid var(--cashier-palette-border); border-radius: 10px; background: var(--cashier-palette-control); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-payment-splits {
+  min-width: 0;
+  margin: 0;
+  padding: 9px;
+  display: grid;
+  gap: 7px;
+  flex: 0 0 auto;
+  color: var(--cashier-palette-text);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--cashier-palette-raised) 76%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-split-heading { min-height: 18px; color: var(--cashier-palette-text); font-size: 12px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-split-heading > span { color: var(--cashier-palette-muted); font-size: 11px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-split-heading > span.complete { color: #3b8a61; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-payment-methods.has-inline-add { grid-template-columns: minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.85fr); gap: 6px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-payment-methods button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 4px 6px;
+  color: var(--cashier-palette-text);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 10px;
+  background: var(--cashier-palette-control);
+  font-size: 12px;
+  font-weight: 750;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-payment-methods button svg { width: 15px; height: 15px; flex: 0 0 auto; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-payment-methods button.active { color: var(--cashier-palette-on-action); border-color: var(--cashier-palette-action); background: var(--cashier-palette-action); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-split-add-inline { min-height: 42px; color: var(--cashier-palette-text); border-color: var(--cashier-palette-border); background: var(--cashier-palette-hover); font-size: 11px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-inline-payment-amounts { grid-template-columns: minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.85fr); gap: 6px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-inline-payment-field,
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-inline-payment-cancel { min-height: 42px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-inline-payment-field { padding-inline: 7px; grid-template-columns: max-content minmax(0,1fr); gap: 4px; color: var(--cashier-palette-text); border-color: var(--cashier-palette-border); background: var(--cashier-palette-control); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-inline-payment-field input { color: var(--cashier-palette-text); font-size: 12px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-inline-payment-cancel { padding-inline: 5px; color: var(--cashier-palette-text); border-color: var(--cashier-palette-border); background: var(--cashier-palette-control); font-size: 10px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-submit-guidance { flex: 0 0 auto; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment > .cashier-checkout-button {
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 8px 12px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--cashier-palette-on-action);
+  border: 1px solid var(--cashier-palette-action);
+  border-radius: 14px;
+  background: var(--cashier-palette-action);
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--cashier-palette-action) 24%, transparent);
+  font-size: 14px;
+  font-weight: 800;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment > .cashier-checkout-button:disabled { color: var(--cashier-palette-muted); border-color: var(--cashier-palette-border); background: var(--cashier-palette-hover); box-shadow: none; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment > .cashier-checkout-button svg { width: 19px; height: 19px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment :is(.cashier-product-client-change,.cashier-checkout-cart-remove,.cashier-payment-methods button,.cashier-split-add-inline,.cashier-inline-payment-cancel,.cashier-checkout-button) { transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment :is(.cashier-product-client-change,.cashier-checkout-cart-remove,.cashier-payment-methods button,.cashier-split-add-inline,.cashier-inline-payment-cancel,.cashier-checkout-button):focus-visible { outline: 2px solid var(--cashier-palette-action); outline-offset: 2px; }
+@media (min-width: 761px) and (max-height: 760px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment { padding: 9px; gap: 6px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-summary-heading { min-height: 23px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment :is(.cashier-checkout-client-profile,.cashier-product-client-empty) { min-height: 47px; padding-block: 5px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-checkout-cart-line { min-height: 40px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-total-preview { min-height: 58px; padding-block: 6px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-payment-splits { padding: 7px; gap: 5px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment :is(.cashier-payment-methods button,.cashier-inline-payment-field,.cashier-inline-payment-cancel) { min-height: 36px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment > .cashier-checkout-button { min-height: 42px; }
+}
+@media (max-width: 760px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment { height: auto; min-height: 430px; max-height: none; overflow: visible; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-product-checkout-cart { min-height: 130px; flex-basis: 160px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-inline-payment-amounts { grid-template-columns: minmax(0,1fr) minmax(0,1fr) 74px; }
+}
+
+/* Los estados interactivos conservan contraste también con el tema oscuro activo. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-picker-heading {
+  grid-template-columns: minmax(145px,.72fr) minmax(190px,1fr) auto;
+  gap: 10px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-picker-heading .cashier-product-picker-search {
+  min-height: 38px;
+  margin: 0;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--cashier-palette-muted);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cashier-palette-control) 88%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-picker-window .cashier-product-picker-heading .cashier-product-picker-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+  padding: 0;
+  color: var(--cashier-palette-text);
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 13px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-picker-search:focus-within { outline: 2px solid var(--cashier-palette-action); outline-offset: 2px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell :is(.cashier-product-picker-option,.cashier-catalog-dialog-layout.is-services .cashier-catalog-option):hover:not(:disabled):not(.selected) {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-action);
+  background: color-mix(in srgb, var(--cashier-palette-action) 18%, var(--cashier-palette-control));
+  box-shadow: 0 9px 22px color-mix(in srgb, var(--cashier-palette-text) 16%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--cashier-palette-action) 62%, transparent);
+  outline-offset: 1px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-picker-option:hover:not(:disabled) :is(.cashier-product-picker-copy strong,.cashier-product-picker-price strong) { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-picker-option:hover:not(:disabled) :is(.cashier-product-picker-copy small,.cashier-product-picker-price small) { color: var(--cashier-palette-muted); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-catalog-dialog-layout.is-services .cashier-catalog-option { color: var(--cashier-palette-text); border-color: var(--cashier-palette-border); background: color-mix(in srgb, var(--cashier-palette-raised) 84%, transparent); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-catalog-dialog-layout.is-services .cashier-catalog-option :is(strong,small) { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-catalog-dialog-layout.is-services .cashier-catalog-option.selected { color: var(--cashier-palette-on-action); border-color: var(--cashier-palette-action); background: var(--cashier-palette-action); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-catalog-dialog-layout.is-services .cashier-catalog-option.selected :is(strong,small) { color: var(--cashier-palette-on-action); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-catalog-dialog-layout.is-services .cashier-catalog-option.selected:hover { background: var(--cashier-palette-action-hover); }
+@media (max-width: 760px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-picker-heading { grid-template-columns: minmax(0,1fr) auto; gap: 7px 10px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-picker-heading .cashier-product-picker-search { grid-column: 1 / -1; grid-row: 2; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-picker-heading > span { grid-column: 2; grid-row: 1; }
+}
+
+/* Catálogo de venta: encabezado compacto y cuadrícula fija. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-page {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  gap: 8px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-heading {
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-heading h2 { min-width: 0; margin: 0; color: var(--cashier-palette-text); font-size: 18px; font-weight: 800; white-space: nowrap; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-search {
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  position: relative;
+  color: var(--cashier-palette-muted);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cashier-palette-control) 88%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-search > svg { width: 16px; height: 16px; flex: 0 0 auto; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+  padding: 0;
+  color: var(--cashier-palette-text);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-search input:focus { border: 0; box-shadow: none; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-search:focus-within { outline: 2px solid var(--cashier-palette-action); outline-offset: 1px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-count { white-space: nowrap; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-content .cashier-product-grid { grid-template-columns: repeat(auto-fill,minmax(145px,1fr)); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-empty { grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-empty .cashier-product-client-search { grid-column: 1 / -1; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-actions { gap: 5px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-recommender {
+  width: clamp(122px,15vw,158px);
+  min-width: 0;
+  height: 34px;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--cashier-palette-accent-text);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 9px;
+  background: var(--cashier-palette-control);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-recommender > svg { width: 14px; height: 14px; flex: 0 0 auto; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-recommender select {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  min-height: 30px;
+  margin: 0;
+  padding: 0;
+  color: var(--cashier-palette-text);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-recommender select:focus { border: 0; box-shadow: none; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-product-recommender select { color-scheme: dark; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme]:not([data-panel-theme="dark"]) .cashier-shell .cashier-product-recommender select { color-scheme: light; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-change { min-height: 34px; padding-inline: 8px; font-size: 10px; white-space: nowrap; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-actions .cashier-benefit-icon-trigger { width: 34px; min-width: 34px; height: 34px; min-height: 34px; border-radius: 10px; }
+@media (min-width: 761px) and (max-height: 760px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-product-checkout-cart { min-height: 54px; flex-basis: 60px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-product-client-search input { min-height: 30px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment :is(.cashier-product-recommender,.cashier-product-client-change,.cashier-benefit-icon-trigger) { height: 30px; min-height: 30px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-payment .cashier-product-client-actions .cashier-benefit-icon-trigger { width: 30px; min-width: 30px; }
+}
+@media (max-width: 760px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-heading { grid-template-columns: minmax(0,1fr) auto; gap: 7px 9px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-catalog-heading .cashier-product-sale-search { grid-column: 1 / -1; grid-row: 2; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-search { width: 100%; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-empty .cashier-product-client-actions { grid-column: 2 / -1; grid-row: 2; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-empty .cashier-product-client-search { grid-row: 3; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-recommender { width: min(45vw,170px); }
+}
+
+/* Liquidaciones individuales comparten el marco compacto de las demás páginas secundarias. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell.cashier-settlement-secondary-shell {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: none;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-page { width: 100%; height: 100%; min-height: 0; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-page .cashier-workflow-screen {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 58px minmax(0,1fr);
+  overflow: hidden;
+  color: var(--cashier-palette-text);
+  border: 0;
+  border-radius: 0;
+  background-color: var(--cashier-palette-page);
+  background-image: linear-gradient(var(--cashier-palette-wall-tint),var(--cashier-palette-wall-tint)),var(--cashier-wallpaper-service);
+  background-size: cover;
+  background-position: center;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-page .cashier-workflow-header {
+  min-height: 0;
+  padding: 7px clamp(16px,2vw,28px);
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  justify-content: start;
+  border-bottom: 1px solid var(--cashier-palette-border);
+  background: var(--cashier-palette-header);
+  box-shadow: 0 5px 18px rgba(20,16,29,.12);
+  backdrop-filter: blur(20px) saturate(1.12);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-page .cashier-workflow-back {
+  min-height: 38px;
+  justify-self: start;
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: color-mix(in srgb,var(--cashier-palette-raised) 86%,transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-main {
+  min-height: 0;
+  padding: 11px clamp(16px,2.2vw,32px) 14px;
+  display: grid;
+  grid-template-rows: minmax(0,1fr);
+  overflow: hidden;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 1480px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-rows: auto auto auto auto minmax(0,1fr);
+  align-content: stretch;
+  gap: 10px;
+  overflow: hidden;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content > .dash-page-heading { min-width: 0; margin: 0; color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .admin-title { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .admin-title > svg { color: var(--cashier-palette-accent-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .admin-title p { color: var(--cashier-palette-accent-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .admin-title h1 { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content > .cashier-workflow-error { margin: 0; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-metrics {
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 9px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-metrics article {
+  min-width: 0;
+  min-height: 68px;
+  padding: 9px 12px;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  color: var(--cashier-palette-text);
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 14px;
+  background: color-mix(in srgb,var(--cashier-palette-glass) 94%,transparent);
+  box-shadow: 0 8px 20px rgba(20,16,29,.09),inset 0 1px rgba(255,255,255,.1);
+  backdrop-filter: blur(16px) saturate(1.1);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-metrics article span { color: var(--cashier-palette-muted); font-size: 9px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-metrics article strong { color: var(--cashier-palette-text); font-size: 20px; line-height: 1.1; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-metrics article small { color: var(--cashier-palette-muted); font-size: 9px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-metrics .net { border-color: var(--cashier-palette-border); background: var(--cashier-palette-total-surface); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-accordions { min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-accordion { border-color: var(--cashier-palette-border); color: var(--cashier-palette-text); background: color-mix(in srgb,var(--cashier-palette-glass) 94%,transparent); box-shadow: 0 8px 22px rgba(20,16,29,.1),inset 0 1px rgba(255,255,255,.08); backdrop-filter: blur(16px) saturate(1.1); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-accordion > summary { min-height: 64px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-accordion-icon { color: var(--cashier-palette-accent-text); border-color: var(--cashier-palette-border); background: color-mix(in srgb,var(--cashier-palette-hover) 76%,transparent); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-accordion-copy :is(small,strong) { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-accordion-copy small { color: var(--cashier-palette-muted); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-accordion-total { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-accordion-chevron { color: var(--cashier-palette-muted); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-accordion .settlement-concept-list { border-color: var(--cashier-palette-border); background: color-mix(in srgb,var(--cashier-palette-control) 76%,transparent); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-concept-list :is(article,strong,span,article>b) { color: var(--cashier-palette-text); border-color: var(--cashier-palette-border); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-concept-list span { color: var(--cashier-palette-muted); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-actions { min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start; gap: 9px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-actions > .settlement-action-card { min-height: 78px; border-color: var(--cashier-palette-border); color: var(--cashier-palette-text); background: color-mix(in srgb,var(--cashier-palette-glass) 94%,transparent); box-shadow: 0 8px 20px rgba(20,16,29,.09); backdrop-filter: blur(16px) saturate(1.1); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-action-card > div > :is(svg,strong,span,small) { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-action-card > div > span { color: var(--cashier-palette-accent-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-action-card > div > small { color: var(--cashier-palette-muted); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-actions > .settlement-pay-card { color: var(--cashier-palette-on-action); border-color: var(--cashier-palette-action); background: var(--cashier-palette-action); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-actions > .settlement-pay-card > div > :is(svg,strong,span,small) { color: var(--cashier-palette-on-action); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-actions > .settlement-pay-card > div > svg { color: var(--cashier-palette-on-action); border-color: color-mix(in srgb,var(--cashier-palette-on-action) 24%,transparent); background: color-mix(in srgb,var(--cashier-palette-on-action) 12%,transparent); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-actions > .settlement-action-card:hover { border-color: var(--cashier-palette-action); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-action-card:focus-visible { outline: 2px solid var(--cashier-palette-action); outline-offset: 2px; }
+@media (min-width: 761px) and (max-height: 760px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-page .cashier-workflow-screen { grid-template-rows: 50px minmax(0,1fr); }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content { gap: 6px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-metrics article { min-height: 58px; padding-block: 6px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-accordion > summary { min-height: 54px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-actions > .settlement-action-card { min-height: 66px; padding-block: 8px; }
+}
+@media (max-width: 760px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell.cashier-settlement-secondary-shell { height: 100dvh; min-height: 0; overflow: hidden; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-page .cashier-workflow-screen { grid-template-rows: 54px minmax(0,1fr); }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-main { padding: 9px 10px 10px; overflow: auto; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content { min-height: 100%; grid-template-rows: auto auto auto auto auto; overflow: visible; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-accordions,
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-actions { grid-template-columns: minmax(0,1fr); }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-metrics { gap: 5px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-secondary-content .settlement-metrics article { padding-inline: 8px; }
+}

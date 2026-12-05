@@ -7,20 +7,17 @@ import { ArrowLeft, ArrowRight, Banknote, Calculator, CheckCircle2, ChevronDown,
 import { CashierWorkflowWindow } from "./cashier-workflow-window";
 import { clearFormErrors, dispatchDashboardError, dispatchDashboardSuccess, reportFormError } from "@/lib/form-feedback";
 import { createClient } from "@/lib/supabase/client";
-import { CashierDesktopNavigation } from "./cashier-navigation";
-import { CashierHeader } from "./cashier-header";
 import type { SettlementDetail, SettlementHistory, SettlementLine } from "./contracts";
 import { PaymentSplits } from "./cashier-product-sale-form";
 import { isPaymentSplitValid, type PaymentLine } from "./cashier-payment-utils";
 
-type Capabilities = { isAdmin: boolean; isSuperadmin: boolean; isCashier: boolean; barber: { id: string; display_name: string } | null };
-type Props = { userName: string; userEmail: string; capabilities: Capabilities; shiftOpen: boolean; detail: SettlementDetail; history: SettlementHistory[]; timezone: string };
+type Props = { shiftOpen: boolean; detail: SettlementDetail; history: SettlementHistory[]; timezone: string };
 
 const money = (value: number) => `Bs ${Number(value).toFixed(2)}`;
 const date = (value: string | Date, timezone: string) => new Intl.DateTimeFormat("es-BO", { dateStyle: "medium", timeZone: timezone }).format(new Date(value));
 const monthName = (key: string) => new Intl.DateTimeFormat("es-BO", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${key}-01T12:00:00Z`));
 
-export function CashierSettlementDetail({ userName, userEmail, capabilities, shiftOpen, detail, history, timezone }: Props) {
+export function CashierSettlementDetail({ shiftOpen, detail, history, timezone }: Props) {
   const router = useRouter();
   const [includeIncentives, setIncludeIncentives] = useState(false);
   const [serviceAmount, setServiceAmount] = useState(() => Number(detail.commission_total).toFixed(2));
@@ -102,13 +99,16 @@ export function CashierSettlementDetail({ userName, userEmail, capabilities, shi
     }
   }
 
-  return <main className="admin-shell dash-workspace cashier-shell">
-    <CashierHeader userName={userName} userEmail={userEmail} capabilities={capabilities} shiftOpen={shiftOpen} />
-    <div className="admin-layout cashier-layout"><section className="cashier-content settlement-detail-content">
-      <div className="cashier-toolbar"><CashierDesktopNavigation section="liquidaciones" /></div>
-      <Link className="settlement-back" href="/caja/liquidaciones"><ArrowLeft /> Todas las liquidaciones</Link>
-      <div className="dash-page-heading"><div className="admin-title"><Calculator /><div><p>SALDO DEL PELUQUERO · {detail.work_date}</p><h1>{detail.barber.name}</h1></div></div><span className={`dash-status-pill ${shiftOpen ? "online" : "offline"}`}><i />{shiftOpen ? "Turno abierto" : "Turno cerrado"}</span></div>
-      {error && <p className="admin-error">{error}</p>}
+  return <div className="admin-shell dash-workspace cashier-shell cashier-settlement-secondary-shell">
+    <section className="cashier-settlement-secondary-page">
+      <div className="cashier-workflow-screen">
+        <header className="cashier-workflow-header">
+          <Link className="cashier-workflow-back" href="/caja/liquidaciones"><ArrowLeft aria-hidden="true" /><span>Volver a liquidaciones</span></Link>
+        </header>
+        <main className="cashier-workflow-main cashier-settlement-secondary-main">
+          <div className="cashier-workflow-content cashier-settlement-secondary-content">
+      <div className="dash-page-heading"><div className="admin-title"><Calculator /><div><p>LIQUIDACIÓN DE PELUQUERO · {detail.work_date}</p><h1>{detail.barber.name}</h1></div></div><span className={`dash-status-pill ${shiftOpen ? "online" : "offline"}`}><i />{shiftOpen ? "Turno abierto" : "Turno cerrado"}</span></div>
+      {error && <p className="cashier-workflow-error" role="alert" aria-live="assertive">{error}</p>}
 
       <section className="settlement-metrics" aria-label="Saldos acumulados">
         <article><span>Servicios</span><strong>{money(serviceBalance)}</strong><small>Comisiones pendientes</small></article>
@@ -153,8 +153,11 @@ export function CashierSettlementDetail({ userName, userEmail, capabilities, shi
           </div>
         </CashierWorkflowWindow>
       </section>
-    </section></div>
-  </main>;
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>;
 }
 
 function ConceptAccordion({ icon, title, hint, total, items, empty, timezone }: { icon: React.ReactNode; title: string; hint: string; total: number; items: SettlementLine[]; empty: string; timezone: string }) {
