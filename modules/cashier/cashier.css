@@ -4563,3 +4563,136 @@
   [data-ui-surface="cashier"] .cashier-ledger-print-signatures small { color: #514c59 !important; font-size: 7pt; }
   [data-ui-surface="cashier"] .cashier-ledger-print-page { margin-top: 12mm; padding-top: 4px; display: flex; justify-content: space-between; color: #5a5562 !important; border-top: 1px solid #d4d1d8; font-size: 7pt; }
 }
+
+/* El selector de peluquero es un diálogo breve sobre la pantalla de cobro. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-catalog-dialog[data-presentation="barbers"] {
+  width: min(920px, calc(100vw - 48px));
+  height: min(420px, calc(100dvh - 48px));
+  max-height: calc(100dvh - 48px);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-catalog-dialog[data-presentation="barbers"] .cashier-catalog-window {
+  height: 100%;
+  padding: clamp(16px, 2.5vw, 24px);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 14px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-catalog-dialog[data-presentation="barbers"] .cashier-catalog-options.is-barbers {
+  min-height: 0;
+  align-content: start;
+  overflow: auto;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-catalog-dialog[data-presentation="barbers"] .cashier-catalog-back {
+  min-width: 112px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme]:not([data-panel-theme="dark"]) .cashier-shell .cashier-catalog-dialog[data-presentation="barbers"]::backdrop {
+  background: rgba(52, 39, 53, .24);
+  backdrop-filter: blur(2px);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-catalog-dialog[data-presentation="barbers"]::backdrop {
+  background: rgba(13, 10, 18, .4);
+  backdrop-filter: blur(2px);
+}
+@media (max-width: 760px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-catalog-dialog[data-presentation="barbers"] {
+    width: calc(100vw - 20px);
+    height: min(470px, calc(100dvh - 24px));
+    max-height: calc(100dvh - 24px);
+  }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-catalog-dialog[data-presentation="barbers"] .cashier-catalog-options.is-barbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* El visor conserva la pantalla de caja y solo imprime el documento del iframe. */
+[data-ui-surface="cashier"].cashier-receipt-preview-layer { display: contents; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer[data-panel-theme="dark"] {
+  --cashier-palette-text: #f4f0fb;
+  --cashier-palette-muted: #cbc4d9;
+  --cashier-palette-glass: rgba(44, 39, 59, .96);
+  --cashier-palette-control: #292431;
+  --cashier-palette-border: rgba(229, 221, 246, .2);
+  --cashier-palette-action: #795fcf;
+  --cashier-palette-action-hover: #8c79dc;
+  --cashier-palette-on-action: #ffffff;
+  --cashier-palette-hover: #453d5d;
+  --cashier-palette-danger: #f1a5b5;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(1080px, calc(100vw - 32px));
+  height: min(900px, calc(100dvh - 32px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 18px;
+  color: var(--cashier-palette-text);
+  background: var(--cashier-palette-glass);
+  box-shadow: 0 24px 72px rgba(10, 8, 18, .36);
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-dialog::backdrop {
+  background: rgba(29, 25, 40, .48);
+  backdrop-filter: blur(4px);
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer[data-panel-theme="dark"] .cashier-receipt-preview-dialog::backdrop { background: rgba(10, 8, 15, .54); }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-window {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 14px 18px 16px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-heading,
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-actions { display: flex; align-items: center; gap: 12px; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-heading { justify-content: space-between; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-heading h2 { margin: 0; color: var(--cashier-palette-text); font-size: 18px; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-heading h2 span { color: var(--cashier-palette-muted); font-variant-numeric: tabular-nums; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-heading p { margin: 4px 0 0; color: var(--cashier-palette-muted); font-size: 13px; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer :is(.cashier-receipt-preview-close,.cashier-receipt-preview-actions button) {
+  min-height: 42px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 11px;
+  color: var(--cashier-palette-text);
+  background: var(--cashier-palette-control);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-close { width: 42px; min-width: 42px; padding: 0; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-close svg { width: 18px; height: 18px; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame { position: relative; min-height: 0; overflow: hidden; border: 1px solid var(--cashier-palette-border); border-radius: 13px; background: #dedde2; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame iframe { width: 100%; height: 100%; min-height: 0; display: block; border: 0; background: #fff; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-status,
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-error { position: absolute; z-index: 1; top: 12px; left: 50%; margin: 0; padding: 8px 12px; transform: translateX(-50%); border: 1px solid var(--cashier-palette-border); border-radius: 999px; color: var(--cashier-palette-text); background: var(--cashier-palette-glass); font-size: 13px; white-space: nowrap; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-error { color: var(--cashier-palette-danger); }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-actions { justify-content: flex-end; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-actions p { margin: 0 auto 0 0; color: var(--cashier-palette-muted); font-size: 12px; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-actions .print,
+[data-ui-surface="cashier"] .cashier-receipt-preview-trigger.is-primary { color: var(--cashier-palette-on-action); border-color: var(--cashier-palette-action); background: var(--cashier-palette-action); }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-actions button:disabled { opacity: .5; cursor: wait; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer :is(.cashier-receipt-preview-close,.cashier-receipt-preview-actions button):focus-visible,
+[data-ui-surface="cashier"] .cashier-receipt-preview-trigger:focus-visible { outline: 3px solid var(--cashier-palette-action); outline-offset: 2px; }
+[data-ui-surface="cashier"] .cashier-receipt-preview-trigger { min-height: 38px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--cashier-palette-border); border-radius: 10px; color: var(--cashier-palette-text); background: var(--cashier-palette-control); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+[data-ui-surface="cashier"] .cashier-receipt-preview-trigger svg { width: 16px; height: 16px; }
+[data-ui-surface="cashier"] .cashier-receipt-preview-trigger:hover,
+[data-ui-surface="cashier"].cashier-receipt-preview-layer :is(.cashier-receipt-preview-close,.cashier-receipt-preview-actions button):hover:not(:disabled) { border-color: var(--cashier-palette-action); background: var(--cashier-palette-hover); }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-actions .print:hover:not(:disabled),
+[data-ui-surface="cashier"] .cashier-receipt-preview-trigger.is-primary:hover { background: var(--cashier-palette-action-hover); }
+@media (max-width: 760px) {
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-dialog { width: calc(100vw - 16px); height: calc(100dvh - 16px); border-radius: 14px; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-window { padding: 10px; gap: 9px; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-heading h2 { font-size: 15px; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-heading p { font-size: 12px; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer :is(.cashier-receipt-preview-close,.cashier-receipt-preview-actions button) { min-height: 40px; padding: 0 11px; font-size: 12px; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-close { width: 40px; min-width: 40px; padding: 0; }
+}

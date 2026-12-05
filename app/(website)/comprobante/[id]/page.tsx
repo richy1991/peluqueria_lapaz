@@ -4,7 +4,7 @@ import { ReceiptView } from "./receipt-view";
 
 export const dynamic="force-dynamic";
 
-export default async function ReceiptPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{print?:string}>}){
+export default async function ReceiptPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{print?:string;embed?:string}>}){
   const [{id},query,supabase]=await Promise.all([params,searchParams,createClient()]);
   const {data:{user}}=await supabase.auth.getUser();
   if(!user)redirect(`/login?next=/comprobante/${id}`);
@@ -13,5 +13,5 @@ export default async function ReceiptPage({params,searchParams}:{params:Promise<
     supabase.from("business_settings").select("business_name,address,phone,timezone").eq("id",true).single(),
   ]);
   if(!receipt.data)notFound();
-  return <ReceiptView receipt={receipt.data as unknown as Record<string,unknown>} business={business.data as Record<string,unknown>|null} autoPrint={query.print==="1"}/>;
+  return <ReceiptView receipt={receipt.data as unknown as Record<string,unknown>} business={business.data as Record<string,unknown>|null} autoPrint={query.print==="1"&&query.embed!=="1"} embedded={query.embed==="1"}/>;
 }

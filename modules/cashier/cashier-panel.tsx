@@ -16,6 +16,7 @@ import { CashierProductSaleForm, PaymentSplits, useCashierPromotionQuote } from 
 import { isPaymentSplitValid, type PaymentLine } from "./cashier-payment-utils";
 import { CashierClientProfileCard } from "./cashier-client-profile";
 import { CashierHeader } from "./cashier-header";
+import { CashierReceiptPreviewButton } from "./cashier-receipt-preview";
 
 type Row = Record<string, unknown> & { id: string };
 type RewardQuote = { reward_id: string; barber_id: string; barber_name: string; balance: number; reward_name: string; points_cost: number; eligible_base: number; discount_amount: number; service_line_key: string; service_name: string };
@@ -346,7 +347,7 @@ export function CashierPanel(props: Props) {
   return <main className="admin-shell dash-workspace cashier-shell">
     <CashierHeader userName={props.userName} userEmail={userEmail} capabilities={capabilities} shiftOpen={Boolean(shift)} />
     <div className="admin-layout cashier-layout"><section className="cashier-content"><div className="cashier-toolbar"><CashierDesktopNavigation section={section} reservationCount={productReservations.length} /></div><div className="dash-page-heading"><div className="admin-title"><WalletCards /><div><p>TERMINAL POS</p><h1>{section === "reservas" ? "Reservas de productos" : titles[section]}</h1></div></div><span className={`dash-status-pill ${shift ? "online" : "offline"}`}><i />{shift ? "Turno abierto" : "Turno cerrado"}</span></div>
-        {error && <p className="admin-error">{error}</p>}{result && <div className="admin-message"><strong>Operación completada.</strong>{"receipt_id" in result && <Link href={`/comprobante/${String(result.receipt_id)}`}> Ver comprobante #{String(result.receipt_number)}</Link>}{Boolean(result.claim_code) && <span> Código: <b>{String(result.claim_code)}</b></span>}</div>}
+        {error && <p className="admin-error">{error}</p>}{result && <div className="admin-message"><strong>Operación completada.</strong>{"receipt_id" in result && <CashierReceiptPreviewButton receiptId={String(result.receipt_id)} receiptNumber={String(result.receipt_number)} />}{Boolean(result.claim_code) && <span> Código: <b>{String(result.claim_code)}</b></span>}</div>}
         {!shift ? <OpenShift onSubmit={open} busy={busy} /> : <>
           {section === "servicios" && <ServiceDashboard appointments={appointments} products={products} sales={sales} />}
           {section === "reservas" && <ReservationDashboard reservations={productReservations} barbers={barbers} visitHistory={visitHistory} busy={busy} onCollect={collectReservation} timezone={businessTimezone} />}
@@ -367,7 +368,7 @@ function CashierSaleCompleteDialog({ result }: { result: Record<string, unknown>
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
-    dialog.querySelector<HTMLAnchorElement>("a")?.focus();
+    dialog.querySelector<HTMLButtonElement>(".cashier-receipt-preview-trigger")?.focus();
     return () => { if (dialog.open) dialog.close(); };
   }, []);
 
@@ -378,7 +379,7 @@ function CashierSaleCompleteDialog({ result }: { result: Record<string, unknown>
       <p>El pago quedó registrado. Puedes revisar el comprobante o volver a Caja para continuar.</p>
       {Boolean(result.claim_code) && <p className="cashier-sale-claim">Código de compra: <strong>{String(result.claim_code)}</strong></p>}
       <div className="cashier-sale-complete-actions">
-        {"receipt_id" in result && <Link className="primary" href={`/comprobante/${String(result.receipt_id)}`}>Ver comprobante #{String(result.receipt_number)}</Link>}
+        {"receipt_id" in result && <CashierReceiptPreviewButton receiptId={String(result.receipt_id)} receiptNumber={String(result.receipt_number)} primary />}
         <Link href="/caja">Volver a Caja</Link>
       </div>
     </section>
@@ -571,7 +572,7 @@ function CashierCatalogPicker({ id, name, label, value, options, onChange, place
     ? selected?.imageUrl ?? (presentation === "barbers" ? "/cashier/illustrations/barber.jpg" : "/cashier/illustrations/service-tools.jpg")
     : null;
   const normalizedQuery = query.trim().toLocaleLowerCase("es");
-  const filteredOptions = presentation !== "services" && normalizedQuery
+  const filteredOptions = presentation === "list" && normalizedQuery
     ? options.filter(option => `${option.label} ${option.caption ?? ""}`.toLocaleLowerCase("es").includes(normalizedQuery))
     : options;
 
@@ -586,7 +587,7 @@ function CashierCatalogPicker({ id, name, label, value, options, onChange, place
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
-    if (presentation === "services") dialog.querySelector<HTMLButtonElement>(".cashier-catalog-option:not(:disabled)")?.focus();
+    if (presentation === "services" || presentation === "barbers") dialog.querySelector<HTMLButtonElement>(".cashier-catalog-option:not(:disabled)")?.focus();
     else searchRef.current?.focus();
     wasOpen.current = true;
     return () => {
@@ -610,12 +611,12 @@ function CashierCatalogPicker({ id, name, label, value, options, onChange, place
       <span className="cashier-catalog-trigger-copy"><strong>{selected?.label ?? placeholder}</strong>{!icon && selected?.caption && <small>{selected.caption}</small>}</span><ChevronDown aria-hidden="true" />
     </button>
     {hint && <small id={`${id}-hint`} className="cashier-choice-guidance" role="status">{hint}</small>}
-    {open && <dialog ref={dialogRef} id={`${id}-dialog`} className="cashier-catalog-dialog" data-presentation={presentation} aria-labelledby={`${id}-title`} onCancel={event => { event.preventDefault(); setOpen(false); }} onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
+    {open && <dialog ref={dialogRef} id={`${id}-dialog`} className="cashier-catalog-dialog" data-presentation={presentation} aria-modal="true" aria-labelledby={`${id}-title`} onCancel={event => { event.preventDefault(); setOpen(false); }} onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
       <div className={`cashier-catalog-dialog-layout${presentation === "services" ? " is-services" : ""}`}>
       {presentation === "services" && <button type="button" className="cashier-catalog-back is-outside" onClick={() => setOpen(false)}><ArrowLeft aria-hidden="true" /><span>Volver</span></button>}
       <div className="cashier-catalog-window">
-        <header className="cashier-catalog-heading"><div><small>Catálogo de caja</small><h2 id={`${id}-title`}>Seleccionar {label.toLocaleLowerCase("es")}</h2></div>{presentation !== "services" && <button type="button" className="cashier-catalog-back" onClick={() => setOpen(false)}><ArrowLeft aria-hidden="true" /><span>Volver</span></button>}</header>
-        {presentation !== "services" && <label className="cashier-catalog-search"><Search aria-hidden="true" /><input ref={searchRef} type="search" value={query} onChange={event => setQuery(event.target.value)} autoComplete="off" placeholder={`Buscar ${label.toLocaleLowerCase("es")}...`} aria-label={`Buscar ${label.toLocaleLowerCase("es")}`} /></label>}
+        <header className="cashier-catalog-heading"><div><small>Catálogo de caja</small><h2 id={`${id}-title`}>Seleccionar {label.toLocaleLowerCase("es")}</h2></div>{presentation !== "services" && <button type="button" className={`cashier-catalog-back${presentation === "barbers" ? " is-cancel" : ""}`} onClick={() => setOpen(false)}>{presentation === "barbers" ? <X aria-hidden="true" /> : <ArrowLeft aria-hidden="true" />}<span>{presentation === "barbers" ? "Cancelar" : "Volver"}</span></button>}</header>
+        {presentation === "list" && <label className="cashier-catalog-search"><Search aria-hidden="true" /><input ref={searchRef} type="search" value={query} onChange={event => setQuery(event.target.value)} autoComplete="off" placeholder={`Buscar ${label.toLocaleLowerCase("es")}...`} aria-label={`Buscar ${label.toLocaleLowerCase("es")}`} /></label>}
         <div className={`cashier-catalog-options is-${presentation}`} role="group" aria-label={`Opciones de ${label.toLocaleLowerCase("es")}`}>
           {filteredOptions.map(option => <button type="button" key={option.value} className={`cashier-catalog-option ${option.value === value ? "selected" : ""}`} aria-pressed={option.value === value} disabled={option.disabled} onClick={() => choose(option)}>
             {presentation !== "list" && <span className={`cashier-catalog-option-icon is-${presentation} ${option.imageUrl ? "has-photo" : ""}`} role={option.imageUrl ? "img" : undefined} aria-label={option.imageUrl ? `Foto de ${option.label}` : undefined} style={option.imageUrl ? { backgroundImage: `url(${JSON.stringify(option.imageUrl)})` } : undefined}>{!option.imageUrl && (presentation === "services" ? <Scissors aria-hidden="true" /> : <UserRound aria-hidden="true" />)}</span>}
@@ -1275,6 +1276,6 @@ function SalesHistory({ sales, busy, onReverse, timezone, workDate }: { sales: R
     const paymentSummary = paymentRows.map(payment => `${paymentLabel(String(payment.method ?? ""))} Bs ${Number(payment.amount ?? 0).toFixed(2)}`).join(" + ");
     const refunded = sale.status === "refunded";
     const items = Array.isArray(sale.sale_items) ? sale.sale_items as Row[] : [];
-    return <article key={sale.id}><div><strong>{String((sale.profiles as { full_name?: string } | null)?.full_name ?? sale.guest_name ?? "Consumidor final")}</strong><span>{new Intl.DateTimeFormat("es-BO", { dateStyle: "short", timeStyle: "short", timeZone: timezone }).format(new Date(String(sale.paid_at)))} · {paymentSummary} · Bs {Number(sale.paid_total).toFixed(2)} · descuento Bs {Number(sale.discount_total).toFixed(2)}</span><small>{items.map(item => `${String(item.name_snapshot)} × ${String(item.quantity)}${item.barber_name_snapshot ? ` · ${String(item.barber_name_snapshot)}` : ""}`).join(" · ") || "Sin detalle de artículos"}</small>{refunded && <small className="cashier-refunded-label">Venta revertida · {String(sale.reversal_reason ?? "Motivo registrado en auditoría")}</small>}</div><div className="dash-row-actions">{receipt?.id && <Link href={`/comprobante/${receipt.id}?print=1`} target="_blank" rel="noreferrer"><Printer /> Imprimir #{String(receipt.number)}</Link>}{!refunded && sale.id === latestTodaySaleId && <CashierWorkflowWindow title="Revertir último cobro" description="Solo se puede revertir el cobro más reciente de hoy. La devolución quedará registrada en Caja, puntos, comisiones y auditoría." triggerLabel="Revertir" triggerIcon={<RotateCcw />} variant="ghost"><form className="admin-form" onSubmit={event => onReverse(event, sale.id)}><label className="wide">Justificación<textarea name="reason" minLength={5} maxLength={500} required placeholder="Explica por qué se devuelve o anula esta venta" /></label><button type="submit" className="button button-dark wide" disabled={busy}>Confirmar reversión</button></form></CashierWorkflowWindow>}</div></article>;
+    return <article key={sale.id}><div><strong>{String((sale.profiles as { full_name?: string } | null)?.full_name ?? sale.guest_name ?? "Consumidor final")}</strong><span>{new Intl.DateTimeFormat("es-BO", { dateStyle: "short", timeStyle: "short", timeZone: timezone }).format(new Date(String(sale.paid_at)))} · {paymentSummary} · Bs {Number(sale.paid_total).toFixed(2)} · descuento Bs {Number(sale.discount_total).toFixed(2)}</span><small>{items.map(item => `${String(item.name_snapshot)} × ${String(item.quantity)}${item.barber_name_snapshot ? ` · ${String(item.barber_name_snapshot)}` : ""}`).join(" · ") || "Sin detalle de artículos"}</small>{refunded && <small className="cashier-refunded-label">Venta revertida · {String(sale.reversal_reason ?? "Motivo registrado en auditoría")}</small>}</div><div className="dash-row-actions">{receipt?.id && <CashierReceiptPreviewButton receiptId={receipt.id} receiptNumber={receipt.number ?? ""} label={`Ver comprobante #${String(receipt.number)}`} />}{!refunded && sale.id === latestTodaySaleId && <CashierWorkflowWindow title="Revertir último cobro" description="Solo se puede revertir el cobro más reciente de hoy. La devolución quedará registrada en Caja, puntos, comisiones y auditoría." triggerLabel="Revertir" triggerIcon={<RotateCcw />} variant="ghost"><form className="admin-form" onSubmit={event => onReverse(event, sale.id)}><label className="wide">Justificación<textarea name="reason" minLength={5} maxLength={500} required placeholder="Explica por qué se devuelve o anula esta venta" /></label><button type="submit" className="button button-dark wide" disabled={busy}>Confirmar reversión</button></form></CashierWorkflowWindow>}</div></article>;
   }) : <p className="admin-help">No hay ventas en el periodo seleccionado.</p>}</div></section>;
 }

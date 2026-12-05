@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 
-export function Brand({ linked = true, href = "/", subtitle = "BARBERÍA · LA PAZ" }: { linked?: boolean; href?: string; subtitle?: string }) {
-  const brandLabel = subtitle === "BARBERÍA · LA PAZ" ? "Barbería Legend Club" : `Legend Club, ${subtitle}`;
+export function Brand({ linked = true, href = "/", subtitle = "Barber-Shop" }: { linked?: boolean; href?: string; subtitle?: string }) {
+  const brandLabel = subtitle === "Barber-Shop" ? "LEGEND CLUB Barber-Shop" : `LEGEND CLUB ${subtitle}`;
   const identity = (
     <>
       <span className="brand-mark" aria-hidden="true">

@@ -9,7 +9,7 @@ export function ReferralCode({ code }: { code: string }) {
 
   async function share() {
     setFeedback("");
-    const text = `Usa mi código ${code} en tu primera atención en Barbería LEGEND CLUB.`;
+    const text = `Usa mi código ${code} en tu primera atención en LEGEND CLUB Barber-Shop.`;
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title: "LEGEND CLUB", text });

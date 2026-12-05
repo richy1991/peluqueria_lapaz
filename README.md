@@ -1,6 +1,6 @@
-# Barbería LEGEND CLUB
+# LEGEND CLUB Barber-Shop
 
-Sitio público y sistema de reservas de Barbería LEGEND CLUB, definidos a partir de `guia_de_desarrollo.md`.
+Sitio público y sistema de reservas de LEGEND CLUB Barber-Shop, definidos a partir de `guia_de_desarrollo.md`.
 
 ## Estado actual
 

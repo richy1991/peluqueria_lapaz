@@ -17,7 +17,7 @@ export function CashierHeader({ userName, userEmail, capabilities, shiftOpen }: 
 
   return <header className="cashier-topbar" aria-label="Terminal de caja">
     <div className="cashier-topbar-brand">
-      <Brand linked={false} subtitle="Barber-shop" />
+      <Brand linked={false} subtitle="Barber-Shop" />
     </div>
     <div className="cashier-topbar-tools">
       <ModeSwitcher current="cashier" isAdmin={capabilities.isAdmin} hasBarber={Boolean(capabilities.barber)} isCashier showClient={false} />

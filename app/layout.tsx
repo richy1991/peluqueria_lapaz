@@ -6,12 +6,12 @@ import { SystemTypographyScope } from "@/components/system-typography-scope";
 
 export const metadata: Metadata = {
   title: {
-    default: "Barbería LEGEND CLUB — La Paz",
-    template: "%s | LEGEND CLUB",
+    default: "LEGEND CLUB Barber-Shop",
+    template: "%s | LEGEND CLUB Barber-Shop",
   },
   description:
-    "Barbería LEGEND CLUB en La Paz. Tradición, calle y precisión. Conoce nuestros servicios y reserva tu cita.",
-  applicationName: "Barbería LEGEND CLUB",
+    "LEGEND CLUB Barber-Shop en La Paz. Tradición, calle y precisión. Conoce nuestros servicios y reserva tu cita.",
+  applicationName: "LEGEND CLUB Barber-Shop",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [

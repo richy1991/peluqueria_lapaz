@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Barbería LEGEND CLUB",
+    name: "LEGEND CLUB Barber-Shop",
     short_name: "LEGEND CLUB",
     id: "/panel",
-    description: "Servicios, galería, productos y reservas de Barbería LEGEND CLUB.",
+    description: "Servicios, galería, productos y reservas de LEGEND CLUB Barber-Shop.",
     start_url: "/panel",
     scope: "/",
     display: "standalone",

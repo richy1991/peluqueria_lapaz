@@ -481,3 +481,16 @@
   [data-ui-surface="public"] .booking-summary { grid-template-columns: 1fr; }
   [data-ui-surface="public"] .booking-summary > div:nth-child(odd) { border-right: 0; }
 }
+
+[data-ui-surface="public"] .receipt-shell.receipt-shell-embedded {
+  min-height: 100%;
+  height: 100%;
+  padding: 16px;
+  overflow-y: auto;
+  background: #ddd5c6;
+}
+[data-ui-surface="public"] .receipt-shell-embedded .receipt-paper { width: min(520px, 100%); margin: 0 auto; box-shadow: 0 10px 30px #0003; }
+@media print {
+  [data-ui-surface="public"] .receipt-shell.receipt-shell-embedded { min-height: 0; height: auto; padding: 0; overflow: visible; background: white; }
+  [data-ui-surface="public"] .receipt-shell-embedded .receipt-paper { width: 100%; margin: 0; box-shadow: none; }
+}

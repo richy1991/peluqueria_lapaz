@@ -83,7 +83,7 @@ const fallbackBusinessSchedule: BusinessHour[] = Array.from({ length: 7 }, (_, w
 }));
 
 const fallbackBusiness: BusinessInfo = {
-  name: "Barbería LEGEND CLUB",
+  name: "LEGEND CLUB Barber-Shop",
   description: "Tradición, calle y precisión en cada corte.",
   slogan: "Empezamos como un servicio al cliente y terminamos como amigos.",
   amenities: ["Trato personalizado", "Buen servicio", "Ambiente cómodo", "Mucha higiene", "Wi‑Fi libre"],

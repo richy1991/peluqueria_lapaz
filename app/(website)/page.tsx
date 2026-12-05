@@ -62,7 +62,7 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="container hero-facts">
-            <div><LegendCrownIcon size={19} /><strong>LEGEND CLUB</strong><span>La Paz, Bolivia</span></div>
+            <div><LegendCrownIcon size={19} /><strong>LEGEND CLUB</strong><span>Barber-Shop · La Paz</span></div>
             <div><Clock3 size={18} /><strong>Horario</strong><span>{business.hours}</span></div>
             <div><MapPin size={18} /><strong>La Paz</strong><span>{business.address}</span></div>
           </div>

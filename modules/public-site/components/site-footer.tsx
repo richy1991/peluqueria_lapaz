@@ -38,7 +38,7 @@ export function SiteFooter({ business, onHomePage = false }: { business?: Busine
         </div>
       </div>
       <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} Barbería LEGEND CLUB.</span>
+        <span>© {new Date().getFullYear()} LEGEND CLUB Barber-Shop.</span>
         <span>Privacidad · Condiciones de reserva</span>
       </div>
     </footer>

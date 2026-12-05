@@ -709,7 +709,7 @@ export function AdminDashboard({
             <div className="admin-title"><Store /><div><p>CONFIGURACIÓN PÚBLICA</p><h1>Información del negocio</h1></div></div>
             <p className="business-settings-help">Actualiza aquí los datos que aparecen en la página pública.</p>
             <form className="admin-form business-settings-form" onSubmit={saveBusiness} acceptCharset="UTF-8">
-              <label>Nombre<input name="business_name" required defaultValue={String(settings.business_name ?? "Barbería LEGEND CLUB")} /></label>
+              <label>Nombre<input name="business_name" required defaultValue={String(settings.business_name ?? "LEGEND CLUB Barber-Shop")} /></label>
               <label>Modo de atención<select name="business_status" defaultValue={String(settings.business_status ?? "open")}><option value="open">Horario automático</option><option value="appointment_only">Solo con reserva</option><option value="closed">Cierre manual</option><option value="emergency_closed">Cierre de emergencia</option></select></label>
               <label className="wide">Descripción<textarea name="description" defaultValue={String(settings.description ?? "")} /></label>
               <label>Lema<input name="slogan" defaultValue={String(settings.slogan ?? "")} /></label>
