@@ -1,8 +1,7 @@
 "use client";
 
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { ArrowLeft } from "lucide-react";
-import { Brand } from "@/components/brand";
+import { X } from "lucide-react";
 
 type Props = {
   title: string;
@@ -26,7 +25,7 @@ export function CashierWorkflowWindow({ title, description, triggerLabel, trigge
     const dialog = dialogRef.current;
     if (!open || !dialog) return;
     if (!dialog.open) dialog.showModal();
-    dialog.querySelector<HTMLElement>(".cashier-workflow-heading h1")?.focus();
+    dialog.querySelector<HTMLElement>(".cashier-workflow-dialog-title h1")?.focus();
     return () => {
       if (dialog.open) dialog.close();
     };
@@ -55,21 +54,18 @@ export function CashierWorkflowWindow({ title, description, triggerLabel, trigge
     <button type="button" aria-label={triggerLabel} className={`cashier-workflow-launch ${variant} ${triggerClassName}`} onClick={() => { setWorkflowError(""); setOpen(true); }}>
       {triggerContent ?? <>{triggerIcon}<span>{triggerLabel}</span></>}
     </button>
-    {open && <dialog ref={dialogRef} className={`cashier-workflow-dialog ${className}`} data-size={size} aria-labelledby="cashier-workflow-title" onCancel={event => { event.preventDefault(); setOpen(false); }}>
+    {open && <dialog ref={dialogRef} className={`cashier-workflow-dialog ${className}`} data-size={size} aria-labelledby="cashier-workflow-title" onCancel={event => { event.preventDefault(); setOpen(false); }} onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
       <div className="cashier-workflow-screen">
         <header className="cashier-workflow-header">
-          <div className="cashier-workflow-brand"><Brand linked={false} /></div>
-          <span className="cashier-workflow-module">Caja</span>
-          <button type="button" className="cashier-workflow-back" onClick={() => setOpen(false)}>
-            <ArrowLeft aria-hidden="true" /><span>Volver al panel</span>
+          <div className="cashier-workflow-dialog-title">
+            <h1 id="cashier-workflow-title" tabIndex={-1}>{title}</h1>
+            <p>{description}</p>
+          </div>
+          <button type="button" className="cashier-workflow-cancel" onClick={() => setOpen(false)}>
+            <X aria-hidden="true" /><span>Cancelar</span>
           </button>
         </header>
         <main className="cashier-workflow-main">
-          <div className="cashier-workflow-heading">
-            <p>Transacción de caja</p>
-            <h1 id="cashier-workflow-title" tabIndex={-1}>{title}</h1>
-            <span>{description}</span>
-          </div>
           {workflowError && <p className="cashier-workflow-error" role="alert">{workflowError}</p>}
           <div className="cashier-workflow-content">{children}</div>
         </main>

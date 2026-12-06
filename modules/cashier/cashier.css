@@ -1049,6 +1049,8 @@
   box-shadow: 0 9px 26px rgba(12,8,14,.3), inset 0 1px rgba(255,255,255,.07);
 }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand, [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-tools { min-width: 0; display: flex; align-items: center; gap: 12px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand > .brand { min-width: 0; display: inline-flex; flex-direction: row; align-items: center; gap: 10px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand > .brand > .brand-mark { flex: 0 0 auto; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand .brand, [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand .brand :is(a, span), [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand .brand-name, [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand .brand-copy, [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand .brand strong { color: var(--cashier-heading) !important; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand .brand small { color: var(--cashier-muted); }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand .brand-mark { border-color: var(--cashier-line); border-radius: 13px; background: rgba(255,255,255,.62); box-shadow: 0 3px 10px rgba(91,54,69,.08); }
@@ -4479,8 +4481,6 @@
   [data-ui-surface="cashier"] .cashier-shell .cashier-history-head .cashier-history-filters { flex-wrap: wrap; }
 }
 
-[data-ui-surface="cashier"] .cashier-ledger-print-report { display: none; }
-
 @page { size: A4 portrait; margin: 12mm; }
 @media print {
   html:has(.cashier-ledger-print-report), body:has(.cashier-ledger-print-report) { width: auto !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; background: #fff !important; }
@@ -4695,4 +4695,376 @@
   [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-heading p { font-size: 12px; }
   [data-ui-surface="cashier"].cashier-receipt-preview-layer :is(.cashier-receipt-preview-close,.cashier-receipt-preview-actions button) { min-height: 40px; padding: 0 11px; font-size: 12px; }
   [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-close { width: 40px; min-width: 40px; padding: 0; }
+}
+
+/* Una sola tarjeta confirma los cobros y movimientos en Caja. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(470px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  color: var(--cashier-palette-text);
+  background: transparent;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-dialog::backdrop {
+  background: color-mix(in srgb, var(--cashier-palette-page) 54%, rgba(24, 18, 36, .32));
+  backdrop-filter: blur(8px) saturate(1.06);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice {
+  width: 100%;
+  padding: 18px 20px 16px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: start;
+  gap: 7px 12px;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 17px;
+  color: var(--cashier-palette-text);
+  background: color-mix(in srgb, var(--cashier-palette-glass) 97%, transparent);
+  box-shadow: 0 18px 54px rgba(19, 14, 30, .24), inset 0 1px rgba(255, 255, 255, .26);
+  backdrop-filter: blur(24px) saturate(1.12);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #438462;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-icon svg { width: 19px; height: 19px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-copy { min-width: 0; display: grid; gap: 3px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-copy h2 { margin: 0; color: var(--cashier-palette-text); font-size: 18px; line-height: 1.2; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-copy p { margin: 0; color: var(--cashier-palette-muted); font-size: 13px; line-height: 1.4; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-copy small { color: var(--cashier-palette-muted); font-size: 12px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-copy small strong { color: var(--cashier-palette-text); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-actions > button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 10px;
+  color: var(--cashier-palette-text);
+  background: var(--cashier-palette-control);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-actions > button:hover { border-color: var(--cashier-palette-action); background: var(--cashier-palette-hover); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice :is(button, .cashier-receipt-preview-trigger):focus-visible { outline: 3px solid var(--cashier-palette-action); outline-offset: 2px; }
+@media (max-width: 520px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice { padding: 15px; grid-template-columns: 32px minmax(0, 1fr); gap: 7px 9px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-icon { width: 30px; height: 30px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-transaction-notice-copy h2 { font-size: 16px; }
+}
+
+/* Los campos del cliente quedan dentro del resumen y cambian según el modo elegido. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 7px;
+  border: 0;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-new-customer-fields { min-width: 0; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(130px, .8fr); gap: 7px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-fields :is(.cashier-product-new-customer-fields > input, .cashier-product-client-search input) {
+  min-width: 0;
+  min-height: 38px;
+  width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 10px;
+  color: var(--cashier-palette-text);
+  background: color-mix(in srgb, var(--cashier-palette-control) 91%, transparent);
+  font: inherit;
+  font-size: 12px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-fields input::placeholder { color: var(--cashier-palette-muted); opacity: 1; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-search-wrap { min-width: 0; position: relative; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-search {
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 8px 0 35px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 10px;
+  color: var(--cashier-palette-muted);
+  background: color-mix(in srgb, var(--cashier-palette-control) 91%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-search > svg { width: 15px; height: 15px; position: absolute; top: 50%; left: 11px; transform: translateY(-50%); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-search input { min-height: 36px; padding: 0 2px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-search input:focus { outline: 0; box-shadow: none; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-search:focus-within { border-color: var(--cashier-palette-action); box-shadow: 0 0 0 2px color-mix(in srgb, var(--cashier-palette-action) 20%, transparent); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-search-wrap .cashier-client-results { top: calc(100% + 5px); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-fields .cashier-product-client-actions { min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-fields .cashier-product-recommender { min-width: 0; flex: 1 1 auto; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-client-fields .cashier-checkout-client-profile { min-width: 0; }
+@media (max-width: 520px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-new-customer-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* El historial de liquidaciones y otros flujos usan una ventana consistente. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog:is([data-size="default"], [data-size="large"]) .cashier-workflow-header,
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog[data-size="compact"] .cashier-workflow-header {
+  min-height: 58px;
+  padding: 9px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--cashier-palette-border);
+  background: color-mix(in srgb, var(--cashier-palette-glass) 94%, transparent);
+  box-shadow: 0 4px 14px rgba(20, 16, 29, .07);
+  backdrop-filter: blur(18px) saturate(1.08);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog .cashier-workflow-dialog-title { min-width: 0; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog .cashier-workflow-dialog-title h1 { margin: 0; color: var(--cashier-palette-text); font-size: 17px; line-height: 1.2; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog .cashier-workflow-dialog-title p { margin: 3px 0 0; color: var(--cashier-palette-muted); font-size: 12px; line-height: 1.35; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-cancel {
+  min-height: 36px;
+  flex: 0 0 auto;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 10px;
+  color: var(--cashier-palette-text);
+  background: var(--cashier-palette-control);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-cancel svg { width: 15px; height: 15px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-cancel:hover { border-color: var(--cashier-palette-action); background: var(--cashier-palette-hover); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog[data-size="large"] { width: min(1220px, calc(100vw - 24px)); height: min(900px, calc(100dvh - 24px)); max-height: calc(100dvh - 24px); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog[data-size="large"] .cashier-workflow-screen { height: 100%; max-height: none; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog[data-size="large"] .cashier-workflow-main { min-height: 0; max-height: none; overflow: auto; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog:is([data-size="default"], [data-size="large"]) .cashier-workflow-content { min-width: 0; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog :is(.cashier-workflow-cancel, .cashier-workflow-cancel *):focus-visible { outline: 3px solid var(--cashier-palette-action); outline-offset: 2px; }
+@media (max-width: 760px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog[data-size="large"] { width: calc(100vw - 12px); height: calc(100dvh - 12px); max-height: calc(100dvh - 12px); border-radius: 14px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog[data-size="large"] .cashier-workflow-main { max-height: none; padding: 10px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog :is(.cashier-workflow-header, .cashier-workflow-dialog-title) { min-width: 0; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog .cashier-workflow-dialog-title p { max-width: 52ch; }
+}
+
+/* El mismo visor muestra los comprobantes compactos y el libro diario antes de imprimir. */
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-dialog {
+  width: min(1480px, calc(100vw - 18px));
+  height: min(1100px, calc(100dvh - 18px));
+  border-radius: 16px;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-window { padding: 12px 14px; gap: 9px; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame { overflow: auto; background: color-mix(in srgb, var(--cashier-palette-page) 88%, #fff); }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-receipt { padding: 18px; display: grid; place-items: start center; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-print-document { page: auto; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document {
+  width: min(80mm, 100%);
+  min-height: 0;
+  margin: auto;
+  padding: 5mm;
+  display: flex;
+  flex-direction: column;
+  gap: 3.2mm;
+  color: #17151c;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(18, 14, 24, .16);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9pt;
+  line-height: 1.3;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-brand { display: grid; justify-items: center; gap: 2mm; padding-bottom: 2.5mm; border-bottom: 1px dashed #777; text-align: center; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-brand .brand { display: inline-flex; flex-direction: row; align-items: center; gap: 5px; color: #17151c; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-brand .brand-mark { width: 27px; height: 27px; flex: 0 0 auto; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-brand .brand :is(strong,small) { color: #17151c; font-size: 8pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-brand > small { color: #45414b; font-size: 7pt; font-weight: 700; letter-spacing: .04em; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-meta { display: grid; gap: 1mm; color: #36323b; font-size: 7.5pt; overflow-wrap: anywhere; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-client { padding: 2mm 0; display: grid; gap: 1mm; border-top: 1px dashed #aaa; border-bottom: 1px dashed #aaa; overflow-wrap: anywhere; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-client small,
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-verification span > small:first-child { color: #5a5560; font-size: 6.5pt; font-weight: 800; letter-spacing: .06em; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-client strong { color: #17151c; font-size: 8.5pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-client span { color: #403b45; font-size: 7.5pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-items { display: grid; gap: 2mm; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-items > div { padding-bottom: 1.7mm; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 3mm; border-bottom: 1px dashed #bbb; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-items > div > span { display: grid; gap: 1mm; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-items strong,
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-items b { color: #17151c; font-size: 8pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-items small { color: #514c56; font-size: 6.8pt; overflow-wrap: anywhere; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-totals { margin: 0; display: grid; gap: 1.5mm; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-totals > div { display: flex; justify-content: space-between; gap: 4mm; color: #38343d; font-size: 7.5pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-totals dt,
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-totals dd { margin: 0; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-totals .total { padding-top: 2mm; border-top: 1px solid #222; color: #111; font-size: 10pt; font-weight: 800; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-note { margin: 0; color: #38343d; font-size: 7pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-verification { padding-top: 2mm; display: flex; align-items: center; gap: 3mm; border-top: 1px dashed #aaa; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-verification > svg { width: 17mm; height: 17mm; flex: 0 0 auto; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-verification > span { min-width: 0; display: grid; gap: 1mm; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-verification strong { color: #17151c; font-size: 7.5pt; overflow-wrap: anywhere; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-verification span > small:last-child { color: #514c56; font-size: 6.2pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document > footer { margin-top: auto; padding-top: 2mm; border-top: 1px solid #222; color: #343039; font-size: 6.5pt; text-align: center; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger { padding: 18px; display: block; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-report {
+  width: min(210mm, 100%);
+  min-height: 273mm;
+  margin: 0 auto;
+  padding: 10mm;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #211d2e;
+  border: 1px solid #d4d1d8;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(18, 14, 24, .18);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9pt;
+  line-height: 1.35;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-heading { min-height: 43px; padding-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #4c4752; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-heading .brand { display: flex; align-items: center; gap: 7px; color: #211d2e; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-heading .brand > span:last-child { display: grid; gap: 2px; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-heading .brand strong { color: #211d2e; font-size: 11pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-heading .brand small { color: #514c59; font-size: 7pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-heading .brand-mark { width: 34px; height: 34px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-heading h1 { margin: 0; color: #211d2e; font-size: 16pt; line-height: 1.15; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-heading time { display: block; margin-top: 3px; color: #514c59; font-size: 8pt; text-align: right; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-meta { padding: 8px 0; display: grid; grid-template-columns: 1.5fr 1.5fr 1fr; gap: 8px; border-bottom: 1px solid #d4d1d8; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-meta > div { min-width: 0; display: grid; gap: 2px; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-meta span { color: #5a5562; font-size: 7pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-meta strong { color: #211d2e; font-size: 8pt; overflow-wrap: anywhere; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-summary { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-summary article { min-width: 0; padding: 7px 8px; display: grid; align-content: center; gap: 4px; border: 1px solid #cbc7d1; border-radius: 5px; background: #fff; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-summary article span { color: #514c59; font-size: 7pt; font-weight: 700; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-summary article strong { color: #211d2e; font-size: 10pt; font-variant-numeric: tabular-nums; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-summary article.grand-total { border-color: #74658b; background: #f1eff5; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-table { width: 100%; border-collapse: collapse; table-layout: fixed; color: #211d2e; font-size: 8pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-table thead { display: table-header-group; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-table tr { break-inside: avoid; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-table :is(th,td) { padding: 5px 6px; border: 1px solid #d1ced5; text-align: left; vertical-align: top; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-table th { color: #211d2e; background: #efedf2; font-size: 7pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-table th:nth-child(1) { width: 13%; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-table th:nth-child(2) { width: 18%; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-table th:nth-child(3) { width: 39%; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-table th:nth-child(4) { width: 13%; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-table th:nth-child(5) { width: 17%; text-align: right; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-table td:nth-child(5) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-footer { margin-top: auto; padding-top: 18px; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-signatures { width: 72%; margin: 0 auto; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20mm; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-signatures > div { display: grid; gap: 4px; text-align: center; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-signatures span { height: 1px; border-top: 1px solid #6c6870; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-signatures small { color: #514c59; font-size: 7pt; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-page { margin-top: 12mm; padding-top: 4px; display: flex; justify-content: space-between; color: #5a5562; border-top: 1px solid #d4d1d8; font-size: 7pt; }
+
+@page cashier-receipt { size: 80mm auto; margin: 3mm; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document { page: cashier-receipt; }
+@media print {
+  html:has(.cashier-receipt-preview-dialog[open]), body:has(.cashier-receipt-preview-dialog[open]) { width: auto !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; background: #fff !important; }
+  body:has(.cashier-receipt-preview-dialog[open]) * { visibility: hidden !important; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-dialog[open] { position: static !important; inset: auto !important; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important; display: block !important; overflow: visible !important; border: 0 !important; border-radius: 0 !important; color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-window { width: auto !important; height: auto !important; min-height: 0 !important; padding: 0 !important; display: block !important; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer :is(.cashier-receipt-preview-heading, .cashier-receipt-preview-actions) { display: none !important; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame { width: auto !important; height: auto !important; min-height: 0 !important; padding: 0 !important; display: block !important; overflow: visible !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-print-document,
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-print-document * { visibility: visible !important; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document { width: 74mm !important; min-height: 0 !important; margin: 0 auto !important; padding: 0 !important; box-shadow: none !important; background: #fff !important; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document > footer { margin-top: 2mm !important; }
+}
+
+/* Identidad horizontal compacta y selector de cliente visible en Venta de productos. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand > .brand {
+  min-width: 0;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand > .brand > .brand-mark { flex: 0 0 auto; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-topbar-brand > .brand > span:last-child { min-width: 0; display: grid; align-content: center; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading .cashier-client-modes-heading {
+  min-width: 0;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cashier-palette-raised) 84%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading .cashier-client-modes-heading button {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--cashier-palette-text);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading .cashier-client-modes-heading button.active {
+  color: var(--cashier-palette-on-action);
+  border-color: var(--cashier-palette-action);
+  background: var(--cashier-palette-action);
+  box-shadow: 0 3px 9px color-mix(in srgb, var(--cashier-palette-action) 26%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading .cashier-client-modes-heading button:focus-visible { outline: 2px solid var(--cashier-palette-action); outline-offset: 2px; }
+@media (max-width: 760px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 7px; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading .cashier-client-modes-heading { justify-self: start; }
+}
+
+/* El visor de documentos ocupa el área útil de la ventana. */
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-dialog {
+  width: calc(100vw - 12px);
+  height: calc(100dvh - 12px);
+  max-width: none;
+  max-height: none;
+  border-radius: 14px;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-window { min-width: 0; min-height: 0; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger { min-width: 0; }
+@page cashier-ledger { size: A4 portrait; margin: 12mm; }
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-ledger-print-report { page: cashier-ledger; }
+@media print {
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger { padding: 0 !important; }
+  [data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-report {
+    position: static !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
 }

@@ -5,6 +5,11 @@ const isDevelopment = process.env.NODE_ENV === "development";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: {
+    // Mantiene las pantallas dinámicas en la caché del navegador durante la navegación entre módulos.
+    // Las acciones de Caja siguen llamando a router.refresh() después de registrar cambios.
+    staleTimes: { dynamic: 30 },
+  },
   async rewrites() {
     return [{ source: "/sitio", destination: "/" }];
   },

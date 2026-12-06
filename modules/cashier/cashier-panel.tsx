@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Calculator, Check, ChevronDown, CirclePlus, Gift, Grid2X2, History, List, LockKeyhole, PackageCheck, PackageOpen, Printer, ReceiptText, RotateCcw, Scissors, Search, ShoppingBag, Trash2, UserRound, WalletCards, X } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { CashierWorkflowWindow } from "./cashier-workflow-window";
-import { clearFormErrors, dispatchDashboardError, dispatchDashboardSuccess, reportFormError } from "@/lib/form-feedback";
+import { clearFormErrors, dispatchDashboardError, reportFormError } from "@/lib/form-feedback";
 import { businessDateKey } from "@/lib/business-time";
 import { publicMediaUrl } from "@/lib/public-media";
 import { createClient } from "@/lib/supabase/client";
@@ -16,7 +16,8 @@ import { CashierProductSaleForm, PaymentSplits, useCashierPromotionQuote } from 
 import { isPaymentSplitValid, type PaymentLine } from "./cashier-payment-utils";
 import { CashierClientProfileCard } from "./cashier-client-profile";
 import { CashierHeader } from "./cashier-header";
-import { CashierReceiptPreviewButton } from "./cashier-receipt-preview";
+import { CashierReceiptPreviewButton, useCashierPrintPreview } from "./cashier-receipt-preview";
+import { CashierTransactionNotice, type CashierTransactionNoticeData } from "./cashier-transaction-notice";
 
 type Row = Record<string, unknown> & { id: string };
 type RewardQuote = { reward_id: string; barber_id: string; barber_name: string; balance: number; reward_name: string; points_cost: number; eligible_base: number; discount_amount: number; service_line_key: string; service_name: string };
@@ -57,10 +58,11 @@ export function CashierPanel(props: Props) {
   const [busyMessage, setBusyMessage] = useState("");
   const [requestSlow, setRequestSlow] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [transactionNotice, setTransactionNotice] = useState<CashierTransactionNoticeData | null>(null);
   const [customerMode, setCustomerMode] = useState<"new" | "existing">("new");
   const [clientId, setClientId] = useState(String(appointment?.client_id ?? ""));
   const [guestName, setGuestName] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
   const [benefitMode, setBenefitMode] = useState<CashierBenefitMode>("none");
   const actionLock = useRef(false);
 
@@ -69,6 +71,7 @@ export function CashierPanel(props: Props) {
     setCustomerMode(next);
     setClientId("");
     setGuestName("");
+    setGuestPhone("");
     setBenefitMode("none");
   }
 
@@ -138,7 +141,8 @@ export function CashierPanel(props: Props) {
   async function open(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
     if (await call("open_cash_shift", { opening: Number(data.get("opening")), shift_notes: String(data.get("notes") ?? "") || null }, form, "opening")) {
-      dispatchDashboardSuccess("Turno de caja abierto correctamente."); router.refresh();
+      setTransactionNotice({ title: "Turno abierto", message: "Caja está lista para registrar ventas y movimientos." });
+      router.refresh();
     }
   }
 
@@ -162,6 +166,8 @@ export function CashierPanel(props: Props) {
       const response = await call("register_counter_product_sale_batch_mixed", {
         product_lines: productIds.map((product_id, index) => ({ product_id, quantity: quantities[index] })),
         target_client_id: String(data.get("client_id") ?? "") || null,
+        guest_name: String(data.get("guest_name") ?? "").trim() || null,
+        guest_phone: String(data.get("guest_phone") ?? "").trim() || null,
         recommended_by_barber_id: String(data.get("recommended_by") ?? "") || null,
         manual_discount: Number(data.get("discount") ?? 0),
         payment_splits: paymentMethods.map((method, index) => ({ method, amount: paymentAmounts[index] })),
@@ -175,8 +181,13 @@ export function CashierPanel(props: Props) {
           window.dispatchEvent(new CustomEvent("cashier:workflow-error", { detail: message }));
           return;
         }
-        setResult(response as Record<string, unknown>);
-        dispatchDashboardSuccess("Venta de productos registrada y comprobante generado.");
+        setTransactionNotice({
+          title: "Cobro registrado",
+          message: "La venta de productos quedó registrada.",
+          receiptId: String(response.receipt_id),
+          receiptNumber: String(response.receipt_number),
+          code: Boolean(response.claim_code) ? String(response.claim_code) : undefined,
+        });
         router.refresh();
       }
       return;
@@ -253,21 +264,31 @@ export function CashierPanel(props: Props) {
         window.dispatchEvent(new CustomEvent("cashier:workflow-error", { detail: message }));
         return;
       }
-      setResult(response as Record<string, unknown>);
+      setTransactionNotice({
+        title: "Cobro registrado",
+        message: "El servicio quedó registrado y el comprobante está listo.",
+        receiptId: String(response.receipt_id),
+        receiptNumber: String(response.receipt_number),
+        code: Boolean(response.claim_code) ? String(response.claim_code) : undefined,
+      });
     }
   }
 
   async function movement(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
     if (await call("record_cash_movement", { movement_kind: String(data.get("kind")), movement_amount: Number(data.get("amount")), payment_method: String(data.get("method")), movement_reason: String(data.get("reason")) }, form, "amount")) {
-      dispatchDashboardSuccess("Movimiento registrado en el libro diario."); router.refresh();
+      setTransactionNotice({ title: "Movimiento registrado", message: "El ingreso o egreso quedó guardado en el libro diario." });
+      router.refresh();
     }
   }
 
   async function close(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
     const response = await call("close_cash_shift", { counted: Number(data.get("counted")), shift_notes: String(data.get("notes") ?? "") || null }, form, "counted");
-    if (response) { setResult(response as Record<string, unknown>); dispatchDashboardSuccess("Turno cerrado y conciliado."); router.refresh(); }
+    if (response) {
+      setTransactionNotice({ title: "Turno cerrado", message: "El arqueo quedó conciliado y guardado en Caja." });
+      router.refresh();
+    }
   }
 
   async function collectReservation(event: FormEvent<HTMLFormElement>, reservationId: string) {
@@ -281,8 +302,13 @@ export function CashierPanel(props: Props) {
       promotion_code: String(data.get("promotion_code") ?? "") || null,
     }, form);
     if (response) {
-      setResult(response as Record<string, unknown>);
-      dispatchDashboardSuccess("Apartado cobrado, stock actualizado y comprobante generado a nombre del cliente.");
+      const data = typeof response === "object" && response !== null ? response as Record<string, unknown> : {};
+      setTransactionNotice({
+        title: "Reserva cobrada",
+        message: "El pago y la entrega quedaron registrados.",
+        receiptId: data.receipt_id ? String(data.receipt_id) : undefined,
+        receiptNumber: data.receipt_number ? String(data.receipt_number) : undefined,
+      });
       router.refresh();
     }
   }
@@ -290,7 +316,10 @@ export function CashierPanel(props: Props) {
   async function reverseSale(event: FormEvent<HTMLFormElement>, id: string) {
     event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
     const reason = String(data.get("reason") ?? "").trim();
-    if (await call("reverse_counter_sale", { target_sale_id: id, reversal_reason: reason }, form, "reason")) { dispatchDashboardSuccess("Venta revertida y motivo registrado."); router.refresh(); }
+    if (await call("reverse_counter_sale", { target_sale_id: id, reversal_reason: reason }, form, "reason")) {
+      setTransactionNotice({ title: "Reversión registrada", message: "La venta se revirtió y el motivo quedó guardado en auditoría." });
+      router.refresh();
+    }
   }
 
   const pendingByBarber = new Map<string, number>();
@@ -313,7 +342,7 @@ export function CashierPanel(props: Props) {
                 {busy && requestSlow && <p className="cashier-workflow-pending" role="status" aria-live="polite">{busyMessage} El servidor tarda más de lo normal; espera la confirmación y no pulses otra vez.</p>}
               </div>
               {!shift ? <OpenShift onSubmit={open} busy={busy} /> : <GroupedServiceSaleForm appointment={appointment ?? undefined} customerMode={customerMode} onCustomerModeChange={changeCustomerMode} clientId={clientId} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} benefitMode={benefitMode} onBenefitModeChange={setBenefitMode} checkout={checkout} clients={clients} visitHistory={visitHistory} services={services} barbers={barbers} products={products} busy={busy} onSubmit={sell} />}
-              {result && <CashierSaleCompleteDialog result={result} />}
+              <CashierTransactionNotice notice={transactionNotice} onClose={() => setTransactionNotice(null)} />
             </div>
           </main>
         </div>
@@ -329,14 +358,20 @@ export function CashierPanel(props: Props) {
             <Link href="/caja" className="cashier-workflow-back"><ArrowLeft aria-hidden="true" /><span>Volver al panel</span></Link>
           </header>
           <main className="cashier-workflow-main cashier-product-sale-main">
-            <div className="cashier-product-sale-page-heading"><h1>Venta de productos</h1></div>
+            <div className="cashier-product-sale-page-heading">
+              <h1>Venta de productos</h1>
+              {shift && <div className="cashier-client-modes cashier-client-modes-heading" role="group" aria-label="Tipo de cliente">
+                <button type="button" aria-pressed={customerMode === "new"} className={customerMode === "new" ? "active" : ""} onClick={() => changeCustomerMode("new")}>Cliente nuevo</button>
+                <button type="button" aria-pressed={customerMode === "existing"} className={customerMode === "existing" ? "active" : ""} onClick={() => changeCustomerMode("existing")}>Cliente registrado</button>
+              </div>}
+            </div>
             <div className="cashier-workflow-content cashier-product-sale-content">
               <div className="cashier-workflow-message-stack">
                 {error && <p className="cashier-workflow-error" role="alert" aria-live="assertive" aria-atomic="true">{error}</p>}
                 {busy && requestSlow && <p className="cashier-workflow-pending" role="status" aria-live="polite">{busyMessage} El servidor tarda más de lo normal; espera la confirmación y no pulses otra vez.</p>}
               </div>
-              {!shift ? <OpenShift onSubmit={open} busy={busy} /> : <ProductDashboard products={products} barbers={barbers} clients={clients} visitHistory={visitHistory} busy={busy} onSubmit={sell} />}
-              {result && <CashierSaleCompleteDialog result={result} />}
+              {!shift ? <OpenShift onSubmit={open} busy={busy} /> : <ProductDashboard products={products} barbers={barbers} clients={clients} visitHistory={visitHistory} customerMode={customerMode} clientId={clientId} onClientChange={setClientId} guestName={guestName} onGuestNameChange={setGuestName} guestPhone={guestPhone} onGuestPhoneChange={setGuestPhone} busy={busy} onSubmit={sell} />}
+              <CashierTransactionNotice notice={transactionNotice} onClose={() => setTransactionNotice(null)} />
             </div>
           </main>
         </div>
@@ -347,7 +382,7 @@ export function CashierPanel(props: Props) {
   return <main className="admin-shell dash-workspace cashier-shell">
     <CashierHeader userName={props.userName} userEmail={userEmail} capabilities={capabilities} shiftOpen={Boolean(shift)} />
     <div className="admin-layout cashier-layout"><section className="cashier-content"><div className="cashier-toolbar"><CashierDesktopNavigation section={section} reservationCount={productReservations.length} /></div><div className="dash-page-heading"><div className="admin-title"><WalletCards /><div><p>TERMINAL POS</p><h1>{section === "reservas" ? "Reservas de productos" : titles[section]}</h1></div></div><span className={`dash-status-pill ${shift ? "online" : "offline"}`}><i />{shift ? "Turno abierto" : "Turno cerrado"}</span></div>
-        {error && <p className="admin-error">{error}</p>}{result && <div className="admin-message"><strong>Operación completada.</strong>{"receipt_id" in result && <CashierReceiptPreviewButton receiptId={String(result.receipt_id)} receiptNumber={String(result.receipt_number)} />}{Boolean(result.claim_code) && <span> Código: <b>{String(result.claim_code)}</b></span>}</div>}
+        {error && <p className="admin-error">{error}</p>}
         {!shift ? <OpenShift onSubmit={open} busy={busy} /> : <>
           {section === "servicios" && <ServiceDashboard appointments={appointments} products={products} sales={sales} />}
           {section === "reservas" && <ReservationDashboard reservations={productReservations} barbers={barbers} visitHistory={visitHistory} busy={busy} onCollect={collectReservation} timezone={businessTimezone} />}
@@ -357,33 +392,8 @@ export function CashierPanel(props: Props) {
         </>}
       </section>
     </div>
+    <CashierTransactionNotice notice={transactionNotice} onClose={() => setTransactionNotice(null)} />
   </main>;
-}
-
-function CashierSaleCompleteDialog({ result }: { result: Record<string, unknown> }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = `cashier-sale-complete-title-${useId().replace(/:/g, "")}`;
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
-    dialog.querySelector<HTMLButtonElement>(".cashier-receipt-preview-trigger")?.focus();
-    return () => { if (dialog.open) dialog.close(); };
-  }, []);
-
-  return <dialog ref={dialogRef} className="cashier-sale-complete-dialog" aria-modal="true" aria-labelledby={titleId} onCancel={event => event.preventDefault()}>
-    <section className="cashier-sale-complete" role="status">
-      <span className="cashier-sale-complete-icon"><Check aria-hidden="true" /></span>
-      <h2 id={titleId}>Cobro registrado</h2>
-      <p>El pago quedó registrado. Puedes revisar el comprobante o volver a Caja para continuar.</p>
-      {Boolean(result.claim_code) && <p className="cashier-sale-claim">Código de compra: <strong>{String(result.claim_code)}</strong></p>}
-      <div className="cashier-sale-complete-actions">
-        {"receipt_id" in result && <CashierReceiptPreviewButton receiptId={String(result.receipt_id)} receiptNumber={String(result.receipt_number)} primary />}
-        <Link href="/caja">Volver a Caja</Link>
-      </div>
-    </section>
-  </dialog>;
 }
 
 function OpenShift({ onSubmit, busy }: { onSubmit: (event: FormEvent<HTMLFormElement>) => void; busy: boolean }) {
@@ -418,7 +428,7 @@ function QueueItem({ appointment }: { appointment: Row }) {
   return <article><div><strong>{client?.full_name ?? "Cliente"} · {String(appointment.service_name_snapshot)}</strong><span>{barber?.display_name ?? "Peluquero"}{details?.notes ? ` · ${String(details.notes)}` : ""}</span></div><Link className="cashier-queue-charge" href={`/caja/cobrar-servicio/${appointment.id}`}><ReceiptText /> Revisar y cobrar</Link></article>;
 }
 
-function ClientFields({ clients, mode, onClientChange, guestName, onGuestNameChange }: { clients: Row[]; mode: "new" | "existing"; onClientChange: (id: string) => void; guestName: string; onGuestNameChange: (name: string) => void }) {
+function ClientFields({ clients, mode, onClientChange, onSelectedClientChange, guestName, onGuestNameChange, includeReferral = true }: { clients: Row[]; mode: "new" | "existing"; onClientChange: (id: string) => void; onSelectedClientChange?: (client: Row | null) => void; guestName: string; onGuestNameChange: (name: string) => void; includeReferral?: boolean }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Row | null>(null);
   const [results, setResults] = useState<Row[]>([]);
@@ -484,27 +494,28 @@ function ClientFields({ clients, mode, onClientChange, guestName, onGuestNameCha
       <label><span className="sr-only">Teléfono opcional</span><input name="guest_phone" inputMode="tel" autoComplete="tel" placeholder="Teléfono · Ej. 70123456" /></label>
       <p className="wide cashier-client-help">El comprobante incluye un QR para vincular la compra y acumular puntos.</p>
     </div> : <div className="cashier-client-search">
-      {selected ? <div className="cashier-client-selected"><strong>Cliente seleccionado</strong><button type="button" onClick={() => { setSelected(null); setQuery(""); onClientChange(""); }}>Cambiar</button></div> : <>
+      {selected ? <div className="cashier-client-selected"><strong>Cliente seleccionado</strong><button type="button" onClick={() => { setSelected(null); setQuery(""); onSelectedClientChange?.(null); onClientChange(""); }}>Cambiar</button></div> : <>
       <label><span className="sr-only">Buscar por nombre, teléfono o código</span>
-        <input name="client_search" type="search" autoComplete="off" value={query} required={!selected} onChange={event => {
+          <input name="client_search" type="search" autoComplete="off" value={query} required={!selected} onChange={event => {
           const nextQuery = event.target.value;
           const normalized = nextQuery.trim().toLocaleLowerCase("es");
           event.currentTarget.setCustomValidity("");
           setQuery(nextQuery);
           setSelected(null);
+            onSelectedClientChange?.(null);
           onClientChange("");
           setResults(normalized.length >= 2 ? clients.filter(client => [client.full_name, client.phone, client.referral_code].some(value => String(value ?? "").toLocaleLowerCase("es").includes(normalized))).slice(0, 8) : []);
           setSearching(normalized.length >= 2);
         }} placeholder="Buscar por nombre, teléfono o código" aria-autocomplete="list" aria-controls="cashier-service-client-results" aria-busy={searching} />
       </label>
       {query.trim().length >= 2 && <div id="cashier-service-client-results" className="cashier-client-results" role="listbox" aria-label="Clientes encontrados" aria-live="polite" aria-busy={searching}>
-        {results.map(client => <button type="button" role="option" aria-selected="false" key={client.id} onClick={event => { (event.currentTarget.form?.elements.namedItem("client_search") as HTMLInputElement | null)?.setCustomValidity(""); setSelected(client); onClientChange(client.id); setQuery(""); setResults([]); setSearching(false); }}><strong>{String(client.full_name ?? "Sin nombre")}</strong><small>{[client.phone, client.referral_code].filter(Boolean).map(String).join(" · ")}</small></button>)}
+        {results.map(client => <button type="button" role="option" aria-selected="false" key={client.id} onClick={event => { (event.currentTarget.form?.elements.namedItem("client_search") as HTMLInputElement | null)?.setCustomValidity(""); setSelected(client); onSelectedClientChange?.(client); onClientChange(client.id); setQuery(""); setResults([]); setSearching(false); }}><strong>{String(client.full_name ?? "Sin nombre")}</strong><small>{[client.phone, client.referral_code].filter(Boolean).map(String).join(" · ")}</small></button>)}
         {!searching && results.length === 0 && <p>No encontramos clientes con ese nombre, teléfono o código.</p>}
         {searching && <p>Buscando…</p>}
       </div>}
       </>}
     </div>}
-    {mode === "new" && <label className="wide cashier-product-toggle cashier-referral-toggle"><input type="checkbox" name="referred" checked={referred} onChange={event => {
+    {mode === "new" && includeReferral && <label className="wide cashier-product-toggle cashier-referral-toggle"><input type="checkbox" name="referred" checked={referred} onChange={event => {
       const enabled = event.target.checked;
       setReferred(enabled);
       setReferralQuery("");
@@ -512,7 +523,7 @@ function ClientFields({ clients, mode, onClientChange, guestName, onGuestNameCha
       setReferralResults([]);
       setSearchingReferrer(false);
     }} /> Viene recomendado por otro cliente</label>}
-    {mode === "new" && referred && <div className="wide cashier-client-search cashier-referrer-search">
+    {mode === "new" && includeReferral && referred && <div className="wide cashier-client-search cashier-referrer-search">
       <input type="hidden" name="referral_code" value={String(selectedReferrer?.referral_code ?? "").trim()} />
       {selectedReferrer ? <div className="cashier-client-selected"><span><strong>Cliente que recomend&#243;</strong><small>{String(selectedReferrer.full_name ?? "Cliente")} · {[selectedReferrer.phone, selectedReferrer.referral_code].filter(Boolean).map(String).join(" · ")}</small></span><button type="button" onClick={() => {
         setSelectedReferrer(null);
@@ -1090,17 +1101,30 @@ function GroupedServiceSaleForm({ appointment, customerMode, onCustomerModeChang
         const submitBlocker = checkoutBlockers[0] ?? (!paymentValid ? `El pago distribuido debe sumar Bs ${estimatedTotal.toFixed(2)}. Ajusta los montos de efectivo y QR.` : "");
         return <>
           <input type="hidden" name="checkout_blocker" value={submitBlocker} />
-          {submitBlocker && <p id="cashier-service-submit-guidance" className="cashier-submit-guidance" role="status" aria-live="polite">{submitBlocker}</p>}
-          <button type="submit" className="button button-dark wide" disabled={busy} aria-describedby={submitBlocker ? "cashier-service-submit-guidance" : undefined}><ReceiptText aria-hidden="true" /> {busy ? "Registrando cobro…" : "Confirmar pago"}</button>
+          <button type="submit" className="button button-dark wide" disabled={busy}><ReceiptText aria-hidden="true" /> {busy ? "Registrando cobro…" : "Confirmar pago"}</button>
         </>;
       }}</PaymentFields>
     </aside>
   </form>;
 }
 
-function ProductDashboard({ products, barbers, clients, visitHistory, busy, onSubmit }: { products: Row[]; barbers: Row[]; clients: Row[]; visitHistory: Row[]; busy: boolean; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
+function ProductDashboard({ products, barbers, clients, visitHistory, customerMode, clientId, onClientChange, guestName, onGuestNameChange, guestPhone, onGuestPhoneChange, busy, onSubmit }: {
+  products: Row[];
+  barbers: Row[];
+  clients: Row[];
+  visitHistory: Row[];
+  customerMode: "new" | "existing";
+  clientId: string;
+  onClientChange: (id: string) => void;
+  guestName: string;
+  onGuestNameChange: (name: string) => void;
+  guestPhone: string;
+  onGuestPhoneChange: (phone: string) => void;
+  busy: boolean;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+}) {
   return products.length
-    ? <div className="cashier-product-workspace"><CashierProductSaleForm products={products} barbers={barbers} clients={clients} visitHistory={visitHistory} busy={busy} onSubmit={onSubmit} /></div>
+    ? <div className="cashier-product-workspace"><CashierProductSaleForm key={customerMode} products={products} barbers={barbers} clients={clients} visitHistory={visitHistory} customerMode={customerMode} clientId={clientId} onClientChange={onClientChange} guestName={guestName} onGuestNameChange={onGuestNameChange} guestPhone={guestPhone} onGuestPhoneChange={onGuestPhoneChange} busy={busy} onSubmit={onSubmit} /></div>
     : <section className="admin-panel cashier-inline-empty"><PackageOpen /><strong>No hay productos disponibles para vender</strong><span>Revisa el inventario con Administración y vuelve a Caja cuando haya existencias.</span></section>;
 }
 function ReservationDashboard({ reservations, barbers, visitHistory, busy, onCollect, timezone }: { reservations: Row[]; barbers: Row[]; visitHistory: Row[]; busy: boolean; onCollect: (event: FormEvent<HTMLFormElement>, reservationId: string) => void; timezone: string }) {
@@ -1126,6 +1150,8 @@ function ReservationCollectForm({ reservationId, total, clientName, productName,
 }
 
 function DailyLedger({ movements, shift, operator, busy, onMovement, onClose, workDate, timezone }: { movements: Row[]; shift: Row; operator: string; busy: boolean; onMovement: (event: FormEvent<HTMLFormElement>) => void; onClose: (event: FormEvent<HTMLFormElement>) => void; workDate: string; timezone: string }) {
+  const { openDocument } = useCashierPrintPreview();
+  const printButtonRef = useRef<HTMLButtonElement>(null);
   const opening = Number(shift.opening_amount ?? 0);
   const income = movements.reduce((sum, item) => sum + Math.max(Number(item.amount ?? 0), 0), 0);
   const expenses = movements.reduce((sum, item) => sum + Math.abs(Math.min(Number(item.amount ?? 0), 0)), 0);
@@ -1142,12 +1168,40 @@ function DailyLedger({ movements, shift, operator, busy, onMovement, onClose, wo
     method: paymentLabel(String(item.payment_method)),
     amount: Number(item.amount ?? 0),
   }));
+  const printDocument = <section className="cashier-ledger-print-report cashier-print-document" data-print-document="ledger" aria-label="Reporte para imprimir del libro diario">
+    <header className="cashier-ledger-print-heading">
+      <Brand linked={false} />
+      <div><h1>Libro diario de caja</h1><time>{reportDate}</time></div>
+    </header>
+    <div className="cashier-ledger-print-meta">
+      <div><span>Operador</span><strong>{operator}</strong></div>
+      <div><span>Apertura</span><strong>{openedAt}</strong></div>
+      <div><span>Monto inicial</span><strong>Bs {opening.toFixed(2)}</strong></div>
+    </div>
+    <section className="cashier-ledger-print-summary" aria-label="Totales del turno">
+      <article><span>Ingresos</span><strong>Bs {income.toFixed(2)}</strong></article>
+      <article><span>Egresos</span><strong>Bs {expenses.toFixed(2)}</strong></article>
+      <article><span>Efectivo esperado</span><strong>Bs {cash.toFixed(2)}</strong></article>
+      <article><span>Saldo QR</span><strong>Bs {qr.toFixed(2)}</strong></article>
+      <article className="grand-total"><span>Total registrado</span><strong>Bs {registered.toFixed(2)}</strong></article>
+    </section>
+    <table className="cashier-ledger-print-table">
+      <thead><tr><th>Hora</th><th>Movimiento</th><th>Detalle</th><th>Método</th><th>Importe</th></tr></thead>
+      <tbody>
+        {rows.length ? rows.map(row => <tr key={row.id}><td>{row.time}</td><td>{row.movement}</td><td>{row.detail}</td><td>{row.method}</td><td>Bs {row.amount.toFixed(2)}</td></tr>) : <tr><td colSpan={5}>Sin movimientos registrados en este turno.</td></tr>}
+      </tbody>
+    </table>
+    <footer className="cashier-ledger-print-footer">
+      <div className="cashier-ledger-print-signatures"><div><span /><small>Firma cajero/a</small></div><div><span /><small>Firma administrador/a</small></div></div>
+      <div className="cashier-ledger-print-page"><span>Libro diario · {workDate}</span><span>LEGEND CLUB Barber-Shop · Caja</span></div>
+    </footer>
+  </section>;
   return <>
     <section className="admin-panel cashier-ledger no-print">
       <div className="dash-list-head">
         <div><small>TURNO · {workDate}</small><h2>Movimientos del turno</h2></div>
         <div className="dash-row-actions">
-          <button type="button" onClick={() => window.print()}><Printer /> Imprimir</button>
+          <button ref={printButtonRef} type="button" onClick={() => openDocument({ title: "Vista previa del libro diario", content: printDocument, kind: "ledger" }, printButtonRef.current)}><Printer /> Vista previa e imprimir</button>
           <CashierWorkflowWindow title="Registrar movimiento" description="Todo movimiento requiere una glosa clara." triggerLabel="Nuevo movimiento" variant="secondary">
             <MovementForm busy={busy} onSubmit={onMovement} />
           </CashierWorkflowWindow>
@@ -1180,34 +1234,6 @@ function DailyLedger({ movements, shift, operator, busy, onMovement, onClose, wo
       </div>
     </section>
 
-    <section className="cashier-ledger-print-report" aria-label="Reporte para imprimir del libro diario">
-      <header className="cashier-ledger-print-heading">
-        <Brand linked={false} />
-        <div><h1>Libro diario de caja</h1><time>{reportDate}</time></div>
-      </header>
-      <div className="cashier-ledger-print-meta">
-        <div><span>Operador</span><strong>{operator}</strong></div>
-        <div><span>Apertura</span><strong>{openedAt}</strong></div>
-        <div><span>Monto inicial</span><strong>Bs {opening.toFixed(2)}</strong></div>
-      </div>
-      <section className="cashier-ledger-print-summary" aria-label="Totales del turno">
-        <article><span>Ingresos</span><strong>Bs {income.toFixed(2)}</strong></article>
-        <article><span>Egresos</span><strong>Bs {expenses.toFixed(2)}</strong></article>
-        <article><span>Efectivo esperado</span><strong>Bs {cash.toFixed(2)}</strong></article>
-        <article><span>Saldo QR</span><strong>Bs {qr.toFixed(2)}</strong></article>
-        <article className="grand-total"><span>Total registrado</span><strong>Bs {registered.toFixed(2)}</strong></article>
-      </section>
-      <table className="cashier-ledger-print-table">
-        <thead><tr><th>Hora</th><th>Movimiento</th><th>Detalle</th><th>Método</th><th>Importe</th></tr></thead>
-        <tbody>
-          {rows.length ? rows.map(row => <tr key={row.id}><td>{row.time}</td><td>{row.movement}</td><td>{row.detail}</td><td>{row.method}</td><td>Bs {row.amount.toFixed(2)}</td></tr>) : <tr><td colSpan={5}>Sin movimientos registrados en este turno.</td></tr>}
-        </tbody>
-      </table>
-      <footer className="cashier-ledger-print-footer">
-        <div className="cashier-ledger-print-signatures"><div><span /><small>Firma cajero/a</small></div><div><span /><small>Firma administrador/a</small></div></div>
-        <div className="cashier-ledger-print-page"><span>Libro diario · {workDate}</span><span>Legend Club · Caja</span></div>
-      </footer>
-    </section>
   </>;
 }
 function MovementForm({ busy, onSubmit }: { busy: boolean; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {

@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Banknote, Calculator, CheckCircle2, ChevronDown, History, PackageOpen, Scissors } from "lucide-react";
 import { CashierWorkflowWindow } from "./cashier-workflow-window";
-import { clearFormErrors, dispatchDashboardError, dispatchDashboardSuccess, reportFormError } from "@/lib/form-feedback";
+import { clearFormErrors, dispatchDashboardError, reportFormError } from "@/lib/form-feedback";
 import { createClient } from "@/lib/supabase/client";
 import type { SettlementDetail, SettlementHistory, SettlementLine } from "./contracts";
 import { PaymentSplits } from "./cashier-product-sale-form";
 import { isPaymentSplitValid, type PaymentLine } from "./cashier-payment-utils";
+import { CashierTransactionNotice, type CashierTransactionNoticeData } from "./cashier-transaction-notice";
 
 type Props = { shiftOpen: boolean; detail: SettlementDetail; history: SettlementHistory[]; timezone: string };
 
@@ -23,6 +24,7 @@ export function CashierSettlementDetail({ shiftOpen, detail, history, timezone }
   const [serviceAmount, setServiceAmount] = useState(() => Number(detail.commission_total).toFixed(2));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [transactionNotice, setTransactionNotice] = useState<CashierTransactionNoticeData | null>(null);
   const [historyMonth, setHistoryMonth] = useState("all");
   const [payments, setPayments] = useState<PaymentLine[]>(() => [{ id: "settlement-payment-1", method: "cash", amount: Math.max(Number(detail.commission_total) || 0, 0).toFixed(2) }]);
 
@@ -94,7 +96,7 @@ export function CashierSettlementDetail({ shiftOpen, detail, history, timezone }
       payment_splits: methods.map((method, index) => ({ method, amount: amounts[index] })),
     }, form);
     if (result) {
-      dispatchDashboardSuccess("Pago registrado. Los saldos pendientes se actualizaron.");
+      setTransactionNotice({ title: "Liquidación registrada", message: `Se registró el pago de ${money(payoutTotal)} y se actualizaron los saldos.` });
       router.refresh();
     }
   }
@@ -157,6 +159,7 @@ export function CashierSettlementDetail({ shiftOpen, detail, history, timezone }
         </main>
       </div>
     </section>
+    <CashierTransactionNotice notice={transactionNotice} onClose={() => setTransactionNotice(null)} />
   </div>;
 }
 

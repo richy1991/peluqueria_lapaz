@@ -41,18 +41,24 @@ export function useCashierPromotionQuote(code: string, subtotal: number) {
   return { loading: Boolean(normalizedCode) && !current, valid: Boolean(current?.valid), discount: current?.discount ?? 0, total: current?.total ?? subtotal, message: current?.message };
 }
 
-export function CashierProductSaleForm({ products, barbers, clients, visitHistory, busy, onSubmit }: {
+export function CashierProductSaleForm({ products, barbers, clients, visitHistory, customerMode, clientId, onClientChange, guestName, onGuestNameChange, guestPhone, onGuestPhoneChange, busy, onSubmit }: {
   products: CashierRow[];
   barbers: CashierRow[];
   clients: CashierRow[];
   visitHistory: CashierVisit[];
+  customerMode: "new" | "existing";
+  clientId: string;
+  onClientChange: (id: string) => void;
+  guestName: string;
+  onGuestNameChange: (name: string) => void;
+  guestPhone: string;
+  onGuestPhoneChange: (phone: string) => void;
   busy: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todos");
-  const [clientId, setClientId] = useState("");
   const [selectedClient, setSelectedClient] = useState<CashierRow | null>(null);
   const [clientQuery, setClientQuery] = useState("");
   const [clientSearchState, setClientSearchState] = useState<{ query: string; results: CashierRow[] }>({ query: "", results: [] });
@@ -79,6 +85,10 @@ export function CashierProductSaleForm({ products, barbers, clients, visitHistor
     ? "Agrega al menos un producto para iniciar la venta."
     : units > 100
       ? "El cobro admite hasta 100 unidades de producto."
+      : customerMode === "new" && guestName.trim().length < 3
+        ? "Escribe el nombre del cliente con al menos 3 caracteres."
+        : customerMode === "existing" && !clientId
+          ? "Busca y selecciona un cliente registrado antes de cobrar."
       : clientId && !barberId
         ? "Selecciona el peluquero que recomendó la compra."
         : promotion && !promotionReady
@@ -96,7 +106,7 @@ export function CashierProductSaleForm({ products, barbers, clients, visitHistor
     : [], [clients, normalizedClientSearch, shouldSearchClients]);
   const clientSearchIsCurrent = clientSearchState.query === normalizedClientSearch;
   const clientResults = clientSearchIsCurrent ? clientSearchState.results : localClientMatches;
-  const clientSearching = shouldSearchClients && !clientSearchIsCurrent;
+  const isClientSearchPending = shouldSearchClients && !clientSearchIsCurrent;
   const recommenderPicker = <label className="cashier-product-recommender" title="Peluquero que recomendó estos productos">
     <UserRound aria-hidden="true" />
     <span className="sr-only">Peluquero que recomendó estos productos</span>
@@ -141,16 +151,17 @@ export function CashierProductSaleForm({ products, barbers, clients, visitHistor
   }
 
   function chooseClient(selected: CashierRow) {
-    setClientId(selected.id);
+    onClientChange(selected.id);
     setSelectedClient(selected);
-    setClientQuery(String(selected.full_name ?? selected.email ?? ""));
+    setClientQuery("");
+    setClientSearchState({ query: "", results: [] });
   }
 
   return <form className="cashier-pos-form" noValidate onSubmit={onSubmit}>
     <input type="hidden" name="sale_kind" value="product" />
     <input type="hidden" name="checkout_blocker" value={checkoutBlocker} />
+    <input type="hidden" name="customer_mode" value={customerMode} />
     {lines.map(line => <span className="cashier-hidden-fields" key={line.productId}><input type="hidden" name="product_id" value={line.productId} /><input type="hidden" name="quantity" value={line.quantity} /></span>)}
-    <input type="hidden" name="client_id" value={clientId} />
     <div className="cashier-pos-layout">
       <section id="cashier-product-sale-catalog" className="cashier-product-sale-catalog-window cashier-product-sale-catalog-page" aria-labelledby="cashier-product-sale-catalog-title">
           <header className="cashier-product-sale-catalog-heading"><h2 id="cashier-product-sale-catalog-title">Catálogo</h2><label className="cashier-product-sale-search"><Search aria-hidden="true" /><span className="sr-only">Buscar productos</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar nombre, marca o presentación" /></label><span className="cashier-product-sale-catalog-count">{filteredProducts.length} disponibles</span></header>
@@ -171,7 +182,17 @@ export function CashierProductSaleForm({ products, barbers, clients, visitHistor
 
       <aside className="cashier-cart cashier-service-payment cashier-product-payment">
         <header className="cashier-checkout-summary-heading"><h2>Detalle del cobro</h2><span>{units} {units === 1 ? "artículo" : "artículos"}</span></header>
-        {client ? <div className="cashier-checkout-client-profile cashier-product-client-profile"><CashierClientProfileCard client={client} visitHistory={visitHistory} compact showPoints={false} actions={<div className="cashier-product-client-actions">{recommenderPicker}<button type="button" className={"cashier-benefit-icon-trigger" + (promotion ? " is-open" : "")} aria-label={promotion ? "Quitar promoción" : "Aplicar promoción"} aria-pressed={promotion} onClick={() => { setPromotion(value => !value); setPromotionCode(""); }}><Gift aria-hidden="true" /></button><button type="button" className="cashier-product-client-change" onClick={() => { setClientId(""); setSelectedClient(null); setClientQuery(""); }}>Cambiar</button></div>} /></div> : <section className="cashier-checkout-client cashier-product-client-empty" aria-label="Cliente opcional"><span className="cashier-checkout-client-avatar" aria-hidden="true">C</span><span className="cashier-checkout-client-copy"><small>Cliente</small><strong>Cliente nuevo</strong><span>Opcional · asociar compra para acumular puntos</span></span><div className="cashier-product-client-actions">{recommenderPicker}<button type="button" className={"cashier-benefit-icon-trigger" + (promotion ? " is-open" : "")} aria-label={promotion ? "Quitar promoción" : "Aplicar promoción"} aria-pressed={promotion} onClick={() => { setPromotion(value => !value); setPromotionCode(""); }}><Gift aria-hidden="true" /></button></div><div className="cashier-product-client-search"><Search aria-hidden="true" /><input id="cashier-product-client-search" type="search" value={clientQuery} onChange={event => { setClientQuery(event.target.value); setClientId(""); setSelectedClient(null); }} placeholder="Buscar nombre, teléfono, código o correo" autoComplete="off" aria-autocomplete="list" aria-controls="cashier-product-client-results" />{clientQuery.trim().length >= 2 && <div id="cashier-product-client-results" className="cashier-client-results" role="listbox" aria-label="Clientes encontrados" aria-busy={clientSearching}>{clientResults.map(item => <button type="button" role="option" aria-selected="false" key={item.id} onClick={() => chooseClient(item)}><strong>{String(item.full_name ?? "Sin nombre")}</strong><small>{String(item.phone ?? item.email ?? "")}{item.referral_code ? " · " + String(item.referral_code) : ""}</small></button>)}{clientSearching && <p role="status">Buscando...</p>}{!clientSearching && clientResults.length === 0 && <p>No encontramos clientes.</p>}</div>}</div></section>}
+        <fieldset className="cashier-product-client-fields" aria-label="Datos del cliente">
+          <input type="hidden" name="client_id" value={clientId} />
+          {customerMode === "new" ? <div className="cashier-product-new-customer-fields">
+            <input aria-label="Nombre completo del cliente" name="guest_name" value={guestName} onChange={event => onGuestNameChange(event.target.value)} placeholder="Nombre y apellidos" autoComplete="name" />
+            <input aria-label="Teléfono opcional del cliente" name="guest_phone" value={guestPhone} onChange={event => onGuestPhoneChange(event.target.value)} placeholder="Teléfono (opcional)" autoComplete="tel" />
+          </div> : client ? <div className="cashier-checkout-client-profile cashier-product-client-profile"><CashierClientProfileCard client={client} visitHistory={visitHistory} compact showPoints={false} actions={<div className="cashier-product-client-actions">{recommenderPicker}<button type="button" className={"cashier-benefit-icon-trigger" + (promotion ? " is-open" : "")} aria-label={promotion ? "Quitar promoción" : "Aplicar promoción"} aria-pressed={promotion} onClick={() => { setPromotion(value => !value); setPromotionCode(""); }}><Gift aria-hidden="true" /></button><button type="button" className="cashier-product-client-change" onClick={() => { onClientChange(""); setSelectedClient(null); setClientQuery(""); }}>Cambiar</button></div>} /></div> : <div className="cashier-product-client-search-wrap">
+            <div className="cashier-product-client-search"><Search aria-hidden="true" /><input id="cashier-product-client-search" type="search" aria-label="Buscar cliente por nombre, teléfono, código o correo" value={clientQuery} onChange={event => { setClientQuery(event.target.value); onClientChange(""); setSelectedClient(null); }} placeholder="Buscar por nombre, teléfono o código" autoComplete="off" aria-autocomplete="list" aria-controls="cashier-product-client-results" /></div>
+            {clientQuery.trim().length >= 2 && <div id="cashier-product-client-results" className="cashier-client-results" role="listbox" aria-label="Clientes encontrados" aria-busy={isClientSearchPending}>{clientResults.map(item => <button type="button" role="option" aria-selected="false" key={item.id} onClick={() => chooseClient(item)}><strong>{String(item.full_name ?? "Sin nombre")}</strong><small>{String(item.phone ?? item.email ?? "")}{item.referral_code ? " · " + String(item.referral_code) : ""}</small></button>)}{isClientSearchPending && <p role="status">Buscando…</p>}{!isClientSearchPending && clientResults.length === 0 && <p>No encontramos clientes.</p>}</div>}
+          </div>}
+          {!(customerMode === "existing" && client) && <div className="cashier-product-client-actions">{recommenderPicker}<button type="button" className={"cashier-benefit-icon-trigger" + (promotion ? " is-open" : "")} aria-label={promotion ? "Quitar promoción" : "Aplicar promoción"} aria-pressed={promotion} onClick={() => { setPromotion(value => !value); setPromotionCode(""); }}><Gift aria-hidden="true" /></button></div>}
+        </fieldset>
         <section className="cashier-checkout-cart cashier-product-checkout-cart" aria-label="Productos incluidos en el cobro"><div className="cashier-checkout-cart-list">{lines.length ? lines.map(line => {
           const product = products.find(item => item.id === line.productId);
           if (!product) return null;
