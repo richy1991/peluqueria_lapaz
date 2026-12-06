@@ -4,7 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Banknote, Calculator, CheckCircle2, ChevronDown, History, PackageOpen, Scissors } from "lucide-react";
-import { CashierWorkflowWindow } from "./cashier-workflow-window";
+import { CashierWorkflowCancelButton, CashierWorkflowWindow } from "./cashier-workflow-window";
 import { clearFormErrors, dispatchDashboardError, reportFormError } from "@/lib/form-feedback";
 import { createClient } from "@/lib/supabase/client";
 import type { SettlementDetail, SettlementHistory, SettlementLine } from "./contracts";
@@ -124,7 +124,7 @@ export function CashierSettlementDetail({ shiftOpen, detail, history, timezone }
       </section>
 
       <section className="settlement-actions" aria-label="Acciones de liquidación">
-        <CashierWorkflowWindow title={`Pagar a ${detail.barber.name}`} description="Elige un anticipo o paga todo el saldo de servicios. Los incentivos se agregan completos si los marcas." triggerLabel="Pagar liquidación" triggerContent={<><div><Banknote /><span>PAGO DIRECTO</span><strong>Pagar liquidación</strong><small>Anticipo o saldo completo · incentivos opcionales</small></div><ArrowRight /></>} triggerClassName="settlement-action-card settlement-pay-card" variant="secondary" size="default">
+        <CashierWorkflowWindow title={`Pagar a ${detail.barber.name}`} description="Elige un anticipo o paga todo el saldo de servicios. Los incentivos se agregan completos si los marcas." triggerLabel="Pagar liquidación" triggerContent={<><div><Banknote /><span>PAGO DIRECTO</span><strong>Pagar liquidación</strong><small>Anticipo o saldo completo · incentivos opcionales</small></div><ArrowRight /></>} triggerClassName="settlement-action-card settlement-pay-card" className="settlement-payment-window" cancelPlacement="form" variant="secondary" size="default">
           <form className="admin-form settlement-pay-form" onSubmit={pay}>
             <div className="settlement-pay-balances"><div><span>Servicios disponibles</span><strong>{money(serviceBalance)}</strong></div><div><span>Incentivos disponibles</span><strong>{money(incentiveBalance)}</strong></div></div>
             <label className="settlement-service-amount">Monto a pagar por servicios
@@ -134,8 +134,8 @@ export function CashierSettlementDetail({ shiftOpen, detail, history, timezone }
             {incentiveBalance > 0 && <label className="settlement-incentive-check"><input type="checkbox" checked={includeIncentives} onChange={event => changeIncludeIncentives(event.target.checked)} /><span><strong>Incluir todos los incentivos</strong><small>Opcional · normalmente se liquidan al cierre del mes</small></span><b>+ {money(incentiveBalance)}</b></label>}
             <div className="settlement-net-preview"><span>Servicios {money(validServiceAmount ? serviceAmountValue : 0)}</span>{includeIncentives && <span>Incentivos +{money(incentiveBalance)}</span>}<strong>Total a pagar {money(payoutTotal)}</strong></div>
             {!shiftOpen && <p className="settlement-warning">Abre un turno de caja para registrar el pago.</p>}
-            <PaymentSplits total={payoutTotal} payments={payments} setPayments={setPayments} />
-            <button type="submit" className="button button-dark wide" disabled={busy || !shiftOpen || !validServiceAmount || payoutTotal <= 0 || !paymentValid}><CheckCircle2 />{busy ? "Registrando pago…" : `Confirmar pago · ${money(payoutTotal)}`}</button>
+            <PaymentSplits total={payoutTotal} payments={payments} setPayments={setPayments} inlineAdd />
+            <div className="cashier-workflow-form-actions"><CashierWorkflowCancelButton disabled={busy} /><button type="submit" className="button button-dark" disabled={busy || !shiftOpen || !validServiceAmount || payoutTotal <= 0 || !paymentValid}><CheckCircle2 />{busy ? "Registrando pago…" : `Confirmar pago · ${money(payoutTotal)}`}</button></div>
           </form>
         </CashierWorkflowWindow>
 

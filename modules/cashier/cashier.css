@@ -2797,7 +2797,7 @@
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-incentive-check > span { flex: 1; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-net-preview { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form > .cashier-payment-splits { min-width: 0; padding: 11px; }
-[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form > .button-dark { width: fit-content; min-width: min(100%,270px); justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form .cashier-workflow-form-actions > .button-dark { width: fit-content; min-width: min(100%,270px); justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-history-modal { min-width: 0; display: grid; gap: 10px; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-history-filters { display: flex; flex-wrap: wrap; gap: 6px; }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-history-filters button { min-height: 32px; padding: 0 10px; border: 1px solid var(--cashier-line); border-radius: 999px; color: var(--cashier-ink); background: rgba(255,250,248,.72); font-size: 9px; }
@@ -4260,11 +4260,8 @@
 
 /* Ventanas y catalogos dejan pasar el fondo sin sacrificar contraste de lectura. */
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell :is(.cashier-workflow-dialog,.cashier-catalog-dialog,.cashier-product-picker-dialog,.cashier-charge-dialog,.cashier-product-sale-catalog)::backdrop {
-  background-color: color-mix(in srgb, var(--cashier-palette-page) 34%, rgba(24,18,36,.42));
-  background-image: linear-gradient(var(--cashier-palette-wall-tint), var(--cashier-palette-wall-tint)), var(--cashier-wallpaper-service);
-  background-size: cover;
-  background-position: center;
-  backdrop-filter: blur(12px) saturate(1.12);
+  background: rgba(27, 22, 34, .24);
+  backdrop-filter: blur(5px) saturate(1.02);
 }
 [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell :is(.cashier-catalog-window,.cashier-product-picker-window,.cashier-charge-window,.cashier-product-sale-catalog-window) {
   color: var(--cashier-palette-text);
@@ -5066,5 +5063,299 @@
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
+  }
+}
+
+/* Venta de productos: fila superior compacta y recomendación separada del perfil. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-main {
+  padding: 8px clamp(12px, 1.5vw, 22px) 12px;
+  gap: 8px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading {
+  min-height: 38px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading h1 {
+  min-width: 0;
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading .cashier-client-modes-heading {
+  flex: 0 0 auto;
+  justify-self: auto;
+  margin-inline-start: auto;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-recommender {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  height: auto;
+  padding: 4px 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(138px, 190px);
+  align-items: center;
+  gap: 10px;
+  color: var(--cashier-palette-text);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-recommender-label {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-recommender-label svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--cashier-palette-muted);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-recommender-label small {
+  color: var(--cashier-palette-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-recommender select {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--cashier-palette-border);
+  border-radius: 8px;
+  color: var(--cashier-palette-text);
+  background: var(--cashier-palette-control);
+  font: inherit;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+@media (max-width: 520px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading { min-height: 0; flex-wrap: wrap; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading h1 { white-space: normal; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-sale-page-heading .cashier-client-modes-heading { margin-inline-start: 0; }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-product-recommender { grid-template-columns: minmax(0, 1fr) minmax(122px, 45%); gap: 6px; }
+}
+
+/* La liquidación se presenta encima de la página activa; el fondo queda bloqueado y visible. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog.settlement-payment-window::backdrop {
+  background: rgba(33, 26, 39, .28);
+  backdrop-filter: blur(4px) saturate(.94);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme="dark"] .cashier-shell .cashier-workflow-dialog.settlement-payment-window::backdrop {
+  background: rgba(9, 7, 14, .42);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-workflow-dialog.settlement-payment-window .cashier-workflow-screen {
+  color: var(--cashier-palette-text);
+  background: color-mix(in srgb, var(--cashier-palette-glass) 90%, transparent);
+  backdrop-filter: blur(24px) saturate(1.12);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form > .cashier-payment-splits.has-inline-add {
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: color-mix(in srgb, var(--cashier-palette-glass) 82%, transparent);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form .cashier-payment-methods.has-inline-add {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr) minmax(76px, .85fr);
+  gap: 6px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form .cashier-split-add-inline {
+  min-height: 40px;
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: var(--cashier-palette-hover);
+  font-size: 11px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form .cashier-inline-payment-amounts {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 82px;
+  gap: 7px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form :is(.cashier-inline-payment-field, .cashier-inline-payment-cancel) {
+  min-height: 40px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form .cashier-inline-payment-field {
+  padding-inline: 8px;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 5px;
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: var(--cashier-palette-control);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form .cashier-inline-payment-label,
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form .cashier-inline-payment-field input {
+  color: var(--cashier-palette-text);
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form .cashier-inline-payment-field input { font-size: 12px; }
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form .cashier-inline-payment-cancel {
+  padding-inline: 6px;
+  color: var(--cashier-palette-text);
+  border-color: var(--cashier-palette-border);
+  background: var(--cashier-palette-control);
+  font-size: 11px;
+}
+@media (max-width: 520px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form .cashier-inline-payment-amounts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 70px;
+    gap: 5px;
+  }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .settlement-pay-form .cashier-inline-payment-field { padding-inline: 5px; }
+}
+
+/* En recibos impresos el emblema conserva distancia y el descriptor va bajo el nombre. */
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-brand .brand {
+  gap: 9px;
+  text-align: left;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-brand .brand-mark {
+  width: 30px;
+  height: 30px;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-brand .brand-copy {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 1px;
+  line-height: 1.1;
+  text-align: left;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-brand .brand-copy strong {
+  display: block;
+  color: #17151c;
+  font-size: 8pt;
+  white-space: nowrap;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-document-brand .brand-copy small {
+  display: block;
+  margin: 0;
+  color: #45414b;
+  font-size: 6.5pt;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-heading .brand-copy {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  line-height: 1.1;
+}
+[data-ui-surface="cashier"].cashier-receipt-preview-layer .cashier-receipt-preview-frame.is-ledger .cashier-ledger-print-heading .brand-copy small { margin: 0; }
+
+/* Liquidaciones: fotos y datos fáciles de revisar en una tarjeta compacta. */
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-team-panel > .admin-help {
+  margin: 5px 0 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-overview {
+  gap: 8px;
+  margin: 10px 0;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-overview article {
+  min-height: 58px;
+  padding: 8px 12px;
+  align-content: center;
+  gap: 3px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-overview article span {
+  font-size: 10px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-settlement-overview article strong {
+  font-size: 17px;
+  line-height: 1.15;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-grid {
+  gap: 9px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-card {
+  min-height: 0;
+  padding: 11px;
+  display: flex;
+  align-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 11px;
+  border-radius: 15px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-portrait {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
+  border-radius: 15px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-portrait b {
+  font-size: 19px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-identity {
+  min-width: 0;
+  flex: 1 1 180px;
+  gap: 4px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-identity strong {
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-identity small {
+  font-size: 12px;
+  line-height: 1.35;
+  -webkit-line-clamp: 2;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-identity i {
+  font-size: 11px;
+  font-weight: 650;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-metrics {
+  min-width: 0;
+  flex: 1 0 100%;
+  grid-column: auto;
+  grid-template-columns: minmax(100px, .7fr) minmax(140px, 1.3fr);
+  gap: 7px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-metrics > span {
+  min-height: 42px;
+  padding: 6px 9px;
+  gap: 2px;
+  border-radius: 11px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-metrics small {
+  font-size: 10px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-metrics b {
+  font-size: 15px;
+  line-height: 1.15;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-card .cashier-settlement-state {
+  grid-column: auto;
+  flex: 0 1 auto;
+  max-width: 100%;
+  font-size: 11px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-link {
+  min-width: 110px;
+  grid-column: auto;
+  flex: 1 1 110px;
+  font-size: 12px;
+}
+[data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-link svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 520px) {
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-portrait {
+    width: 68px;
+    height: 68px;
+    flex-basis: 68px;
+  }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-identity strong {
+    font-size: 15px;
+  }
+  [data-ui-surface="cashier"] .panel-theme[data-panel-theme] .cashier-shell .cashier-barber-metrics {
+    grid-template-columns: minmax(90px, .7fr) minmax(120px, 1.3fr);
   }
 }

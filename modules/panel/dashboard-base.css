@@ -2492,3 +2492,21 @@
 }
 
 @media(min-width:761px){:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme:has(.cashier-shell) .dash-modal-large{width:min(880px,100%);max-height:min(92vh,1000px)}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme:has(.cashier-shell) .dash-modal-large .dash-modal-body{max-height:calc(92vh - 112px)}}
+/* Lockup compartido: el descriptor de marca siempre ocupa su propia línea. */
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .brand > .brand-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1;
+  text-align: left;
+}
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .brand > .brand-copy > :is(strong, small) {
+  display: block;
+  max-width: 100%;
+}
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .brand > .brand-copy > small { margin-top: 0; }
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .brand > .brand-mark { flex: 0 0 auto; overflow: hidden; }
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .brand > .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }

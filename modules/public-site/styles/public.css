@@ -494,3 +494,6 @@
   [data-ui-surface="public"] .receipt-shell.receipt-shell-embedded { min-height: 0; height: auto; padding: 0; overflow: visible; background: white; }
   [data-ui-surface="public"] .receipt-shell-embedded .receipt-paper { width: 100%; margin: 0; box-shadow: none; }
 }
+[data-ui-surface="public"] .brand > .brand-copy { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; line-height: 1; text-align: left; }
+[data-ui-surface="public"] .brand > .brand-copy > :is(strong, small) { display: block; max-width: 100%; }
+[data-ui-surface="public"] .brand > .brand-copy > small { margin-top: 0; }

@@ -20,6 +20,10 @@
 
 .login-content { width: min(520px, 100%); display: grid; gap: 24px; animation: login-enter .28s ease-out; }
 .login-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 2px; }
+.login-content .brand-copy { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; line-height: 1; }
+.login-content .brand-copy > :is(strong, small) { display: block; }
+.login-content .brand-mark { display: grid; place-items: center; overflow: hidden; }
+.login-content .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .login-content .brand-mark { border: 1px solid #343a43; border-radius: 14px; background: #20242a; }
 .login-content .brand strong { color: #f2f4f7; }
 .login-content .brand small { color: #929aa5; }

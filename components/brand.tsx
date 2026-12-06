@@ -8,7 +8,7 @@ export function Brand({ linked = true, href = "/", subtitle = "Barber-Shop" }: {
       <span className="brand-mark" aria-hidden="true">
         <Image src="/brand/legend-club-bear-mark.png" alt="" width={52} height={52} priority />
       </span>
-      <span>
+      <span className="brand-copy">
         <strong>LEGEND CLUB</strong>
         <small>{subtitle}</small>
       </span>
