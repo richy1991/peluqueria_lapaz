@@ -1,50 +1,25 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+# Android and Gradle generated output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/.cxx/
+.kotlin/
 
-# dependencies
-node_modules/
-
-# Expo
+# Leftover Expo-generated caches and migration backup
 .expo/
 dist/
 web-build/
-expo-env.d.ts
+android-expo-backup/
 
-# Native
-.kotlin/
-*.orig.*
+# Local credentials and editor state
+.env*.local
+.claude/
+.vscode/
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
-*.mobileprovision
-
-# Metro
-.metro-health-check*
-
-# debug
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-
-# macOS
-.DS_Store
 *.pem
-
-# local env files
-.env*.local
-
-# Local assistant and editor settings
-.claude/
-.vscode/
-
-# LICENSE copied from the Expo starter template
-/LICENSE
-
-# typescript
-*.tsbuildinfo
-
-example
-
-# generated native folders
-/ios
-/android
+*.mobileprovision

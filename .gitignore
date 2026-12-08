@@ -7,5 +7,9 @@ npm-debug.log*
 .vercel/
 *.tsbuildinfo
 
+# Temporary bare-build scaffolds from migration
+/apps/mobile-rn/
+/apps/mobile-native/
+
 AGENTS.md
 CLAUDE.md
