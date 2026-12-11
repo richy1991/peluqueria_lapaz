@@ -36,20 +36,6 @@
   background: linear-gradient(105deg,var(--lc-primary),var(--lc-secondary));
 }
 [data-ui-surface="barber"] .panel-theme .barber-portal .dash-brand .brand strong { color: var(--lc-accent); }
-[data-ui-surface="barber"] .panel-theme .barber-portal .dash-role-hero, [data-ui-surface="barber"] .panel-theme[data-panel-theme] .barber-portal .dash-role-hero {
-  min-height: 238px;
-  padding: 40px clamp(18px,5vw,64px);
-  color: #FFFFFF;
-  background: linear-gradient(135deg,var(--lc-primary),var(--lc-secondary));
-}
-[data-ui-surface="barber"] .panel-theme .barber-portal .dash-role-hero::after { border-color: rgba(212,168,83,.14); box-shadow: 0 0 0 35px rgba(212,168,83,.025),0 0 0 70px rgba(212,168,83,.015); }
-[data-ui-surface="barber"] .panel-theme .barber-portal .dash-role-hero h1 { color: #FFFFFF; font: 750 clamp(34px,5vw,58px)/1 Inter,Poppins,ui-sans-serif,system-ui,sans-serif; letter-spacing: -.04em; }
-[data-ui-surface="barber"] .panel-theme .barber-portal .dash-role-hero .eyebrow { color: var(--lc-accent); }
-[data-ui-surface="barber"] .panel-theme .barber-portal .dash-role-hero p:not(.eyebrow) { color: #9CA3AF; }
-[data-ui-surface="barber"] .panel-theme .barber-portal .barber-pulse { color: var(--lc-accent); }
-[data-ui-surface="barber"] .barber-pulse .barber-notification-link { position:relative; width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--lc-border); border-radius:14px; color:var(--lc-accent); background:color-mix(in srgb,var(--lc-card) 78%,transparent); }
-[data-ui-surface="barber"] .barber-pulse .barber-notification-link svg { width:20px; height:20px; }
-[data-ui-surface="barber"] .barber-pulse .barber-notification-link>span { position:absolute; top:-6px; right:-7px; min-width:18px; height:18px; padding:0 4px; display:grid; place-items:center; border:2px solid var(--lc-primary); border-radius:999px; color:#fff; background:#ba333a; font:800 9px/1 Inter,ui-sans-serif,system-ui,sans-serif; letter-spacing:0; }
 [data-ui-surface="barber"] .panel-theme .barber-portal .dash-portal-grid { gap: 16px; }
 [data-ui-surface="barber"] .panel-theme .barber-portal .portal-card {
   color: var(--lc-text); border: 1px solid var(--lc-border); border-radius: 16px;
@@ -104,16 +90,8 @@
   background: var(--lc-card);
   color-scheme: inherit;
 }
-[data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero {
-  color: #FFFFFF;
-  background: linear-gradient(135deg,var(--lc-primary),var(--lc-secondary));
-}
-[data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero h1 { color: #FFFFFF; }
-
 @media (max-width: 760px) {
   [data-ui-surface="barber"] .panel-theme .barber-portal .barber-content { padding: 0 0 calc(104px + env(safe-area-inset-bottom)); }
-  [data-ui-surface="barber"] .panel-theme .barber-portal .dash-role-hero { min-height: 205px; padding: max(env(safe-area-inset-top),28px) 20px 42px; }
-  [data-ui-surface="barber"] .panel-theme .barber-portal .dash-role-hero h1 { font-size: 34px; }
   [data-ui-surface="barber"] .panel-theme .barber-portal .dash-portal-grid { width: calc(100% - 24px); margin-top: -22px; gap: 12px; }
   [data-ui-surface="barber"] .panel-theme .barber-portal .portal-card { padding: 17px; border-radius: 16px; }
   [data-ui-surface="barber"] .panel-theme .barber-portal .agenda-week { gap: 12px; }
@@ -121,18 +99,6 @@
   [data-ui-surface="barber"] .panel-theme .barber-portal .agenda-day-list { padding-inline: 11px; }
 }
 
-/* Match the client hero and keep the browser/PWA status bar on the dark brand edge. */
-[data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background-image: linear-gradient(90deg,rgba(13,13,13,.68),rgba(13,13,13,.36)),url("/brand/legend-club-salon-header.jpg") !important;
-  background-position: center, 56% 46%;
-  background-size: cover, cover;
-  background-repeat: no-repeat, no-repeat;
-}
-[data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero::after { display: none; }
-[data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero > * { position: relative; z-index: 1; }
 html:has([data-ui-surface="barber"] .barber-portal), body:has([data-ui-surface="barber"] .barber-portal) {
   background-color: #D3D7DC;
   background-image: linear-gradient(rgba(211, 215, 220, .28), rgba(211, 215, 220, .28)), url("/brand/legend-club-salon-header.jpg");
@@ -145,29 +111,6 @@ html:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barbe
   background-image: linear-gradient(rgba(11, 13, 16, .42), rgba(11, 13, 16, .42)), url("/brand/legend-club-salon-header.jpg");
 }
 
-/* The barber hero shares the client's mobile-only scroll compression. */
-@media (max-width: 760px) {
-  [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero {
-    height: var(--panel-header-height,280px);
-    min-height: 108px;
-    padding: max(env(safe-area-inset-top),28px,var(--panel-header-padding,40px)) 20px 20px;
-    border-bottom-left-radius: var(--panel-header-radius,0px);
-    border-bottom-right-radius: var(--panel-header-radius,0px);
-    transition: height 110ms linear,border-radius 140ms ease,padding 120ms ease;
-    will-change: height;
-  }
-  [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero h1 {
-    font-size: var(--panel-header-title-size,48px);
-    transition: font-size 110ms linear;
-  }
-  [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero .eyebrow, [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero > div > p:not(.eyebrow), [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero .pwa-install {
-    max-height: var(--panel-header-subtitle-height,56px);
-    overflow: hidden;
-    opacity: var(--panel-header-subtitle-opacity,1);
-    transition: max-height 140ms ease,opacity 120ms ease;
-  }
-}
-
 /* Give the stagger animation precedence over the dashboard's legacy card entrance. */
 [data-ui-surface="barber"] .panel-theme .barber-portal .lc-stagger-container > .lc-stagger-item {
   animation: lcStaggerEnter 190ms cubic-bezier(.4,0,.2,1) both;
@@ -175,14 +118,68 @@ html:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barbe
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero, [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero h1, [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero .eyebrow, [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero > div > p:not(.eyebrow), [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero .pwa-install {
-    transition-duration: 1ms;
-    will-change: auto;
-  }
   [data-ui-surface="barber"] .panel-theme .barber-portal .lc-stagger-container > .lc-stagger-item {
     animation: none;
     will-change: auto;
   }
+}
+
+/* Native floating header: separate barber rules, matched to ClubBackdrop geometry. */
+[data-ui-surface="barber"] .barber-portal .barber-native-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  isolation: isolate;
+  width: 100%;
+  height: 260px;
+  min-height: 108px;
+  padding: calc(max(env(safe-area-inset-top), 24px) + 8px) 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  color: #F3F4F6;
+  border: 1px solid rgba(255,255,255,.22);
+  border-top: 0;
+  border-radius: 0 0 22px 22px;
+  background-color: #0B0D10;
+  background-image: linear-gradient(90deg,rgba(8,10,13,.68),rgba(8,10,13,.42) 54%,rgba(8,10,13,.24)),url("/brand/legend-club-salon-header.jpg");
+  background-position: center 46%;
+  background-size: cover;
+}
+[data-ui-surface="barber"] .barber-portal .barber-native-header-top,
+[data-ui-surface="barber"] .barber-portal .barber-native-header-copy { position: relative; z-index: 1; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-top { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand { min-width: 0; display: inline-flex; flex-direction: row; align-items: center; gap: 9px; color: #F2F4F7; text-decoration: none; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand-mark { width: var(--panel-header-logo-size,42px); height: var(--panel-header-logo-size,42px); flex: 0 0 var(--panel-header-logo-size,42px); overflow: hidden; border-radius: 12px; box-shadow: none; transition: width 110ms linear,height 110ms linear,flex-basis 110ms linear; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand-mark img { width: 100%; height: 100%; object-fit: cover; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand-copy { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand strong { color: #F2F4F7; font: 900 12px/13px Inter,Poppins,ui-sans-serif,system-ui,sans-serif; letter-spacing: 1.1px; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand small { color: #C2C7CE; font: 700 8px/10px Inter,Poppins,ui-sans-serif,system-ui,sans-serif; letter-spacing: 1.1px; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-copy { min-width: 0; margin: 0; padding-bottom: 0; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-eyebrow { max-height: var(--panel-header-eyebrow-height,18px); margin: 0 0 5px; overflow: hidden; color: #C2C7CE; font: 900 9px/1.3 Inter,Poppins,ui-sans-serif,system-ui,sans-serif; letter-spacing: 1.5px; opacity: var(--panel-header-subtitle-opacity,1); transition: max-height 140ms ease,opacity 120ms ease; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-title { max-width: 100%; margin: 0; overflow: hidden; color: #F3F4F6; font: 900 var(--panel-header-title-size,31px)/1.16 Inter,Poppins,ui-sans-serif,system-ui,sans-serif; letter-spacing: -.035em; overflow-wrap: anywhere; text-align: left; transition: font-size 110ms linear; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-title span { display: block; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-description { max-height: var(--panel-header-subtitle-height,82px); margin: 5px 0 0; overflow: hidden; color: #C2C7CE; font: 400 13px/19px Inter,Poppins,ui-sans-serif,system-ui,sans-serif; opacity: var(--panel-header-subtitle-opacity,1); transition: max-height 140ms ease,opacity 120ms ease; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-actions { display: flex; align-items: center; }
+[data-ui-surface="barber"] .barber-portal .barber-native-notifications { position: relative; width: 40px; height: 40px; display: grid; place-items: center; color: #F2F4F7; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; background: rgba(8,10,13,.34); text-decoration: none; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+[data-ui-surface="barber"] .barber-portal .barber-native-notifications svg { width: 19px; height: 19px; }
+[data-ui-surface="barber"] .barber-portal .barber-native-notifications > span { position: absolute; top: -3px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; color: #fff; border: 2px solid rgba(8,10,13,.72); border-radius: 999px; background: #B72D35; font: 900 9px/1 Inter,ui-sans-serif,system-ui,sans-serif; }
+
+@media (max-width: 760px) {
+  [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal > .dash-header { display: none; }
+  [data-ui-surface="barber"] .panel-theme .barber-portal .barber-content { padding: 0 0 calc(104px + env(safe-area-inset-bottom)); }
+  [data-ui-surface="barber"] .barber-portal .barber-native-header { height: var(--panel-header-height,260px); padding: calc(max(env(safe-area-inset-top),24px) + 8px) 18px var(--panel-header-bottom-padding,14px); transition: height 110ms linear,border-radius 140ms ease,padding 120ms ease; will-change: height; }
+  [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-portal-grid { width: calc(100% - 32px); margin: 0 auto; gap: 12px; }
+  [data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand-mark { width: var(--panel-header-logo-size,42px); height: var(--panel-header-logo-size,42px); flex-basis: var(--panel-header-logo-size,42px); }
+  [data-ui-surface="barber"] .barber-portal .barber-native-header-title { font-size: var(--panel-header-title-size,31px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-surface="barber"] .barber-portal .barber-native-header,
+  [data-ui-surface="barber"] .barber-portal .barber-native-header-title,
+  [data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand-mark,
+  [data-ui-surface="barber"] .barber-portal .barber-native-header-copy > p { transition-duration: 1ms; }
 }
 
 /* Account and balance surfaces aligned with the native barber screens. */
@@ -312,5 +309,4 @@ html:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barbe
   [data-ui-surface="barber"] .barber-recommend-product-button { width:100%; }
   [data-ui-surface="barber"] .barber-product-picker-dialog { width:calc(100vw - 12px); height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px); max-height:none; padding:16px; border-radius:18px; }
   [data-ui-surface="barber"] .barber-product-picker-dialog { width:calc(100vw - 12px); height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px); max-height:none; }
-  [data-ui-surface="barber"] .barber-pulse .barber-notification-link { width:38px; height:38px; }
 }

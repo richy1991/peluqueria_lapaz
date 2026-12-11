@@ -20,6 +20,15 @@ export default async function ClientBookingPage() {
   if (capabilities.isCashier) redirect("/caja");
   if (capabilities.barber) redirect("/barbero");
 
+  const { data: activeAppointment } = await supabase.from("appointments")
+    .select("id")
+    .eq("client_id", user.id)
+    .gte("starts_at", new Date().toISOString())
+    .in("status", ["requested", "confirmed", "in_progress", "pending_payment", "pending_client_confirmation", "needs_reschedule"])
+    .limit(1)
+    .maybeSingle();
+  if (activeAppointment) redirect("/mi-cuenta");
+
   const [booking, profile] = await Promise.all([
     getClientBookingData(),
     supabase.from("profiles").select("full_name,phone").eq("id", user.id).maybeSingle(),

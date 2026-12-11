@@ -245,23 +245,6 @@
 [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme="light"] .panel-client-shell .portal-card .client-work-card :is(span,strong) { color: #FFFFFF; }
 [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme="light"] .panel-client-shell :is(input,select,textarea) { color: var(--client-text); border-color: var(--client-line); background: var(--client-card); color-scheme: light; }
 
-[data-ui-surface="client"] .panel-theme .panel-client-shell .product-grid { grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 14px; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .product-card { padding: 11px; color: var(--client-text); border: 1px solid var(--client-line); border-radius: 14px; background: var(--client-card); box-shadow: 0 2px 12px rgba(0,0,0,.06); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .product-card:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(0,0,0,.12); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .product-photo { height: auto; aspect-ratio: 1 / 1.1; margin-bottom: 12px; border-radius: 10px; background-color: var(--client-bg); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .product-card h3 { color: var(--client-text); font: 700 15px/1.25 Inter,Poppins,ui-sans-serif,system-ui,sans-serif; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .product-card > p { min-height: 0; color: var(--client-muted); font-size: 11px; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .product-meta strong { color: var(--lc-accent-dark); font: 750 16px/1.2 Inter,Poppins,ui-sans-serif,system-ui,sans-serif; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .product-meta > span { color: var(--client-muted); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .product-placeholder { color: var(--lc-accent-dark); background: var(--client-bg); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-empty { color: var(--client-muted); border-color: var(--client-line); border-radius: 12px; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-modal > article { color: var(--client-text); background: var(--client-card); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-modal-copy h2 { color: var(--client-text); font: 750 25px/1.15 Inter,Poppins,ui-sans-serif,system-ui,sans-serif; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-modal-copy > p { color: var(--client-muted); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-modal-copy dl > div { border-color: var(--client-line); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-modal-copy dt { color: var(--client-muted); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-modal-copy dd { color: var(--client-text); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-modal-copy > .button { color: var(--lc-accent-foreground); border-color: var(--lc-accent); background: var(--lc-accent); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-message { color: var(--lc-success); border: 1px solid color-mix(in srgb,var(--lc-success) 24%,transparent); border-radius: 10px; background: color-mix(in srgb,var(--lc-success) 12%,transparent); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-error { color: var(--lc-danger); border: 1px solid color-mix(in srgb,var(--lc-danger) 24%,transparent); border-radius: 10px; background: color-mix(in srgb,var(--lc-danger) 10%,transparent); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .public-gallery-grid { grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 12px; }
@@ -271,10 +254,6 @@
 [data-ui-surface="client"] .panel-theme .panel-client-shell .public-gallery-grid p, [data-ui-surface="client"] .panel-theme .panel-client-shell .public-gallery-grid small { margin: 5px 3px 0; color: var(--client-muted); font-size: 10px; }
 
 @media (max-width: 760px) {
-  [data-ui-surface="client"] .panel-theme .panel-client-shell .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-  [data-ui-surface="client"] .panel-theme .panel-client-shell .product-card > .tag { display: inline-flex; }
-  [data-ui-surface="client"] .panel-theme .panel-client-shell .product-card > p { display: block; }
-  [data-ui-surface="client"] .panel-theme .panel-client-shell .product-meta > span { display: inline; }
   [data-ui-surface="client"] .panel-theme .panel-client-shell .public-gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
   [data-ui-surface="client"] .panel-theme .panel-client-shell .public-gallery-grid > button { padding: 6px; }
 }
@@ -302,27 +281,6 @@ html:has([data-ui-surface="client"] .panel-theme[data-panel-theme="dark"] .panel
   background-image: linear-gradient(rgba(11, 13, 16, .42), rgba(11, 13, 16, .42)), url("/brand/legend-club-salon-header.jpg");
 }
 
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .product-cart-bar, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-list > article {
-  color: var(--lc-text);
-  border-color: var(--lc-border);
-  background: var(--lc-card);
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .product-cart-bar > div > svg, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-heading > svg { color: var(--lc-accent); }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .product-cart-bar small, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-item-copy > small, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-total > span, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-note { color: var(--lc-muted); }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .product-cart-bar > button, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-continue, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-quantity button {
-  color: var(--lc-text);
-  border-color: var(--lc-border);
-  background: var(--lc-surface);
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .button-cart-add, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-reserve {
-  color: var(--lc-accent-foreground) !important;
-  border-color: var(--lc-accent) !important;
-  background: var(--lc-accent) !important;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-line-total, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-total > strong { color: var(--lc-accent); }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-total { border-color: var(--lc-border); }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-remove { color: var(--lc-muted); }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-empty > p { color: var(--lc-muted); }
 
 /* Compress the client header on mobile while preserving its background photograph. */
 @media (max-width: 760px) {
@@ -345,56 +303,6 @@ html:has([data-ui-surface="client"] .panel-theme[data-panel-theme="dark"] .panel
     will-change: auto;
   }
 }
-
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservations {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--lc-border);
-}
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservations-heading, [data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservations-heading > div {
-  display: flex;
-  align-items: center;
-}
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservations-heading {
-  justify-content: space-between;
-  gap: 12px;
-}
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservations-heading > div { min-width: 0; gap: 10px; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservations-heading > div > svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--lc-accent); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservations-heading > div > span { min-width: 0; display: grid; gap: 3px; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservations-heading small { color: var(--lc-muted); font-size: 9px; font-weight: 750; letter-spacing: .1em; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservations-heading strong { color: var(--lc-text); font-size: 14px; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservations-heading > b { min-width: 25px; height: 25px; display: grid; place-items: center; color: var(--lc-primary); border-radius: 50%; background: var(--lc-accent); font-size: 11px; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservation-list { margin-top: 10px; display: grid; gap: 8px; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservation-list > article {
-  min-width: 0;
-  padding: 11px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border: 1px solid var(--lc-border);
-  border-radius: 12px;
-  background: var(--lc-surface);
-}
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservation-list > article > div { min-width: 0; display: grid; gap: 4px; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservation-list > article strong { overflow: hidden; color: var(--lc-text); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservation-list > article span, [data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservation-list > article small { color: var(--lc-muted); font-size: 10px; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservation-list > article > button {
-  min-height: 36px;
-  flex: 0 0 auto;
-  padding: 0 11px;
-  color: var(--lc-danger);
-  border: 1px solid color-mix(in srgb,var(--lc-danger) 36%,var(--lc-border));
-  border-radius: 9px;
-  background: var(--lc-card);
-  font-size: 10px;
-  font-weight: 700;
-  cursor: pointer;
-}
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservation-list > article > button:disabled { opacity: .6; cursor: wait; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservations-empty, [data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservation-feedback { margin: 10px 0 0; color: var(--lc-muted); font-size: 11px; line-height: 1.45; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .catalog-reservation-feedback { color: var(--lc-accent-dark); }
 
 /* Focused secondary client screens and notification controls. */
 [data-ui-surface="client"] .panel-theme .client-secondary-page { min-height: 100vh; padding-bottom: 36px; }

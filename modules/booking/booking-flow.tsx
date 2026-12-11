@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -28,7 +28,6 @@ import { BookingSuccess, type ConfirmedBooking } from "./booking-success";
 import { BookingTimeChoices } from "./booking-time-choices";
 
 const pendingBookingKey = "legend_club_pending_booking";
-const daysPerPage = 7;
 
 type SignedUser = {
   name: string;
@@ -68,6 +67,7 @@ type BookingFlowProps = {
 };
 
 export function BookingFlow({ services, barbers, timezone, businessHours, businessStatus, clientMode = false, defaultReturnPath, initialUser }: BookingFlowProps) {
+  const router = useRouter();
   const params = useSearchParams();
   const requestedService = params.get("servicio") ?? "";
   const initialService = services.some((item) => item.id === requestedService) ? requestedService : "";
@@ -75,6 +75,7 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
   const initialBarber = barbers.some((item) => item.id === requestedBarber) ? requestedBarber : "";
   const requestedReturn = defaultReturnPath ?? params.get("return") ?? "/";
   const returnPath = requestedReturn.startsWith("/") && !requestedReturn.startsWith("//") ? requestedReturn : "/";
+  const daysPerPage = clientMode ? 14 : 7;
   const [step, setStep] = useState(initialService ? 2 : 1);
   const [serviceIds, setServiceIds] = useState<string[]>(() => initialService ? [initialService] : []);
   const [barberId, setBarberId] = useState(initialBarber);
@@ -94,6 +95,7 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
   const [availabilityVersion, setAvailabilityVersion] = useState(0);
   const [bookingError, setBookingError] = useState("");
   const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingActionVisible, setBookingActionVisible] = useState(true);
   const selectedTimeRef = useRef("");
   const stepTitle = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(step);
@@ -115,6 +117,35 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
   const selectedBusinessDay = businessHours.find((item) => item.weekday === localWeekday);
   const bookingClosed = businessStatus === "closed" || businessStatus === "emergency_closed";
   const canContinueFromSchedule = Boolean(day) && !slotsLoading && availableTimes.some((slot) => slot.time === time && slot.is_available);
+  const clientStepTitles = ["Elige tus servicios", "Elige tu peluquero", "Elige tu horario", "Confirma tu cita"];
+  const clientStepNames = ["Servicios", "Peluquero", "Horario", "Confirmar"];
+  const clientFooterSummary = step === 1
+    ? selectedServices.length ? `${selectedServices.length} servicios · ${serviceDuration} min · Bs ${servicePrice.toFixed(2)}` : "Selecciona un servicio"
+    : step === 3
+      ? `${selectedDay ? `${selectedDay.day} ${selectedDay.number} ${selectedDay.month}` : "Elige día"} · ${time || "Elige hora"} · Bs ${servicePrice.toFixed(2)}`
+      : !hasRegisteredPhone && phone.trim().replace(/\D/g, "").length < 7
+        ? "Escribe un teléfono válido"
+        : `${selectedDay ? `${selectedDay.day} ${selectedDay.number} ${selectedDay.month}` : ""} · ${time} · Bs ${servicePrice.toFixed(2)}`;
+  const clientFooterEnabled = step === 1
+    ? selectedServices.length > 0
+    : step === 3
+      ? canContinueFromSchedule
+      : selectedServices.length > 0 && Boolean(barber && day && time) && (hasRegisteredPhone || phone.trim().replace(/\D/g, "").length >= 7) && !bookingLoading;
+
+  useEffect(() => {
+    if (!clientMode) return;
+    let settleTimer: number | undefined;
+    const hideWhileScrolling = () => {
+      setBookingActionVisible(false);
+      if (settleTimer !== undefined) window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => setBookingActionVisible(true), 150);
+    };
+    window.addEventListener("scroll", hideWhileScrolling, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", hideWhileScrolling);
+      if (settleTimer !== undefined) window.clearTimeout(settleTimer);
+    };
+  }, [clientMode]);
 
   useEffect(() => {
     selectedTimeRef.current = time;
@@ -417,15 +448,27 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
     </Button>
   );
 
-  if (confirmedBooking) return <BookingSuccess booking={confirmedBooking} />;
+  if (confirmedBooking) return <BookingSuccess booking={confirmedBooking} clientMode={clientMode} />;
 
   return (
     <main className={`booking-shell${clientMode ? " client-booking-shell" : ""}`} data-booking-step={step}>
-      <header className="booking-topbar">
-        <Brand />
-        <strong className="booking-mobile-step-title">Reserva tu cita</strong>
-        <Link replace href={returnPath} className="close-booking">Cerrar <span aria-hidden="true">×</span></Link>
-      </header>
+      {clientMode ? (
+        <header className="client-booking-header">
+          <button type="button" onClick={() => step > 1 ? setStep((current) => current - 1) : router.replace(returnPath)} aria-label={step > 1 ? "Volver al paso anterior" : "Volver al inicio"}>
+            <ChevronLeft size={22} aria-hidden="true" />
+          </button>
+          <div>
+            <p>RESERVA DE CITA</p>
+            <h1 ref={stepTitle} tabIndex={-1}>{clientStepTitles[step - 1]}</h1>
+          </div>
+        </header>
+      ) : (
+        <header className="booking-topbar">
+          <Brand />
+          <strong className="booking-mobile-step-title">Reserva tu cita</strong>
+          <Link replace href={returnPath} className="close-booking">Cerrar <span aria-hidden="true">×</span></Link>
+        </header>
+      )}
 
       <div className="booking-layout">
         <aside className="booking-aside">
@@ -451,10 +494,19 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
         </aside>
 
         <section className="booking-main">
+          {clientMode && <ol className="client-booking-steps" aria-label="Pasos de la reserva">
+            {clientStepNames.map((label, index) => {
+              const number = index + 1;
+              return <li key={label} aria-current={step === number ? "step" : undefined} className={step === number ? "active" : step > number ? "done" : ""}>
+                <span>{step > number ? <Check size={12} aria-hidden="true" /> : number}</span>
+                <b>{label}</b>
+              </li>;
+            })}
+          </ol>}
           {step === 1 && (
             <Card className="booking-panel">
-              <div className="panel-heading"><span><Scissors /></span><div><p>PASO 1 DE 4</p><h2 ref={stepTitle} tabIndex={-1}>¿Qué servicios necesitas?</h2></div></div>
-              <p className="panel-copy">Selecciona uno o varios servicios. Sumaremos su duración para mostrar horarios donde quepa toda la cita.</p>
+              <div className="panel-heading"><span><Scissors /></span><div><p>PASO 1 DE 4</p><h2 ref={clientMode ? undefined : stepTitle} tabIndex={-1}>¿Qué servicios necesitas?</h2></div></div>
+              <p className="panel-copy">Elige uno o varios servicios. Sumaremos el tiempo para buscar un horario que alcance para toda la cita.</p>
               {bookingError && <p className="booking-error" role="alert">{bookingError}</p>}
               <div className="choice-list">
                 {services.map((item) => (
@@ -465,15 +517,15 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
                 ))}
               </div>
               {selectedServices.length > 0 && <div className="booking-selection-summary"><Scissors size={15} aria-hidden="true" /><strong>{selectedServices.length} servicio(s) · {serviceDuration} min</strong><i aria-hidden="true" /><span>Total Bs {servicePrice.toFixed(2)}</span></div>}
-              <div className="panel-actions">
+              {!clientMode && <div className="panel-actions">
                 <Button className="button button-dark" disabled={!selectedServices.length} onClick={() => setStep(2)}>Elegir peluquero <ArrowRight size={17} /></Button>
-              </div>
+              </div>}
             </Card>
           )}
 
           {step === 2 && (
             <Card className="booking-panel">
-              <div className="panel-heading"><span><UserRound /></span><div><p>PASO 2 DE 4</p><h2 ref={stepTitle} tabIndex={-1}>Elige a tu barbero</h2></div></div>
+              <div className="panel-heading"><span><UserRound /></span><div><p>PASO 2 DE 4</p><h2 ref={clientMode ? undefined : stepTitle} tabIndex={-1}>Elige a tu barbero</h2></div></div>
               <div className="barber-choice-grid">
                 {barbers.map((item) => (
                   <Button variant="unstyled" aria-pressed={barberId === item.id} className={`barber-choice ${barberId === item.id ? "selected" : ""}`} onClick={() => chooseBarber(item.id)} key={item.id}>
@@ -488,15 +540,15 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
                 {barbers.length === 0 && <p className="booking-error">No hay peluqueros activos disponibles en este momento.</p>}
               </div>
               <div className="panel-actions">
-                {backButton}
-                <Button className="button button-dark" disabled={!barberId} onClick={nextFromBarber}>Ver horarios <ArrowRight size={17} /></Button>
+                {!clientMode && backButton}
+                <Button className="button button-dark" disabled={!barberId} onClick={nextFromBarber}>{clientMode ? "Continuar" : "Ver horarios"} <ArrowRight size={17} /></Button>
               </div>
             </Card>
           )}
 
           {step === 3 && (
             <Card className="booking-panel">
-              <div className="panel-heading"><span><Clock3 /></span><div><p>PASO 3 DE 4</p><h2 ref={stepTitle} tabIndex={-1}>¿Cuándo te queda bien?</h2></div></div>
+              <div className="panel-heading"><span><Clock3 /></span><div><p>PASO 3 DE 4</p><h2 ref={clientMode ? undefined : stepTitle} tabIndex={-1}>¿Cuándo te queda bien?</h2></div></div>
               <div className="booking-selection-summary"><Scissors size={15} aria-hidden="true" /><strong>{serviceName}</strong><span>{serviceDuration} min en total</span><i aria-hidden="true" /><span>{barber?.name}</span></div>
               <div className="booking-schedule-grid">
                 <section className="booking-schedule-block" aria-labelledby="booking-date-title">
@@ -505,7 +557,7 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
                       <h3 id="booking-date-title"><CalendarDays size={16} aria-hidden="true" /> Elige un día</h3>
                       <span aria-live="polite">{dateRange}</span>
                     </div>
-                    <div className="booking-page-actions">
+                    <div className={`booking-page-actions${clientMode ? " client-booking-page-actions" : ""}`}>
                       <Button variant="unstyled" aria-label="Días anteriores" disabled={firstShownDay === 0} onClick={() => turnDatePage(-1)}><ChevronLeft size={17} aria-hidden="true" /></Button>
                       <Button variant="unstyled" aria-label="Días siguientes" disabled={firstShownDay + daysPerPage >= days.length} onClick={() => turnDatePage(1)}><ChevronRight size={17} aria-hidden="true" /></Button>
                     </div>
@@ -516,7 +568,7 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
                       const alreadyBooked = reservedDayKeys.includes(item.id);
                       return (
                         <Button variant="unstyled" disabled={alreadyBooked} aria-pressed={day === item.id} aria-label={`${item.day} ${item.number} ${item.month}${alreadyBooked ? ", ya tienes una cita" : ""}`} className={`${day === item.id ? "selected" : ""}${alreadyBooked ? " reserved" : ""}`} key={item.id} onClick={() => chooseDate(item.id)}>
-                          <span>{item.day === "Mañana" ? "Mañ." : item.day}</span>
+                          <span>{alreadyBooked ? "Con cita" : item.day === "Mañana" ? "Mañ." : item.day}</span>
                           <strong>{item.number}</strong>
                         </Button>
                       );
@@ -564,20 +616,20 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
                   </BookingContentHeight>
                 </section>
               </div>
-              <div className="panel-actions">
+              {!clientMode && <div className="panel-actions">
                 {backButton}
                 <Button disabled={!canContinueFromSchedule} className="button button-dark" onClick={nextFromSchedule}>Continuar <ArrowRight size={17} /></Button>
-              </div>
+              </div>}
             </Card>
           )}
 
           {step === 4 && (
             <Card className="booking-panel">
-              <div className="panel-heading"><span><ShieldCheck /></span><div><p>PASO 4 DE 4</p><h2 ref={stepTitle} tabIndex={-1}>Revisa tu cita</h2></div></div>
+              <div className="panel-heading"><span><ShieldCheck /></span><div><p>PASO 4 DE 4</p><h2 ref={clientMode ? undefined : stepTitle} tabIndex={-1}>Revisa tu cita</h2></div></div>
               <div className="booking-summary">
-                <div><span>Servicios</span><strong>{serviceName}</strong><Button variant="unstyled" className="booking-edit" onClick={() => setStep(1)}>Cambiar servicios</Button></div>
-                <div><span>Barbero</span><strong>{barber?.name}</strong><Button variant="unstyled" className="booking-edit" onClick={() => setStep(2)}>Cambiar barbero</Button></div>
-                <div><span>Horario</span><strong>{selectedDay?.day} {selectedDay?.number} {selectedDay?.month} · {time}</strong><Button variant="unstyled" className="booking-edit" onClick={() => setStep(3)}>Cambiar horario</Button></div>
+                <div><span>Servicios</span><strong>{serviceName}</strong>{!clientMode && <Button variant="unstyled" className="booking-edit" onClick={() => setStep(1)}>Cambiar servicios</Button>}</div>
+                <div><span>Barbero</span><strong>{barber?.name}</strong>{!clientMode && <Button variant="unstyled" className="booking-edit" onClick={() => setStep(2)}>Cambiar barbero</Button>}</div>
+                <div><span>Horario</span><strong>{selectedDay?.day} {selectedDay?.number} {selectedDay?.month} · {time}</strong>{!clientMode && <Button variant="unstyled" className="booking-edit" onClick={() => setStep(3)}>Cambiar horario</Button>}</div>
                 <div><span>Duración total</span><strong>{serviceDuration} min</strong></div>
                 <div><span>Precio total</span><strong>Bs {servicePrice.toFixed(2)}</strong></div>
               </div>
@@ -594,20 +646,28 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
                 />
               ) : (
                 <div className="contact-form">
-                  <div className="signed-user"><span>{signedUser?.initials ?? "OK"}</span><p><strong>{signedUser?.name ?? "Cliente"}</strong><small>{signedUser?.email}</small></p><Check size={18} /></div>
+                  {!clientMode && <div className="signed-user"><span>{signedUser?.initials ?? "OK"}</span><p><strong>{signedUser?.name ?? "Cliente"}</strong><small>{signedUser?.email}</small></p><Check size={18} /></div>}
                   {!hasRegisteredPhone && <label>Teléfono de contacto<input type="tel" autoComplete="tel" placeholder="Ej. 720 12345" value={phone} onChange={(event) => setPhone(event.target.value)} /></label>}
                   {hasRegisteredPhone && <p className="booking-saved-phone">Usaremos el teléfono registrado en tu perfil.</p>}
                   {bookingError && <p className="booking-error">{bookingError}</p>}
-                  <div className="panel-actions booking-confirm-actions">
+                  {!clientMode && <div className="panel-actions booking-confirm-actions">
                     {backButton}
                     <Button disabled={!selectedServices.length || !barber || !day || !time || phone.trim().replace(/\D/g, "").length < 7 || bookingLoading} className="button button-dark confirm-button" onClick={confirmAppointment}>{bookingLoading ? "Confirmando…" : "Confirmar reserva"} <CalendarCheck size={17} /></Button>
-                  </div>
+                  </div>}
                 </div>
               )}
             </Card>
           )}
         </section>
       </div>
+      {clientMode && [1, 3, 4].includes(step) && bookingActionVisible && <div className="client-booking-action-bar">
+        <p>{clientFooterSummary}</p>
+        <Button disabled={!clientFooterEnabled} onClick={() => {
+          if (step === 1) { setBookingError(""); setStep(2); }
+          else if (step === 3) nextFromSchedule();
+          else void confirmAppointment();
+        }}>{bookingLoading ? "Confirmando…" : step === 4 ? "Confirmar cita" : "Confirmar"}</Button>
+      </div>}
     </main>
   );
 }

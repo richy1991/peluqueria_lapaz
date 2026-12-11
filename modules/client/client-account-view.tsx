@@ -66,8 +66,8 @@ export async function ClientAccountView({ section }: { section: ClientSection })
     await supabase.rpc("refresh_my_barber_loyalty");
     const [profile, balances, movements, settings] = await Promise.all([
       supabase.from("profiles").select("referral_code").eq("id", user.id).maybeSingle(),
-      supabase.from("customer_barber_loyalty_accounts").select("barber_id,balance,lifetime_earned,lifetime_redeemed,barber_profiles(display_name)").eq("user_id", user.id).order("balance", { ascending: false }),
-      supabase.from("loyalty_transactions").select("id,points,reason,created_at,barber_id_snapshot,barber_profiles(display_name)").eq("user_id", user.id).or("barber_id.not.is.null,barber_id_snapshot.not.is.null").order("created_at", { ascending: false }).limit(20),
+      supabase.from("customer_barber_loyalty_accounts").select("barber_id,balance,barber_profiles(display_name)").eq("user_id", user.id).order("balance", { ascending: false }),
+      supabase.from("loyalty_transactions").select("id,points,reason,created_at,barber_id_snapshot,barber_profiles(display_name)").eq("user_id", user.id).or("barber_id.not.is.null,barber_id_snapshot.not.is.null").order("created_at", { ascending: false }).limit(30),
       supabase.from("business_settings").select("timezone").eq("id", true).maybeSingle(),
     ]);
 

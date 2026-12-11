@@ -47,7 +47,7 @@ export function ClientProfileDetails({ profile, accountEmail }: { profile: Clien
           <dd>{profile?.phone || "Pendiente de registrar"}</dd>
         </div>
         <div>
-          <dt><BadgeCheck size={16} aria-hidden="true" /> Estado de la cuenta</dt>
+          <dt><BadgeCheck size={16} aria-hidden="true" /> Estado</dt>
           <dd><span className="account-profile-status" data-status={status ?? "pending"}>{status ? accountStatuses[status] ?? status : "Pendiente"}</span></dd>
         </div>
         <div>

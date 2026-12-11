@@ -14,9 +14,9 @@ import { BARBER_NAVIGATION, type BarberSection } from "./contracts";
 import { StaggerContainer } from "@/components/stagger-animations";
 import { PanelBottomNavigation, type PanelNavigationItem } from "@/components/panel-bottom-navigation";
 import { BarberBalancePanel } from "./barber-balance-panel";
-import { TypewriterHeading } from "@/components/typewriter-heading";
 import { publicMediaUrl } from "@/lib/public-media";
 import { Bell, BadgeCheck, CircleAlert, Mail, Phone, Settings2 } from "lucide-react";
+import { BarberFloatingHeader } from "./barber-floating-header";
 
 export const dynamic = "force-dynamic";
 
@@ -144,7 +144,12 @@ export async function BarberView({ section }: { section: BarberSection }) {
       <PanelMobileScrim />
       </PanelResponsiveSidebar>
       <section className="barber-content">
-        <section className="portal-hero dash-role-hero"><div><p className="eyebrow">{info.eyebrow}</p><TypewriterHeading text={info.title} /><p>{info.description}</p></div><div className="barber-pulse"><span><i />{active.length} citas activas</span>{section === "agenda" ? <Clock3 /> : section === "balance" ? <Banknote /> : section === "trabajos" ? <Images /> : <UserRoundPen />}{section === "agenda" && <Link className="barber-notification-link" href="/barbero/notificaciones" aria-label={unreadNotificationsResult.count ? `Notificaciones, ${unreadNotificationsResult.count} sin leer` : "Notificaciones"}><Bell />{Boolean(unreadNotificationsResult.count) && <span>{(unreadNotificationsResult.count ?? 0) > 99 ? "99+" : unreadNotificationsResult.count}</span>}</Link>}</div></section>
+        <BarberFloatingHeader
+          eyebrow={info.eyebrow}
+          title={info.title}
+          description={info.description}
+          actions={section === "agenda" && <Link className="barber-native-notifications" href="/barbero/notificaciones" aria-label={unreadNotificationsResult.count ? `Notificaciones, ${unreadNotificationsResult.count} sin leer` : "Notificaciones"}><Bell aria-hidden="true" />{Boolean(unreadNotificationsResult.count) && <span>{(unreadNotificationsResult.count ?? 0) > 99 ? "99+" : unreadNotificationsResult.count}</span>}</Link>}
+        />
         <StaggerContainer className="portal-grid dash-portal-grid">
           {section === "agenda" && <>
             <section className="portal-card"><div className="portal-title"><Activity /><h2>Resumen de hoy</h2></div><strong className="daily-appointment-count">{active.length}</strong><p>cita(s) pendientes o en proceso.</p></section>

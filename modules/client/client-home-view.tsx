@@ -42,7 +42,6 @@ export function ClientHomeView({ profile, accountEmail, appointment, timezone, b
       <ClientFloatingHeader
         eyebrow="TU CUENTA"
         title={`Hola, ${name}`}
-        description="Tu próxima visita, tu estilo y tu equipo en un solo lugar."
         className="client-home-page-hero"
         contentAfter={businessStatus}
         actions={<Link className="client-notification-link" href="/mi-cuenta/notificaciones" aria-label={unreadNotificationCount ? `Notificaciones, ${unreadNotificationCount} sin leer` : "Notificaciones"}>
@@ -61,7 +60,6 @@ export function ClientHomeView({ profile, accountEmail, appointment, timezone, b
             {appointment
               ? <UpcomingAppointment appointment={appointment} timezone={timezone} />
               : <div className="client-account-empty"><p>Agenda tu próxima visita en LEGEND CLUB.</p><BookingLink /></div>}
-            {appointment && <div className="client-account-booking-cta"><BookingLink label="Reservar otra cita" /></div>}
           </section>
 
         <section className="client-account-card client-account-works" aria-labelledby="client-account-works-title">

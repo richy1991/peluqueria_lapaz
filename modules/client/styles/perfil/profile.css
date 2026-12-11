@@ -1,24 +1,55 @@
-[data-ui-surface="client"] .client-profile-home .client-profile-page-hero .client-hero-content > .eyebrow {
-  width: fit-content;
-  min-height: 30px;
-  margin: 0 0 8px;
-  padding: 5px 13px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #E1E5EA;
-  border: 1px solid rgba(236, 240, 244, .25);
-  border-radius: 999px;
-  background: rgba(35, 42, 50, .72);
-  font-size: 11px;
-  line-height: 1;
-  letter-spacing: .08em;
-}
-
 [data-ui-surface="client"] .client-profile-home .client-profile-page-hero .client-hero-content h1 {
   max-width: 100%;
   overflow-wrap: anywhere;
   text-wrap: balance;
+}
+
+[data-ui-surface="client"] .client-profile-identity {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 3px 0 5px;
+  text-align: center;
+}
+
+[data-ui-surface="client"] .client-profile-avatar {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--lc-text);
+  border: 1px solid var(--lc-glass-border);
+  border-radius: 50%;
+  background: var(--lc-glass-raised);
+  font-size: 28px;
+  font-weight: 900;
+}
+
+[data-ui-surface="client"] .client-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+[data-ui-surface="client"] .client-profile-role {
+  min-height: 29px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lc-accent);
+  border: 1px solid var(--lc-glass-border);
+  border-radius: 999px;
+  background: var(--lc-accent-soft);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+[data-ui-surface="client"] .client-profile-identity h2 {
+  max-width: 100%;
+  margin: 0;
+  color: var(--lc-text);
+  font-size: 23px;
+  line-height: 1.25;
+  font-weight: 900;
+  overflow-wrap: anywhere;
 }
 
 [data-ui-surface="client"] .client-profile-home .client-profile-content {
@@ -110,8 +141,8 @@
 
 [data-ui-surface="client"] .account-profile-details > div {
   min-width: 0;
-  min-height: 57px;
-  padding: 11px 0;
+  min-height: 52px;
+  padding: 9px 0;
   display: grid;
   grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
   align-items: center;
@@ -328,7 +359,8 @@
 
 @media (max-width: 380px) {
   [data-ui-surface="client"] .account-profile-card-heading { align-items: flex-start; }
-  [data-ui-surface="client"] .client-profile-actions { flex-direction: column; }
+  [data-ui-surface="client"] .client-profile-actions { gap: 4px; }
+  [data-ui-surface="client"] .client-profile-actions > a { width: 32px; height: 32px; }
   [data-ui-surface="client"] .account-profile-details > div { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
   [data-ui-surface="client"] .account-profile-appearance .panel-theme-options > button { flex-direction: column; min-height: 50px; }
 }

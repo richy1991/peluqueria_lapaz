@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Minus, PackageCheck, Plus, ShoppingCart, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Minus, PackageCheck, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
 import type { PublicProduct } from "@/lib/public-data";
 import { createClient } from "@/lib/supabase/client";
 import { useNativeOverlay } from "@/components/use-native-overlay";
@@ -78,6 +78,8 @@ export function ProductCatalog({ products, variant = "catalog", expandable = fal
   const [reservationFeedback, setReservationFeedback] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("Todos");
   const [selectedProduct, setSelected] = useState<PublicProduct | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const cartSnapshot = useSyncExternalStore(subscribeToCart, readCartSnapshot, () => "");
@@ -179,6 +181,15 @@ export function ProductCatalog({ products, variant = "catalog", expandable = fal
     setCart((items) => items.map((item) => item.productId === product.id ? { ...item, quantity: nextQuantity } : item));
   }
   const visibleReservations = (reservations ?? []).filter((reservation) => !cancelledReservationIds.includes(reservation.id));
+  const isClientPanel = reservations !== undefined;
+  const categories = [...new Set(products.map((product) => product.category.trim()).filter(Boolean))];
+  const normalizedSearch = search.trim().toLocaleLowerCase("es-BO");
+  const visibleProducts = products.filter((product) => {
+    const matchesCategory = category === "Todos" || product.category === category;
+    const matchesSearch = !normalizedSearch || [product.name, product.brand, product.category, product.description]
+      .some((value) => value.toLocaleLowerCase("es-BO").includes(normalizedSearch));
+    return matchesCategory && matchesSearch;
+  });
   if (!products.length && reservations === undefined) return <p className="catalog-empty">Pronto publicaremos nuestros productos disponibles.</p>;
   const selectedImages = selected?.images.length ? selected.images : selected?.image ? [selected.image] : [];
   const cartItems = cart.flatMap((item) => {
@@ -186,26 +197,49 @@ export function ProductCatalog({ products, variant = "catalog", expandable = fal
     return product ? [{ product, quantity: Math.min(item.quantity, Math.max(1, Math.min(product.stock, 10))) }] : [];
   });
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const reservedQuantity = visibleReservations.reduce((total, item) => total + item.quantity, 0);
   const cartTotal = cartItems.reduce((total, item) => total + item.quantity * item.product.price, 0);
 
   const feedback = error
     ? <p className="catalog-error" role="alert">{error}</p>
     : message && <p className="catalog-message" role="status">{message}</p>;
+  const renderReservationsList = () => isClientPanel && <section className="catalog-reservations" aria-label="Mis apartados">
+    <div className="catalog-reservations-heading">
+      <div><PackageCheck aria-hidden="true" /><h2>Mis productos apartados</h2></div>
+      <b>{visibleReservations.length}</b>
+    </div>
+    {reservationFeedback && <p className="catalog-reservation-feedback" role="status">{reservationFeedback}</p>}
+    {reservationsError ? <p className="catalog-reservations-empty" role="alert">No pudimos cargar tus apartados. Intenta recargar la página.</p>
+      : visibleReservations.length ? <div className="catalog-reservation-list">{visibleReservations.map((reservation) => <article key={reservation.id}>
+        <div>
+          <strong>{reservation.productName}</strong>
+          <span>{reservation.quantity} {reservation.quantity === 1 ? "unidad" : "unidades"} · Bs {(reservation.unitPrice * reservation.quantity).toFixed(2)}</span>
+          <small>Vence <time dateTime={reservation.expiresAt}>{reservation.expiresLabel}</time></small>
+        </div>
+        <button type="button" disabled={Boolean(cancelBusyId)} onClick={() => void cancelReservation(reservation)} aria-label={`Cancelar apartado de ${reservation.productName}`}>{cancelBusyId === reservation.id ? "Cancelando…" : "Cancelar"}</button>
+      </article>)}</div>
+      : <p className="catalog-reservations-empty">Todavía no tienes apartados activos.</p>}
+  </section>;
   const catalog = <>
     {!overlayOpen && feedback}
     {showCatalogActions && <div className="product-cart-bar">
-      <div><ShoppingCart aria-hidden="true" /><span><strong>Tu carrito</strong><small>{cartCount ? `${cartCount} ${cartCount === 1 ? "unidad seleccionada" : "unidades seleccionadas"}` : "Aún está vacío"}</small></span></div>
-      <button type="button" onClick={openCart}><span>Ver carrito</span><b>{cartCount}</b></button>
+      <div><ShoppingCart aria-hidden="true" /><span><strong>Tu carrito</strong><small>{cartCount ? `${cartCount} ${cartCount === 1 ? "unidad seleccionada" : "unidades seleccionadas"}` : "Aún está vacío"} · {visibleReservations.length} apartado(s)</small></span></div>
+      <button type="button" onClick={openCart}><span>Ver carrito</span><b>{cartCount + reservedQuantity}</b></button>
     </div>}
-    {reservations !== undefined && <h2 className="client-shop-products-title">Catálogo</h2>}
+    {isClientPanel && <div className="client-product-filters">
+      <label className="client-product-search"><Search size={17} aria-hidden="true" /><span className="sr-only">Buscar productos</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Nombre, marca o categoría" /></label>
+      {categories.length > 1 && <div className="client-product-categories" role="group" aria-label="Filtrar por categoría">
+        {["Todos", ...categories].map((item) => <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}
+      </div>}
+    </div>}
     <div className={`product-grid product-grid-${variant}`} id={gridId}>
-      {products.length ? products.map((product, index) => <button className="product-card" key={product.id} type="button" hidden={expandable && !expanded && index >= 3} onClick={() => openProduct(product)} aria-label={`Ver detalles de ${product.name}`}>
+      {visibleProducts.length ? visibleProducts.map((product, index) => <button className="product-card" key={product.id} type="button" hidden={expandable && !expanded && index >= 3} onClick={() => openProduct(product)} aria-label={`Ver detalles de ${product.name}`}>
         <span className={`product-photo ${product.image ? "" : "product-placeholder"}`} style={product.image ? { backgroundImage: `url(${product.image})` } : undefined}>
           {!product.image && <PackageCheck size={38} />}{product.images.length > 1 && <i>{product.images.length} fotos</i>}
         </span>
         <span className="tag">{product.category}</span><h3>{product.name}</h3><p>{product.description}</p>
         <span className="product-meta"><strong>Bs {variant === "home" ? <HomePriceDigits value={product.price} /> : product.price}</strong><span>{product.stock > 0 ? `${product.stock} disponibles` : "Agotado"}</span></span>
-      </button>) : <p className="catalog-empty">Pronto publicaremos nuevos productos disponibles.</p>}
+      </button>) : <p className="catalog-empty">{products.length ? "No encontramos productos con esos filtros." : "Pronto publicaremos nuevos productos disponibles."}</p>}
     </div>
     {expandable && (
       <div className="center-action">
@@ -217,28 +251,7 @@ export function ProductCatalog({ products, variant = "catalog", expandable = fal
   </>;
 
   return <>
-    {reservations === undefined ? catalog : (
-      <div className="client-shop-layout">
-        <div className="client-shop-catalog">{catalog}</div>
-        <section className="catalog-reservations" aria-label="Mis apartados">
-          <div className="catalog-reservations-heading">
-            <div><PackageCheck aria-hidden="true" /><h2>Mis apartados</h2></div>
-            <b>{visibleReservations.length}</b>
-          </div>
-          {reservationFeedback && <p className="catalog-reservation-feedback" role="status">{reservationFeedback}</p>}
-          {reservationsError ? <p className="catalog-reservations-empty" role="alert">No pudimos cargar tus apartados. Intenta recargar la página.</p>
-            : visibleReservations.length ? <div className="catalog-reservation-list">{visibleReservations.map((reservation) => <article key={reservation.id}>
-              <div>
-                <strong>{reservation.productName}</strong>
-                <span>{reservation.quantity} {reservation.quantity === 1 ? "unidad" : "unidades"} · Bs {(reservation.unitPrice * reservation.quantity).toFixed(2)}</span>
-                <small>Vence <time dateTime={reservation.expiresAt}>{reservation.expiresLabel}</time></small>
-              </div>
-              <button type="button" disabled={Boolean(cancelBusyId)} onClick={() => void cancelReservation(reservation)} aria-label={`Cancelar apartado de ${reservation.productName}`}>{cancelBusyId === reservation.id ? "Cancelando…" : "Cancelar"}</button>
-            </article>)}</div>
-            : <p className="catalog-reservations-empty">Todavía no tienes apartados activos.</p>}
-        </section>
-      </div>
-    )}
+    {catalog}
 
     {selected && <div className="catalog-modal" role="dialog" aria-modal="true" aria-label={`Detalles de ${selected.name}`} onMouseDown={(event) => event.target === event.currentTarget && closeOverlay()}>
       <article>
@@ -275,6 +288,7 @@ export function ProductCatalog({ products, variant = "catalog", expandable = fal
             <div className="catalog-cart-total"><span>Total de la selecci&#243;n</span><strong>Bs {cartTotal.toFixed(2)}</strong></div>
             <p className="catalog-cart-note">El apartado dura 24 horas. El pago se realiza al recoger el producto en el local.</p>
           </> : <div className="catalog-cart-empty"><ShoppingCart /><strong>Tu carrito est&#225; vac&#237;o</strong><p>Abre un producto y agr&#233;galo aqu&#237; para tenerlo a mano.</p></div>}
+          {isClientPanel && <div className="catalog-cart-reservations">{renderReservationsList()}</div>}
           <button className="button catalog-cart-continue" type="button" onClick={closeOverlay}>Seguir viendo productos</button>
         </div>
       </article>

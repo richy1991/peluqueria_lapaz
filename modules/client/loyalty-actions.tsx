@@ -34,7 +34,7 @@ export function ClaimVisitForm() {
   return <form className="client-points-claim" onSubmit={claim}>
     <label htmlFor="visit-receipt-code">Código del comprobante</label>
     <input id="visit-receipt-code" name="code" maxLength={10} autoComplete="off" autoCapitalize="characters" spellCheck={false} required />
-    <button type="submit" disabled={busy}>{busy ? "Vinculando…" : "Vincular visita"}</button>
+    <button type="submit" disabled={busy}>{busy ? "Vinculando…" : "Vincular atención"}</button>
     {feedback && <p className="client-points-feedback" role={feedback.error ? "alert" : "status"}>{feedback.message}</p>}
   </form>;
 }

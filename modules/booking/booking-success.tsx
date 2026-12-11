@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, CalendarDays } from "lucide-react";
+import { ArrowRight, Check, CalendarDays, ChevronLeft } from "lucide-react";
 import { Brand } from "@/components/brand";
 
 const confirmationDuration = 1600;
@@ -28,19 +28,40 @@ export type ConfirmedBooking = {
   price: number;
 };
 
-export function BookingSuccess({ booking }: { booking: ConfirmedBooking }) {
+export function BookingSuccess({ booking, clientMode = false }: { booking: ConfirmedBooking; clientMode?: boolean }) {
   const [showConfirmation, setShowConfirmation] = useState(true);
   const router = useRouter();
   const appointmentPath = booking.id ? `/mi-cuenta/citas/${encodeURIComponent(booking.id)}` : undefined;
 
   useEffect(() => {
+    if (clientMode) return;
     window.scrollTo({ top: 0, behavior: "instant" });
     const timeout = window.setTimeout(() => {
       setShowConfirmation(false);
       if (appointmentPath) router.replace(appointmentPath);
     }, confirmationDuration);
     return () => window.clearTimeout(timeout);
-  }, [appointmentPath, router]);
+  }, [appointmentPath, clientMode, router]);
+
+  if (clientMode) return (
+    <main className="booking-shell client-booking-shell client-booking-success">
+      <header className="client-booking-header">
+        <Link href="/mi-cuenta" aria-label="Volver al inicio"><ChevronLeft size={20} aria-hidden="true" /></Link>
+        <div><p>RESERVA DE CITA</p><h1>Cita confirmada</h1></div>
+      </header>
+      <section className="client-booking-success-card" role="status">
+        <span className="client-booking-success-mark"><Check size={24} aria-hidden="true" /></span>
+        <h2>¡Nos vemos pronto!</h2>
+        <dl>
+          <div><dt>Servicios</dt><dd>{booking.serviceName}</dd></div>
+          <div><dt>Peluquero</dt><dd>{booking.barberName}</dd></div>
+          <div><dt>Fecha y hora</dt><dd>{booking.dateAndTime}</dd></div>
+          <div><dt>Precio total</dt><dd>Bs {booking.price.toFixed(2)}</dd></div>
+        </dl>
+        <Link className="client-booking-success-button" href="/mi-cuenta">Ver mi cuenta</Link>
+      </section>
+    </main>
+  );
 
   if (!showConfirmation) return <BookingReceipt booking={booking} appointmentPath={appointmentPath} />;
 

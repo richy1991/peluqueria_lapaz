@@ -1,12 +1,13 @@
-import { Gift, History, ReceiptText, Scissors, Star } from "lucide-react";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { Gift, History, ReceiptText, RefreshCw, Star } from "lucide-react";
 import { ClaimVisitForm } from "./loyalty-actions";
 import { ReferralCode } from "./referral-code";
 
 type Balance = {
   barber_id: string;
   balance: number;
-  lifetime_earned: number;
-  lifetime_redeemed: number;
   barber_profiles: unknown;
 };
 
@@ -32,20 +33,21 @@ export function ClientPointsView({ balances, movements, referralCode, timezone, 
   balancesUnavailable: boolean;
   movementsUnavailable: boolean;
 }) {
+  const router = useRouter();
   const formatDate = new Intl.DateTimeFormat("es-BO", { dateStyle: "medium", timeZone: timezone });
-  return <div className="client-points-layout">
+  return <>
+    <div className="client-points-toolbar">
+      <button type="button" onClick={() => router.refresh()} aria-label="Actualizar puntos"><RefreshCw size={19} aria-hidden="true" /></button>
+    </div>
+    <div className="client-points-layout">
     <section className="client-points-card client-points-balances" aria-labelledby="points-balances">
-      <h2 id="points-balances"><Star size={20} aria-hidden="true" /> Saldos por barbero</h2>
+      <h2 id="points-balances"><Star size={20} aria-hidden="true" /> Puntos por peluquero</h2>
       {balancesUnavailable ? <p className="client-points-empty" role="alert">No pudimos cargar tus saldos.</p>
         : balances.length ? <ul className="client-points-balances-list">
           {balances.map((account) => (
             <li key={account.barber_id}>
-              <h3><Scissors size={16} aria-hidden="true" /> {barberName(account.barber_profiles) ?? "Barbero"}</h3>
+              <h3>{barberName(account.barber_profiles) ?? "Peluquero"}</h3>
               <p><strong>{account.balance}</strong> disponibles</p>
-              <dl>
-                <div><dt>Ganados</dt><dd>{account.lifetime_earned}</dd></div>
-                <div><dt>Canjeados</dt><dd>{account.lifetime_redeemed}</dd></div>
-              </dl>
             </li>
           ))}
         </ul>
@@ -66,7 +68,7 @@ export function ClientPointsView({ balances, movements, referralCode, timezone, 
     </div>
 
     <section className="client-points-card client-points-history" aria-labelledby="points-history">
-      <h2 id="points-history"><History size={20} aria-hidden="true" /> Movimientos de puntos</h2>
+      <h2 id="points-history"><History size={20} aria-hidden="true" /> Historial de puntos</h2>
       {movementsUnavailable ? <p className="client-points-empty" role="alert">No pudimos cargar tus movimientos.</p>
         : movements.length ? <ul className="client-points-movements">
           {movements.map((item) => (
@@ -81,5 +83,6 @@ export function ClientPointsView({ balances, movements, referralCode, timezone, 
         </ul>
         : <p className="client-points-empty">Aún no tienes movimientos.</p>}
     </section>
-  </div>;
+    </div>
+  </>;
 }
