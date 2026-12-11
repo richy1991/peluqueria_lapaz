@@ -126,7 +126,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-image: linear-gradient(90deg,rgba(13,13,13,.9),rgba(13,13,13,.58)),url("/brand/legend-club-salon-header.jpg") !important;
+  background-image: linear-gradient(90deg,rgba(13,13,13,.68),rgba(13,13,13,.36)),url("/brand/legend-club-salon-header.jpg") !important;
   background-position: center, 56% 46%;
   background-size: cover, cover;
   background-repeat: no-repeat, no-repeat;
@@ -134,11 +134,15 @@
 [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero::after { display: none; }
 [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero > * { position: relative; z-index: 1; }
 html:has([data-ui-surface="barber"] .barber-portal), body:has([data-ui-surface="barber"] .barber-portal) {
-  background-color: var(--brand-page);
-  background-image: none;
+  background-color: #D3D7DC;
+  background-image: linear-gradient(rgba(211, 215, 220, .28), rgba(211, 215, 220, .28)), url("/brand/legend-club-salon-header.jpg");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
 }
 html:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barber-portal), body:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barber-portal) {
-  background-color: var(--lc-background,var(--dash-bg));
+  background-color: #0B0D10;
+  background-image: linear-gradient(rgba(11, 13, 16, .42), rgba(11, 13, 16, .42)), url("/brand/legend-club-salon-header.jpg");
 }
 
 /* The barber hero shares the client's mobile-only scroll compression. */

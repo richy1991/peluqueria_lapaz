@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, Bell, CalendarDays, Clock3, UserRound } from "lucide-react";
+import { ArrowRight, Bell, CalendarCheck, CalendarDays, Clock3, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
-import { Brand } from "@/components/brand";
 import { CancelAppointmentButton, ConfirmReassignmentButton } from "./appointment-actions";
 import type { ClientProfile } from "./client-profile-view";
 import { WorkCarousel } from "./work-carousel";
 import { StaggerContainer } from "@/components/stagger-animations";
+import { ClientFloatingHeader } from "./client-floating-header";
 
 type Appointment = {
   id: string;
@@ -39,23 +39,17 @@ export function ClientHomeView({ profile, accountEmail, appointment, timezone, b
 
   return (
     <main className="portal-shell panel-client-shell client-account-home">
-      <header className="client-account-bar">
-        <div className="client-account-width client-account-header-content">
-          <div className="client-account-brand-row">
-            <Brand linked={false} subtitle="BARBER-SHOP" />
-            <div className="client-header-actions">
-              <Link className="client-notification-link" href="/mi-cuenta/notificaciones" aria-label={unreadNotificationCount ? `Notificaciones, ${unreadNotificationCount} sin leer` : "Notificaciones"}>
-                <Bell size={17} aria-hidden="true" />
-                {unreadNotificationCount > 0 && <span>{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</span>}
-              </Link>
-            </div>
-          </div>
-          <div className="client-account-greeting">
-            <h1>Hola, {name}</h1>
-            {businessStatus}
-          </div>
-        </div>
-      </header>
+      <ClientFloatingHeader
+        eyebrow="TU CUENTA"
+        title={`Hola, ${name}`}
+        description="Tu próxima visita, tu estilo y tu equipo en un solo lugar."
+        className="client-home-page-hero"
+        contentAfter={businessStatus}
+        actions={<Link className="client-notification-link" href="/mi-cuenta/notificaciones" aria-label={unreadNotificationCount ? `Notificaciones, ${unreadNotificationCount} sin leer` : "Notificaciones"}>
+          <Bell size={18} aria-hidden="true" />
+          {unreadNotificationCount > 0 && <span>{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</span>}
+        </Link>}
+      />
 
       <StaggerContainer className="client-account-width client-account-content" delays={[80, 180]}>
           <section className="client-account-card client-account-appointment" aria-labelledby="client-account-appointment-title">
@@ -66,7 +60,8 @@ export function ClientHomeView({ profile, accountEmail, appointment, timezone, b
             </div>
             {appointment
               ? <UpcomingAppointment appointment={appointment} timezone={timezone} />
-              : <div className="client-account-empty"><p>Las nuevas reservas se realizan desde la app Android LEGEND CLUB.</p></div>}
+              : <div className="client-account-empty"><p>Agenda tu próxima visita en LEGEND CLUB.</p><BookingLink /></div>}
+            {appointment && <div className="client-account-booking-cta"><BookingLink label="Reservar otra cita" /></div>}
           </section>
 
         <section className="client-account-card client-account-works" aria-labelledby="client-account-works-title">
@@ -112,4 +107,8 @@ function UpcomingAppointment({ appointment, timezone }: { appointment: Appointme
       </div>
     )}
   </>;
+}
+
+function BookingLink({ label = "Reservar cita" }: { label?: string }) {
+  return <Link className="client-account-booking-link" href="/mi-cuenta/reservar"><CalendarCheck size={17} aria-hidden="true" /><span>{label}</span><ArrowRight size={16} aria-hidden="true" /></Link>;
 }

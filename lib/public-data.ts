@@ -132,6 +132,25 @@ async function getPublicBarbers(supabase: SupabaseClient) {
   return { barbers, error };
 }
 
+export async function getClientBookingData() {
+  const supabase = await createClient();
+  const [services, barbers, hours, settings] = await Promise.all([
+    getPublicServices(supabase),
+    getPublicBarbers(supabase),
+    supabase.from("business_hours").select("*").order("weekday"),
+    supabase.from("business_settings").select("business_status,timezone").eq("id", true).maybeSingle(),
+  ]);
+
+  if (services.error || barbers.error || hours.error || settings.error || !settings.data) return null;
+  return {
+    services: services.services,
+    barbers: barbers.barbers,
+    businessHours: (hours.data ?? []) as BusinessHour[],
+    timezone: settings.data.timezone ?? DEFAULT_BUSINESS_TIMEZONE,
+    businessStatus: settings.data.business_status ?? "open",
+  };
+}
+
 export async function getPublicData() {
   try {
     const supabase = await createClient();

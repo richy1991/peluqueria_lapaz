@@ -1,4 +1,5 @@
-import { BadgeCheck, CircleAlert, Mail, Palette, Phone, UserRound } from "lucide-react";
+import Link from "next/link";
+import { BadgeCheck, Bell, ChevronRight, CircleAlert, History, Mail, Phone, Settings2, UserRoundPen } from "lucide-react";
 import { PanelMobileLogout, PanelThemeSelector } from "@/modules/panel/panel-experience";
 
 export type ClientProfile = {
@@ -23,12 +24,19 @@ export function ClientProfileDetails({ profile, accountEmail }: { profile: Clien
   const email = profile?.email || accountEmail;
   const status = profile?.status;
 
-  return <div className="client-account-columns account-profile-grid">
-    <section id="datos-personales" className="account-profile-card" aria-labelledby="account-profile-data" data-profile-card>
-      <div className="account-profile-heading">
-        <span><UserRound size={19} aria-hidden="true" /></span>
-        <h2 id="account-profile-data">Datos personales</h2>
-      </div>
+  return <div className="client-profile-sections">
+    <section id="datos-personales" className="account-profile-card client-profile-account" aria-labelledby="account-profile-data" data-profile-card>
+      <header className="account-profile-card-heading">
+        <div className="account-profile-card-copy">
+          <h2 id="account-profile-data">Tu cuenta</h2>
+          <p>Datos de tu perfil</p>
+        </div>
+        <nav className="client-profile-actions" aria-label="Accesos de tu cuenta">
+          <Link href="/mi-cuenta/editar-perfil" aria-label="Editar perfil" title="Editar perfil"><UserRoundPen size={19} aria-hidden="true" /></Link>
+          <Link href="/mi-cuenta/notificaciones" aria-label="Notificaciones" title="Notificaciones"><Bell size={19} aria-hidden="true" /></Link>
+          <Link href="/mi-cuenta/configuracion-avisos" aria-label="Configurar avisos" title="Configurar avisos"><Settings2 size={19} aria-hidden="true" /></Link>
+        </nav>
+      </header>
       <dl className="account-profile-details">
         <div>
           <dt><Mail size={16} aria-hidden="true" /> Correo</dt>
@@ -52,11 +60,20 @@ export function ClientProfileDetails({ profile, accountEmail }: { profile: Clien
     </section>
 
     <section className="account-profile-card account-profile-appearance" aria-labelledby="account-profile-appearance" data-profile-card>
-      <div className="account-profile-heading">
-        <span><Palette size={19} aria-hidden="true" /></span>
-        <h2 id="account-profile-appearance">Apariencia</h2>
+      <header className="account-profile-preferences-heading">
+        <span className="account-profile-heading-icon"><Bell size={20} aria-hidden="true" /></span>
+        <div>
+          <h2 id="account-profile-appearance">Preferencias y ayuda</h2>
+          <p>Personaliza la apariencia y consulta tu cuenta.</p>
+        </div>
+      </header>
+      <div className="account-profile-appearance-control">
+        <strong>Apariencia</strong>
+        <PanelThemeSelector compact />
       </div>
-      <PanelThemeSelector compact />
+      <Link className="client-profile-utility-button" href="/mi-cuenta/historial">
+        <History size={19} aria-hidden="true" /><span>Historial</span><ChevronRight size={18} aria-hidden="true" />
+      </Link>
       <div className="account-profile-session"><PanelMobileLogout /></div>
     </section>
   </div>;

@@ -17,19 +17,6 @@
   margin: 18px auto 0;
   gap: 14px;
 }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .portal-card {
-  padding: 20px;
-  overflow: hidden;
-  color: var(--client-text);
-  border: 1px solid var(--client-line);
-  border-radius: 16px;
-  background: var(--client-card);
-  box-shadow: 0 5px 18px rgba(15, 23, 42, .06);
-  animation: none;
-}
-[data-ui-surface="client"] .panel-theme .panel-client-shell .portal-card::after { display: none; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .portal-card :is(p, span, small, dt) { color: var(--client-muted); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .portal-card :is(h2, strong, dd) { color: var(--client-text); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-title { margin-bottom: 14px; }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-title > svg { color: var(--client-accent); }
 
@@ -93,11 +80,6 @@
     gap: 10px;
     padding-bottom: 92px;
   }
-  [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-card {
-    padding: 15px;
-    border-radius: 14px;
-    box-shadow: 0 3px 12px rgba(15, 23, 42, .05);
-  }
   [data-ui-surface="client"] .panel-theme .panel-client-shell .client-home-heading {
     align-items: center;
     flex-direction: row;
@@ -151,23 +133,25 @@
 [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-card {
   padding: 20px;
   color: var(--lc-text);
-  border: 1px solid var(--lc-border);
+  border: 1px solid color-mix(in srgb,var(--lc-glass-border) 66%,transparent);
   border-radius: 16px;
-  background: var(--lc-card);
-  box-shadow: 0 2px 12px rgba(0,0,0,.08);
+  background: color-mix(in srgb,var(--lc-glass-surface) 68%,transparent);
+  box-shadow: 0 10px 24px rgba(0,0,0,.13);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+  backdrop-filter: blur(18px) saturate(1.12);
 }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-card :is(p, span, small, dt) { color: var(--lc-muted); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-card :is(h2, strong, dd) { color: var(--lc-text); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-title > svg, [data-ui-surface="client"] .panel-theme .panel-client-shell .client-work-showcase .portal-title > div small, [data-ui-surface="client"] .panel-theme .panel-client-shell .client-appointment-summary > b { color: var(--lc-accent-dark); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-title h2 { font: 700 19px/1.25 Inter, Poppins, ui-sans-serif, system-ui, sans-serif; letter-spacing: -.025em; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .client-empty-appointment .button, [data-ui-surface="client"] .panel-theme .panel-client-shell .client-profile-actions > a {
+[data-ui-surface="client"] .panel-theme .panel-client-shell .client-empty-appointment .button {
   color: var(--lc-accent-foreground); border: 1px solid var(--lc-accent); border-radius: 12px;
   background: var(--lc-accent); box-shadow: 0 4px 14px color-mix(in srgb,var(--dash-cyan,var(--lc-accent)) 20%,transparent); font-weight: 650;
 }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .client-empty-appointment .button:hover { background: var(--lc-accent-dark); transform: translateY(-1px); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .client-work-card { border-radius: 16px; }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .client-profile-avatar:not(.has-photo) { color: #FFFFFF; background: linear-gradient(135deg,var(--lc-accent),var(--lc-accent-dark)); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .portal-list article, [data-ui-surface="client"] .panel-theme .panel-client-shell .client-profile-card dl > div { border-color: var(--lc-border); }
+
+[data-ui-surface="client"] .panel-theme .panel-client-shell .portal-list article { border-color: var(--lc-border); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell :is(input, select, textarea) { color: var(--lc-text); border-color: var(--lc-border); border-radius: 8px; background: var(--lc-glass-raised); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .points-positive { color: var(--lc-success); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .points-negative, [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-error { color: var(--lc-danger); }
@@ -240,9 +224,6 @@
 [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-empty { padding: 16px; border: 1px dashed var(--lc-border); border-radius: 12px; background: var(--lc-surface); text-align: center; }
 
 [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme="dark"] .panel-client-shell { background-color: var(--lc-background); color: var(--client-text); }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme="dark"] .panel-client-shell .portal-card {
-  color: var(--client-text); border-color: var(--client-line); background: var(--client-card); box-shadow: 0 2px 12px rgba(0,0,0,.24);
-}
 [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme="dark"] .panel-client-shell .portal-card :is(h2,strong,b,dd) { color: var(--client-text); }
 [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme="dark"] .panel-client-shell .portal-card :is(p,span,small,dt) { color: var(--client-muted); }
 [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme="dark"] .panel-client-shell .portal-card .client-work-card :is(span,strong) { color: #FFFFFF; }
@@ -258,12 +239,6 @@
   color: var(--client-text);
   color-scheme: light;
   background-color: var(--lc-background);
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme="light"] .panel-client-shell .portal-card {
-  color: var(--client-text);
-  border-color: var(--client-line);
-  background: var(--client-card);
-  box-shadow: 0 2px 12px rgba(0,0,0,.08);
 }
 [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme="light"] .panel-client-shell .portal-card :is(h2,strong,b,dd) { color: var(--client-text); }
 [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme="light"] .panel-client-shell .portal-card :is(p,span,small,dt) { color: var(--client-muted); }
@@ -315,316 +290,16 @@
 
 /* Use the public cover image in the app header, with a dark veil for legible text. */
 
-/* Profile follows a compact identity header and grouped account rows. */
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-page {
-  grid-template-columns: minmax(0,1fr);
-  gap: 13px;
-  padding-top: 12px;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-overview {
-  position: relative;
-  z-index: 2;
-  grid-column: 1 / -1;
-  margin-top: -62px;
-  padding: 0 8px 13px;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  text-align: center;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-overview .client-profile-avatar {
-  width: 112px;
-  height: 112px;
-  flex: 0 0 112px;
-  border: 5px solid var(--lc-surface);
-  border-radius: 50%;
+html:has([data-ui-surface="client"] .panel-client-shell), body:has([data-ui-surface="client"] .panel-client-shell) {
+  background-color: #D3D7DC;
+  background-image: linear-gradient(rgba(211, 215, 220, .28), rgba(211, 215, 220, .28)), url("/brand/legend-club-salon-header.jpg");
   background-position: center;
   background-size: cover;
-  box-shadow: 0 10px 28px rgba(0,0,0,.18);
-  font-size: 31px;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-role {
-  min-height: 29px;
-  margin-top: 12px;
-  padding: 5px 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--lc-accent-dark);
-  border: 1px solid color-mix(in srgb,var(--lc-accent) 25%,var(--lc-border));
-  border-radius: 999px;
-  background: color-mix(in srgb,var(--lc-accent) 11%,var(--lc-card));
-  font-size: 11px;
-  font-weight: 700;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-role svg { width: 14px; height: 14px; }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-overview h2 {
-  max-width: 100%;
-  margin: 10px 0 3px;
-  color: var(--lc-text);
-  font-size: clamp(21px,5.5vw,28px);
-  font-weight: 750;
-  letter-spacing: -.035em;
-  overflow-wrap: anywhere;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-overview > p {
-  max-width: 100%;
-  margin: 0;
-  color: var(--lc-muted);
-  font-size: 13px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-card {
-  padding: 19px;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-section-heading {
-  margin-bottom: 7px;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-section-heading h2 {
-  margin: 0;
-  color: var(--lc-text);
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -.025em;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-section-heading > span {
-  color: var(--lc-muted);
-  font-size: 10px;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-card dl {
-  margin: 0;
-  display: grid;
-  gap: 0;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-card dl > div {
-  min-width: 0;
-  padding: 15px 0;
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,1.2fr);
-  align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid var(--lc-border);
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-card dl > div:last-child { border-bottom: 0; }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-card dt {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--lc-muted);
-  font-size: 12px;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-card dt svg { width: 17px; height: 17px; flex: 0 0 17px; color: var(--lc-accent-dark); }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-card dd {
-  min-width: 0;
-  margin: 0;
-  color: var(--lc-text);
-  font-size: 12px;
-  font-weight: 650;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-status {
-  padding: 5px 10px;
-  color: var(--lc-muted) !important;
-  border: 1px solid var(--lc-border);
-  border-radius: 999px;
-  background: var(--lc-surface);
-  font-size: 11px;
-  font-weight: 700;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-status.is-active {
-  color: var(--lc-success) !important;
-  border-color: rgba(16,185,129,.2);
-  background: rgba(16,185,129,.1);
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-actions {
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0;
-  border: 0;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-actions > a, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-actions > .mobile-sidebar-logout, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row {
-  width: 100%;
-  min-height: 58px;
-  padding: 8px 2px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--lc-text);
-  border: 0;
-  border-bottom: 1px solid var(--lc-border);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  text-decoration: none;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-actions > :last-child { border-bottom: 0; }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-actions > a > svg:first-child, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row > div > svg { width: 18px; height: 18px; flex: 0 0 18px; color: var(--lc-accent-dark); }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-actions > a > span, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row > div > span { margin-right: auto; color: var(--lc-text); font-size: 13px; font-weight: 600; }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-actions > a > svg:last-child { width: 17px; height: 17px; color: var(--lc-muted); }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-actions > .mobile-sidebar-logout { justify-content: flex-start; color: var(--lc-danger); font: inherit; cursor: pointer; }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-actions > .mobile-sidebar-logout svg { width: 18px; height: 18px; color: var(--lc-danger); }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-actions > .mobile-sidebar-logout span { color: var(--lc-danger); font-size: 13px; font-weight: 600; }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row > .panel-theme-selector.compact { flex: 0 0 auto; }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row .panel-theme-selector.compact > summary {
-  width: 38px;
-  height: 38px;
-  min-height: 38px;
-  padding: 0;
-  justify-content: center;
-  color: var(--lc-text);
-  border: 1px solid var(--lc-border);
-  border-radius: 10px;
-  background: var(--lc-surface);
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row .panel-theme-selector.compact > summary > svg { color: var(--lc-accent-dark); }
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row .panel-theme-selector.compact > .panel-theme-options {
-  border-color: var(--lc-border);
-  background: var(--lc-card);
-  box-shadow: 0 12px 28px rgba(0,0,0,.18);
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row .panel-theme-selector.compact > .panel-theme-options button {
-  color: var(--lc-text);
-  border-color: var(--lc-border);
-  background: var(--lc-surface);
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row .panel-theme-selector.compact > .panel-theme-options button.active {
-  color: var(--lc-accent-foreground);
-  border-color: var(--lc-accent);
-  background: var(--lc-accent);
-  box-shadow: 0 4px 12px color-mix(in srgb,var(--dash-cyan,var(--lc-accent)) 16%,transparent);
-}
-
-@media (max-width: 760px) {
-  [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-page { width: calc(100% - 24px); gap: 11px; }
-  [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-overview { margin-top: -66px; padding-bottom: 12px; }
-  [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-overview .client-profile-avatar { width: 108px; height: 108px; flex-basis: 108px; }
-  [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-card { padding: 17px; }
-  [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-card dl > div { padding: 14px 0; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: 8px; }
-}
-
-/* Keep the mobile status-bar and camera safe area visually joined to the hero. */
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row .panel-theme-selector.compact {
-  min-width: 0;
-  margin-left: auto;
-  flex: 0 0 auto;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row .panel-theme-selector.compact > .panel-theme-options {
-  position: static;
-  inset: auto;
-  width: auto;
-  margin: 0;
-  padding: 3px;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  border: 1px solid var(--lc-border);
-  border-radius: 12px;
-  background: var(--lc-surface);
-  box-shadow: none;
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row .panel-theme-selector.compact > .panel-theme-options button {
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
-  min-height: 34px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border: 1px solid transparent;
-  border-radius: 9px;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-action-row .panel-theme-selector.compact > .panel-theme-options button svg {
-  width: 16px;
-  height: 16px;
-}
-
-@media (max-width: 760px) {
-  [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-card dl > .client-profile-email-row {
-    grid-template-columns: minmax(0,1fr);
-    align-items: start;
-    gap: 6px;
-  }
-  [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-email-row dd {
-    padding-left: 26px;
-    text-align: left;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
-}
-
-/* La imagen del hero continúa por detrás del área segura superior cuando el sistema la hace translúcida. */
-html:has([data-ui-surface="client"] .panel-client-shell), body:has([data-ui-surface="client"] .panel-client-shell) {
-  background-color: var(--brand-page);
-  background-image: none;
+  background-attachment: fixed;
 }
 html:has([data-ui-surface="client"] .panel-theme[data-panel-theme="dark"] .panel-client-shell), body:has([data-ui-surface="client"] .panel-theme[data-panel-theme="dark"] .panel-client-shell) {
-  background-color: var(--lc-background,var(--dash-bg));
-}
-
-/* El selector de apariencia ocupa su propia fila para no comprimir ni superponer sus opciones. */
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-theme-row {
-  min-height: 0;
-  padding: 15px 0;
-  align-items: stretch;
-  flex-direction: column;
-  justify-content: center;
-  gap: 11px;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-theme-row .client-profile-action-label {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-theme-row .panel-theme-selector.compact {
-  width: 100%;
-  margin: 0;
-  flex: 0 0 auto;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-theme-row .panel-theme-selector.compact > .panel-theme-options {
-  width: 100%;
-  padding: 4px;
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 5px;
-  border-radius: 12px;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-theme-row .panel-theme-selector.compact > .panel-theme-options button {
-  width: 100%;
-  min-width: 0;
-  min-height: 42px;
-  height: auto;
-  padding: 7px 5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border-radius: 9px;
-  font-size: 10px;
-  font-weight: 650;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-theme-row .panel-theme-selector.compact > .panel-theme-options button span {
-  display: inline !important;
-  color: inherit;
-  font-size: 10px;
-  white-space: nowrap;
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .client-profile-theme-row .panel-theme-selector.compact > .panel-theme-options button svg {
-  width: 15px;
-  height: 15px;
-  flex: 0 0 15px;
+  background-color: #0B0D10;
+  background-image: linear-gradient(rgba(11, 13, 16, .42), rgba(11, 13, 16, .42)), url("/brand/legend-club-salon-header.jpg");
 }
 
 [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .product-cart-bar, [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .panel-client-shell .catalog-cart-list > article {
@@ -733,10 +408,7 @@ html:has([data-ui-surface="client"] .panel-theme[data-panel-theme="dark"] .panel
 [data-ui-surface="client"] .panel-theme .client-secondary-card > p { color: var(--client-muted); }
 [data-ui-surface="client"] .panel-theme .client-secondary-link { display: inline-flex; align-items: center; gap: 9px; margin-top: 16px; padding: 11px 13px; color: var(--client-text); border-radius: 11px; background: var(--client-card-muted); text-decoration: none; font-weight: 700; }
 [data-ui-surface="client"] .panel-theme .client-secondary-link svg { width: 17px; height: 17px; color: var(--client-accent); }
-[data-ui-surface="client"] .panel-theme .client-profile-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-[data-ui-surface="client"] .panel-theme .client-profile-heading-actions { display:flex; gap:8px; }
-[data-ui-surface="client"] .panel-theme .client-profile-heading-actions a { width:40px; height:40px; display:grid; place-items:center; color:var(--client-accent); border:1px solid var(--client-line); border-radius:12px; background:var(--client-card-muted); }
-[data-ui-surface="client"] .panel-theme .client-profile-heading-actions svg { width:18px; height:18px; }
+
 [data-ui-surface="client"] .panel-theme .client-edit-profile-form { display:grid; gap:14px; margin-top:18px; }
 [data-ui-surface="client"] .panel-theme .client-edit-profile-form label { display:grid; gap:7px; color:var(--client-text); font-size:13px; font-weight:700; }
 [data-ui-surface="client"] .panel-theme .client-edit-profile-form input { min-height:46px; padding:10px 12px; color:var(--client-text); border:1px solid var(--client-line); border-radius:10px; background:var(--client-card-muted); font:inherit; }

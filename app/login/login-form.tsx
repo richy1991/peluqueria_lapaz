@@ -165,7 +165,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError: 
           <p className="login-description">{isReset
             ? "Escribe el correo de tu cuenta. Si usas Google, el enlace te permitirá crear una contraseña de LEGEND CLUB sin cambiar tu contraseña de Google."
             : isSignUp
-              ? "Regístrate para gestionar tu cuenta y consultar tus citas. Las nuevas reservas se hacen desde la app Android."
+              ? "Regístrate para gestionar tu cuenta, reservar y consultar tus citas desde aquí."
               : mode === "sign-in"
                 ? "Usa tu contraseña de LEGEND CLUB. Si creaste tu cuenta con Google, entra con Google o define una contraseña desde «¿Olvidaste tu contraseña?»."
                 : "Elige una forma rápida y segura de continuar."}</p>

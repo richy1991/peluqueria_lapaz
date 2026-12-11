@@ -17,7 +17,7 @@
   --lc-success-soft: #D7EADF;
   --lc-danger: #A63243;
   --lc-danger-soft: #F2DDE1;
-  --lc-backdrop-overlay: rgba(211, 215, 220, .88);
+  --lc-backdrop-overlay: rgba(211, 215, 220, .28);
 }
 
 :is([data-ui-surface="client"], [data-ui-surface="barber"]).panel-theme[data-panel-theme="dark"],
@@ -38,7 +38,7 @@
   --lc-success-soft: #33483E33;
   --lc-danger: #F08087;
   --lc-danger-soft: #3C252B3C;
-  --lc-backdrop-overlay: rgba(11, 13, 16, .88);
+  --lc-backdrop-overlay: rgba(11, 13, 16, .42);
   color-scheme: dark;
 }
 

@@ -21,6 +21,35 @@
   background: var(--brand-page);
 }
 
+[data-ui-surface="client"] .client-booking-shell {
+  --brand-page: var(--lc-background);
+  --brand-ink: var(--lc-text);
+  --brand-surface: color-mix(in srgb,var(--lc-glass-surface) 70%,transparent);
+  --brand-primary: var(--lc-accent);
+  --brand-brass: var(--lc-accent);
+  --brand-line: color-mix(in srgb,var(--lc-glass-border) 62%,transparent);
+  --public-ink: var(--lc-background);
+  --public-surface: color-mix(in srgb,var(--lc-glass-surface) 70%,transparent);
+  --public-card: color-mix(in srgb,var(--lc-glass-surface) 70%,transparent);
+  --public-text: var(--lc-text);
+  --public-muted: var(--lc-muted);
+  --public-accent: var(--lc-accent);
+  --public-line: color-mix(in srgb,var(--lc-glass-border) 62%,transparent);
+  color: var(--lc-text);
+  background-color: var(--lc-background);
+  background-image: linear-gradient(var(--lc-backdrop-overlay),var(--lc-backdrop-overlay)),url("/brand/legend-club-salon-header.jpg");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+[data-ui-surface="client"] .client-booking-shell .booking-topbar {
+  border-color: var(--public-line);
+  background: color-mix(in srgb,var(--lc-glass-surface) 78%,transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+
 :where([data-ui-surface="public"], [data-ui-surface="client"]) .booking-shell .booking-topbar {
   position: relative;
   z-index: 2;

@@ -11,7 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { LogOut, Menu, Monitor, Moon, Palette, Sun, X } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { FloatingSupportChat } from "@/components/floating-support-chat";
 import { AccountRealtimeSync } from "@/components/account-realtime-sync";
@@ -174,7 +174,6 @@ export function PanelExperience({ children, surface = "admin", chatInHeader = fa
   const router = useRouter();
   const value = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const [, resolved] = value.split(":") as [Preference, "light" | "dark"];
-  const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobileViewport = useSyncExternalStore(subscribeToMobileViewport, mobileViewportSnapshot, () => false);
   const viewportWidth = useSyncExternalStore(subscribeToViewportResize, viewportWidthSnapshot, () => 390);
@@ -182,15 +181,14 @@ export function PanelExperience({ children, surface = "admin", chatInHeader = fa
   const chromeHidden = mobileViewport && !mobileNavOpen && scrollY > 96 && scrollDirection === "down";
   const headerScrollY = mobileViewport ? scrollY : 0;
   const headerProgress = Math.min(1, Math.max(0, headerScrollY / 160));
-  const isClientHomeHeader = surface === "client" && pathname === "/mi-cuenta";
-  const expandedHeaderHeight = isClientHomeHeader ? 232 : Math.max(viewportWidth / 1.5, 238);
-  const collapsedHeaderHeight = isClientHomeHeader ? 112 : 108;
+  const expandedHeaderHeight = Math.max(viewportWidth / 1.5, 238);
+  const collapsedHeaderHeight = 108;
   const headerStyle = {
     "--panel-header-height": `${expandedHeaderHeight - (expandedHeaderHeight - collapsedHeaderHeight) * headerProgress}px`,
     "--panel-header-title-size": `${31 - 14 * headerProgress}px`,
     "--panel-header-logo-size": `${44 - 8 * headerProgress}px`,
     "--panel-header-subtitle-opacity": `${headerScrollY >= 154 ? 0 : 1}`,
-    "--panel-header-radius": `${isClientHomeHeader ? 30 : 22}px`,
+    "--panel-header-radius": "22px",
     "--panel-header-content-gap": `${9 - 5 * headerProgress}px`,
     "--panel-header-bottom-padding": `${14 - 6 * headerProgress}px`,
     "--panel-header-padding": `${40 - 20 * headerProgress}px`,
@@ -208,7 +206,7 @@ export function PanelExperience({ children, surface = "admin", chatInHeader = fa
     }
 
     const routes = surface === "client"
-      ? ["/mi-cuenta", "/mi-cuenta/productos", "/mi-cuenta/puntos", "/mi-cuenta/perfil", "/mi-cuenta/historial", "/mi-cuenta/editar-perfil", "/mi-cuenta/galeria", "/mi-cuenta/notificaciones", "/mi-cuenta/configuracion-avisos"]
+      ? ["/mi-cuenta", "/mi-cuenta/productos", "/mi-cuenta/puntos", "/mi-cuenta/perfil", "/mi-cuenta/historial", "/mi-cuenta/editar-perfil", "/mi-cuenta/galeria", "/mi-cuenta/notificaciones", "/mi-cuenta/configuracion-avisos", "/mi-cuenta/reservar"]
       : ["/barbero", "/barbero/trabajos", "/barbero/balance", "/barbero/perfil", "/barbero/notificaciones", "/barbero/configuracion-avisos"];
     const idleWindow = window as Window & {
       requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
