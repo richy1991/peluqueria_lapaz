@@ -176,7 +176,7 @@ export async function BarberView({ section }: { section: BarberSection }) {
               </div>
               <section className="barber-account-preferences" aria-label="Preferencias y ayuda">
                 <div><strong>Preferencias y ayuda</strong><small>Personaliza la apariencia de la aplicación.</small></div>
-                <PanelThemeSelector compact />
+                <PanelThemeSelector inline />
                 <PanelMobileLogout />
               </section>
             </section>

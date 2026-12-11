@@ -247,8 +247,19 @@
   font-size: 15px;
 }
 
-[data-ui-surface="client"] .account-profile-appearance .panel-theme-selector.compact > .panel-theme-options {
+[data-ui-surface="client"] .account-profile-appearance .panel-theme-selector.inline {
+  position: static;
   width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+[data-ui-surface="client"] .account-profile-appearance .panel-theme-selector.inline > .panel-theme-options {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  width: 100%;
+  max-width: none;
   margin: 0;
   padding: 4px;
   display: grid;
@@ -257,13 +268,19 @@
   border: 1px solid var(--lc-glass-border);
   border-radius: 14px;
   background: color-mix(in srgb, var(--lc-glass-raised) 60%, transparent);
+  box-shadow: none;
+  transform: none;
+  opacity: 1;
+  visibility: visible;
   -webkit-backdrop-filter: blur(12px) saturate(1.1);
   backdrop-filter: blur(12px) saturate(1.1);
 }
 
-[data-ui-surface="client"] .account-profile-appearance .panel-theme-options > button {
+[data-ui-surface="client"] .account-profile-appearance .panel-theme-selector.inline .panel-theme-options > button {
+  width: 100%;
   min-width: 0;
   min-height: 43px;
+  height: auto;
   padding: 6px 4px;
   display: flex;
   align-items: center;
@@ -279,10 +296,10 @@
   transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
 }
 
-[data-ui-surface="client"] .account-profile-appearance .panel-theme-options > button > span { display: inline; color: inherit; }
-[data-ui-surface="client"] .account-profile-appearance .panel-theme-options > button > svg { width: 15px; height: 15px; flex: 0 0 15px; }
-[data-ui-surface="client"] .account-profile-appearance .panel-theme-options > button:hover,
-[data-ui-surface="client"] .account-profile-appearance .panel-theme-options > button[aria-pressed="true"] {
+[data-ui-surface="client"] .account-profile-appearance .panel-theme-selector.inline .panel-theme-options > button > span { display: inline; color: inherit; }
+[data-ui-surface="client"] .account-profile-appearance .panel-theme-selector.inline .panel-theme-options > button > svg { width: 15px; height: 15px; flex: 0 0 15px; }
+[data-ui-surface="client"] .account-profile-appearance .panel-theme-selector.inline .panel-theme-options > button:hover,
+[data-ui-surface="client"] .account-profile-appearance .panel-theme-selector.inline .panel-theme-options > button[aria-pressed="true"] {
   color: var(--lc-text);
   border-color: var(--lc-glass-border);
   background: color-mix(in srgb, var(--lc-glass-surface) 82%, transparent);
@@ -353,8 +370,8 @@
   [data-ui-surface="client"] .account-profile-details > div { min-height: 54px; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 8px; }
   [data-ui-surface="client"] .account-profile-details dt { gap: 6px; font-size: 11px; }
   [data-ui-surface="client"] .account-profile-details dd { font-size: 12px; }
-  [data-ui-surface="client"] .account-profile-appearance .panel-theme-options > button { gap: 4px; font-size: 10px; }
-  [data-ui-surface="client"] .account-profile-appearance .panel-theme-options > button > svg { width: 14px; height: 14px; flex-basis: 14px; }
+  [data-ui-surface="client"] .account-profile-appearance .panel-theme-selector.inline .panel-theme-options > button { gap: 4px; font-size: 10px; }
+  [data-ui-surface="client"] .account-profile-appearance .panel-theme-selector.inline .panel-theme-options > button > svg { width: 14px; height: 14px; flex-basis: 14px; }
 }
 
 @media (max-width: 380px) {
@@ -362,5 +379,5 @@
   [data-ui-surface="client"] .client-profile-actions { gap: 4px; }
   [data-ui-surface="client"] .client-profile-actions > a { width: 32px; height: 32px; }
   [data-ui-surface="client"] .account-profile-details > div { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-  [data-ui-surface="client"] .account-profile-appearance .panel-theme-options > button { flex-direction: column; min-height: 50px; }
+  [data-ui-surface="client"] .account-profile-appearance .panel-theme-selector.inline .panel-theme-options > button { flex-direction: column; min-height: 50px; }
 }

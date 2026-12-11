@@ -87,7 +87,7 @@ function selectTheme(next: Preference) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-export function PanelThemeSelector({ compact = false }: { compact?: boolean }) {
+export function PanelThemeSelector({ compact = false, inline = false }: { compact?: boolean; inline?: boolean }) {
   const value = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const [preference] = value.split(":") as [Preference, "light" | "dark"];
   const detailsRef = useRef<HTMLDetailsElement>(null);
@@ -102,6 +102,10 @@ export function PanelThemeSelector({ compact = false }: { compact?: boolean }) {
     <button type="button" title="Usar tema claro" aria-label="Usar tema claro" aria-pressed={preference === "light"} className={preference === "light" ? "active" : ""} onClick={() => choose("light")}><Sun /><span>Claro</span></button>
     <button type="button" title="Usar tema oscuro" aria-label="Usar tema oscuro" aria-pressed={preference === "dark"} className={preference === "dark" ? "active" : ""} onClick={() => choose("dark")}><Moon /><span>Oscuro</span></button>
   </div>;
+
+  if (inline) {
+    return <div className="panel-theme-selector inline">{options}</div>;
+  }
 
   if (compact) {
     return <div className="panel-theme-selector compact">{options}</div>;

@@ -69,7 +69,7 @@ export function ClientProfileDetails({ profile, accountEmail }: { profile: Clien
       </header>
       <div className="account-profile-appearance-control">
         <strong>Apariencia</strong>
-        <PanelThemeSelector compact />
+        <PanelThemeSelector inline />
       </div>
       <Link className="client-profile-utility-button" href="/mi-cuenta/historial">
         <History size={19} aria-hidden="true" /><span>Historial</span><ChevronRight size={18} aria-hidden="true" />
