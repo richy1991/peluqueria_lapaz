@@ -28,6 +28,11 @@
   backdrop-filter: blur(20px);
 }
 
+.legal-consent-card--checking {
+  width: min(420px, 100%);
+  grid-template-rows: auto auto;
+}
+
 .legal-consent-brand {
   display: flex;
   align-items: center;

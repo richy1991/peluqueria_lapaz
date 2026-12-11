@@ -60,7 +60,11 @@ export function LegalConsentGate({ children }: { children: ReactNode }) {
           .maybeSingle();
         if (disposed || currentEvaluation !== evaluation) return;
         if (!error && data?.accepted_at) {
-          store({ version: legalDocument.version, acceptedAt: String(data.accepted_at), userId });
+          try {
+            store({ version: legalDocument.version, acceptedAt: String(data.accepted_at), userId });
+          } catch {
+            // The backend acceptance is authoritative even when browser storage is unavailable.
+          }
           setState("accepted");
           return;
         }
@@ -140,6 +144,20 @@ export function LegalConsentGate({ children }: { children: ReactNode }) {
 
   if (state === "accepted") return children;
 
+  if (state === "checking") {
+    return (
+      <main className="legal-consent-gate" aria-busy="true">
+        <section className="legal-consent-card legal-consent-card--checking">
+          <header className="legal-consent-brand" aria-label="LEGEND CLUB Barber-shop">
+            <span className="legal-consent-mark" aria-hidden="true">LC</span>
+            <span><strong>LEGEND CLUB</strong><small>BARBER-SHOP · LA PAZ</small></span>
+          </header>
+          <p className="legal-consent-checking" role="status">Verificando tu aceptación…</p>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="legal-consent-gate" aria-labelledby="legal-consent-title">
       <section className="legal-consent-card">
@@ -155,7 +173,6 @@ export function LegalConsentGate({ children }: { children: ReactNode }) {
         </div>
 
         <div className="legal-consent-document" aria-label="Términos y aviso de privacidad">
-          {state === "checking" && <p className="legal-consent-checking" role="status">Comprobando si ya aceptaste esta versión…</p>}
           {legalDocument.sections.map((section) => (
             <section key={section.title}>
               <h2>{section.title}</h2>
@@ -169,7 +186,6 @@ export function LegalConsentGate({ children }: { children: ReactNode }) {
           <input
             type="checkbox"
             checked={checked}
-            disabled={state !== "required"}
             onChange={(event) => setChecked(event.target.checked)}
           />
           <span>Leí los términos y condiciones</span>
@@ -180,10 +196,10 @@ export function LegalConsentGate({ children }: { children: ReactNode }) {
         <button
           className="legal-consent-continue"
           type="button"
-          disabled={!checked || state !== "required"}
+          disabled={!checked}
           onClick={accept}
         >
-          {state === "checking" ? "Comprobando…" : legalDocument.continueLabel}
+          {legalDocument.continueLabel}
         </button>
       </section>
     </main>

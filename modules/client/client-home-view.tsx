@@ -54,12 +54,12 @@ export function ClientHomeView({ profile, accountEmail, appointment, timezone, b
           <section className="client-account-card client-account-appointment" aria-labelledby="client-account-appointment-title">
             <div className="client-account-card-title">
               <span><CalendarDays size={20} aria-hidden="true" /></span>
-              <h2 id="client-account-appointment-title">Próxima cita</h2>
+              <h2 id="client-account-appointment-title">{appointment ? "Próxima cita" : "Agenda tu cita"}</h2>
               {appointment && <span className="client-account-status" data-status={appointment.status}>{labels[appointment.status] ?? "Registrada"}</span>}
             </div>
             {appointment
               ? <UpcomingAppointment appointment={appointment} timezone={timezone} />
-              : <div className="client-account-empty"><p>Agenda tu próxima visita en LEGEND CLUB.</p><BookingLink /></div>}
+              : <div className="client-account-empty"><BookingLink /></div>}
           </section>
 
         <section className="client-account-card client-account-works" aria-labelledby="client-account-works-title">
