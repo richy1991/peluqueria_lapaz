@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatBookingDateTime } from "@/lib/business-time";
-import { ArrowLeft, Home, Images, PackageCheck, Star, UserRound } from "lucide-react";
-import { PublicHomeLink } from "@/components/public-home-link";
+import { Home, Images, PackageCheck, Star, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
-import { Brand } from "@/components/brand";
 import { BusinessStatus } from "@/components/business-status";
 import { ProductCatalog } from "@/components/product-catalog";
 import { GalleryCatalog } from "@/components/gallery-catalog";
@@ -20,6 +18,7 @@ import {
 } from "@/modules/panel/panel-experience";
 import { CLIENT_NAVIGATION, type ClientSection } from "./contracts";
 import { ClientHomeView } from "./client-home-view";
+import { ClientFloatingHeader } from "./client-floating-header";
 import { ClientPointsView } from "./client-points-view";
 import { ClientProfileScreen } from "./client-profile-screen";
 
@@ -56,7 +55,7 @@ export async function ClientAccountView({ section }: { section: ClientSection })
       };
     });
 
-    return <ClientSectionFrame section={section} className="client-products-screen" title="Productos y apartados" description="Aparta por 24 horas y paga al recoger en la barbería.">
+    return <ClientSectionFrame userId={user.id} section={section} className="client-products-screen" eyebrow="CATÁLOGO" title="Productos" description="Revisa fotos, presentación, existencias y precios. Aparta artículos durante 24 horas.">
       <section id="productos" aria-label="Catálogo de productos">
         <ProductCatalog products={products} reservations={reservations} reservationsError={Boolean(error)} />
       </section>
@@ -72,7 +71,7 @@ export async function ClientAccountView({ section }: { section: ClientSection })
       supabase.from("business_settings").select("timezone").eq("id", true).maybeSingle(),
     ]);
 
-    return <ClientSectionFrame section={section} className="client-points-screen" title="Puntos y recompensas" description="Tus puntos se acumulan por barbero.">
+    return <ClientSectionFrame userId={user.id} section={section} className="client-points-screen" eyebrow="FIDELIZACIÓN" title="Puntos y recompensas" description="Cada peluquero mantiene su propio saldo. Consulta tus cuentas y movimientos aquí.">
       <ClientPointsView
         balances={balances.data ?? []}
         movements={movements.data ?? []}
@@ -86,12 +85,13 @@ export async function ClientAccountView({ section }: { section: ClientSection })
 
   if (section === "inicio") await supabase.rpc("refresh_my_barber_loyalty");
   const requestTime = new Date().toISOString();
-  const [profile, appointments, businessSettings, businessHours, gallery] = await Promise.all([
+  const [profile, appointments, businessSettings, businessHours, gallery, unreadNotifications] = await Promise.all([
     section === "inicio" || section === "perfil" ? supabase.from("profiles").select("full_name,email,phone,avatar_url,status,no_show_count,is_blacklisted,is_blocked").eq("id", user.id).maybeSingle() : Promise.resolve({ data: null }),
     section === "inicio" ? supabase.from("appointments").select("id,starts_at,status,price_snapshot,service_name_snapshot,barber_name_snapshot,barber_profiles!appointments_barber_id_fkey(display_name)").eq("client_id", user.id).gte("starts_at", requestTime).in("status", ["requested", "confirmed", "in_progress", "pending_payment", "pending_client_confirmation", "needs_reschedule"]).order("starts_at", { ascending: true }).limit(1) : Promise.resolve({ data: [] }),
     supabase.from("business_settings").select("business_status,status_message,timezone").eq("id", true).maybeSingle(),
     supabase.from("business_hours").select("*").order("weekday"),
     section === "inicio" || section === "galeria" ? getPublicGallery() : Promise.resolve([]),
+    section === "inicio" ? supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null) : Promise.resolve({ count: 0 }),
   ]);
 
   const clientBusinessHours = (businessHours.data ?? []) as BusinessHour[];
@@ -101,11 +101,12 @@ export async function ClientAccountView({ section }: { section: ClientSection })
   const businessStatus = <BusinessStatus configuredStatus={clientConfiguredStatus} initialStatus={clientInitialStatus} statusMessage={String(businessSettings.data?.status_message ?? "")} timezone={clientBusinessTimezone} hours={clientBusinessHours} variant="client" />;
 
   if (section === "inicio") {
-    return <PanelExperience surface="client" chatInHeader>
+    return <PanelExperience surface="client" accountUserId={user.id} accountRole="client" chatInHeader>
       <ClientHomeView
         profile={profile.data}
         accountEmail={user.email}
         appointment={appointments.data?.[0]}
+        unreadNotificationCount={unreadNotifications.count ?? 0}
         timezone={clientBusinessTimezone}
         businessStatus={businessStatus}
         works={gallery}
@@ -115,23 +116,14 @@ export async function ClientAccountView({ section }: { section: ClientSection })
   }
 
   if (section === "perfil") {
-    return <PanelExperience surface="client" chatInHeader>
+    return <PanelExperience surface="client" accountUserId={user.id} accountRole="client" chatInHeader>
       <ClientProfileScreen profile={profile.data} accountEmail={user.email} />
       <PanelViewportPortal><ClientMainNavigation section={section} replaceNavigation variant="mobile" /></PanelViewportPortal>
     </PanelExperience>;
   }
 
-  const clientHeroImage = "/brand/legend-club-salon-header.jpg";
-
-  return <PanelExperience surface="client" chatInHeader><main className="portal-shell panel-client-shell">
-    <section className="client-page-hero client-gallery-hero" style={{ backgroundImage: `url(${JSON.stringify(clientHeroImage)})` }}>
-      <div className="client-hero-shade" />
-      <div className="client-hero-top">
-        <div className="client-hero-brand"><Brand linked={false} />{businessStatus}</div>
-        <PublicHomeLink />
-      </div>
-      <div className="client-hero-content"><p className="eyebrow">INSPIRACIÓN LEGEND</p><h1>Galería de trabajos</h1><p>Explora los cortes y estilos publicados por nuestro equipo.</p></div>
-    </section>
+  return <PanelExperience surface="client" accountUserId={user.id} accountRole="client" chatInHeader><main className="portal-shell panel-client-shell">
+    <ClientFloatingHeader eyebrow="PORTAFOLIO DEL EQUIPO" title="Trabajos Legend" description="Estilos publicados por los peluqueros de LEGEND CLUB." />
 
     <StaggerContainer className="portal-grid client-section-grid client-gallery-page">
       <section className="portal-card portal-wide"><div className="portal-title"><Images /><div><small>PORTAFOLIO DEL EQUIPO</small><h2>Trabajos Legend</h2></div></div><GalleryCatalog items={gallery as PublicGalleryItem[]} /></section>
@@ -143,26 +135,19 @@ export async function ClientAccountView({ section }: { section: ClientSection })
   </PanelViewportPortal></PanelExperience>;
 }
 
-function ClientSectionFrame({ section, title, description, className, children }: {
+function ClientSectionFrame({ userId, section, eyebrow, title, description, className, children }: {
+  userId: string;
   section: "productos" | "puntos";
+  eyebrow: string;
   title: string;
   description: string;
   className: string;
   children: ReactNode;
 }) {
-  return <PanelExperience surface="client" chatInHeader>
+  return <PanelExperience surface="client" accountUserId={userId} accountRole="client" chatInHeader>
     <main className={`portal-shell panel-client-shell client-section-screen ${className}`}>
-      <header className="client-section-topbar">
-        <div className="client-section-width">
-          <Brand linked={false} />
-          <div className="client-header-actions">
-            <Link href="/mi-cuenta"><ArrowLeft size={16} aria-hidden="true" /> Inicio</Link>
-            <PublicHomeLink />
-          </div>
-        </div>
-      </header>
+      <ClientFloatingHeader eyebrow={eyebrow} title={title} description={description} />
       <div className="client-section-width">
-        <div className="client-section-heading"><h1>{title}</h1><p>{description}</p></div>
         {children}
       </div>
     </main>

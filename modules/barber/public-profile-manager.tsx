@@ -21,9 +21,13 @@ type BarberProfile = {
 type GalleryItem = {
   id: string;
   title: string;
+  description?: string | null;
   status: string;
   source_type?: string | null;
+  source_url?: string | null;
   created_at: string;
+  image_path?: string | null;
+  image_paths?: string[] | null;
 };
 
 async function uploadBarberImage(file: File, userId: string, folder: "profile" | "gallery") {
@@ -127,7 +131,15 @@ export function PublicProfileManager({ userId, profile, gallery, view, timezone 
           <button type="submit" className="button button-dark wide" disabled={busy}>{busy ? "Publicando…" : "Publicar imagen"}</button>
         </form>
       </DashboardModal>
-      <div className="barber-gallery-list">{gallery.length ? gallery.map((item) => <article key={item.id}><div><strong>{item.title}</strong><span>{item.source_type === "reference" ? "Referencia" : "Trabajo propio"} · {item.status}</span></div><time>{new Intl.DateTimeFormat("es-BO", { dateStyle: "medium", timeZone: timezone }).format(new Date(item.created_at))}</time></article>) : <p>Aún no publicaste imágenes.</p>}</div>
+      <div className="barber-gallery-list">{gallery.length ? gallery.map((item) => {
+        const imagePath = item.image_paths?.[0] ?? item.image_path;
+        const imageUrl = imagePath ? publicMediaUrl(imagePath) : null;
+        const status = ({ published: "Publicado", pending: "Pendiente", hidden: "Oculto" } as Record<string, string>)[item.status.toLowerCase()] ?? item.status;
+        return <article className="barber-gallery-card" key={item.id}>
+          {imageUrl ? <Image src={imageUrl} alt={item.title} width={420} height={280} unoptimized /> : <span className="barber-gallery-placeholder" aria-label="Imagen no disponible"><ImagePlus /></span>}
+          <div><strong>{item.title}</strong><span>{item.source_type === "reference" ? "Referencia" : "Trabajo propio"} · {status}</span><time dateTime={item.created_at}>{new Intl.DateTimeFormat("es-BO", { dateStyle: "medium", timeZone: timezone }).format(new Date(item.created_at))}</time></div>
+        </article>;
+      }) : <p>Aún no publicaste imágenes.</p>}</div>
     </div>}
   </section>;
 }

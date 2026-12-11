@@ -1,6 +1,5 @@
 /* Mobile barber entry point. Shared dashboard rules remain the temporary web adapter. */
 [data-ui-surface="barber"] .barber-portal {
-  --app-theme-color: #111827;
   --barber-mobile-accent: var(--dash-cyan);
   --barber-mobile-surface: var(--dash-card);
 }
@@ -23,61 +22,14 @@
 
 /* Shared Legend Club premium tokens and surfaces for the barber workspace. */
 [data-ui-surface="barber"] .panel-theme .barber-portal {
-  --lc-primary: #0D0D0D;
-  --lc-secondary: #1A1A1A;
-  --lc-accent: #D4A853;
-  --lc-accent-dark: #B8860B;
-  --lc-surface: var(--brand-page);
-  --lc-card: #FFFFFF;
-  --lc-text: #1A1A1A;
-  --lc-muted: #6B7280;
-  --lc-success: #10B981;
-  --lc-danger: #EF4444;
-  --lc-border: #E5E7EB;
-  --app-theme-color: var(--lc-surface);
-  --dash-bg: var(--lc-surface);
-  --dash-surface: var(--lc-card);
-  --dash-card: var(--lc-card);
-  --dash-card-2: var(--lc-surface);
-  --dash-line: var(--lc-border);
-  --dash-cyan: var(--lc-accent-dark);
-  --dash-copper: var(--lc-accent-dark);
-  --dash-text: var(--lc-text);
-  --dash-muted: var(--lc-muted);
   color: var(--lc-text);
-  background: var(--lc-surface);
+  background-color: var(--lc-background);
   font-family: Inter, Poppins, ui-sans-serif, system-ui, sans-serif;
 }
 [data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barber-portal {
-  --lc-surface: #0B0D10;
-  --lc-card: #15181C;
-  --lc-text: #F5F5F5;
-  --lc-muted: #9CA3AF;
-  --lc-border: rgba(229,231,235,.16);
-  --dash-bg: var(--lc-surface);
-  --dash-surface: var(--lc-card);
-  --dash-card: var(--lc-card);
-  --dash-card-2: #101216;
-  --dash-line: var(--lc-border);
-  --dash-text: var(--lc-text);
-  --dash-muted: var(--lc-muted);
-  --app-theme-color: #0B0D10;
   color: var(--lc-text);
   color-scheme: dark;
-  background: var(--lc-surface);
-}
-[data-ui-surface="barber"] .panel-theme {
-  --lc-primary: #0D0D0D;
-  --lc-secondary: #1A1A1A;
-  --lc-accent: #D4A853;
-  --lc-accent-dark: #B8860B;
-  --lc-surface: var(--brand-page);
-  --lc-card: #FFFFFF;
-  --lc-text: #1A1A1A;
-  --lc-muted: #6B7280;
-  --lc-success: #10B981;
-  --lc-danger: #EF4444;
-  --lc-border: #E5E7EB;
+  background-color: var(--lc-background);
 }
 [data-ui-surface="barber"] .panel-theme .barber-portal .dash-header, [data-ui-surface="barber"] .panel-theme[data-panel-theme] .barber-portal .dash-header {
   color: #FFFFFF;
@@ -95,6 +47,9 @@
 [data-ui-surface="barber"] .panel-theme .barber-portal .dash-role-hero .eyebrow { color: var(--lc-accent); }
 [data-ui-surface="barber"] .panel-theme .barber-portal .dash-role-hero p:not(.eyebrow) { color: #9CA3AF; }
 [data-ui-surface="barber"] .panel-theme .barber-portal .barber-pulse { color: var(--lc-accent); }
+[data-ui-surface="barber"] .barber-pulse .barber-notification-link { position:relative; width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--lc-border); border-radius:14px; color:var(--lc-accent); background:color-mix(in srgb,var(--lc-card) 78%,transparent); }
+[data-ui-surface="barber"] .barber-pulse .barber-notification-link svg { width:20px; height:20px; }
+[data-ui-surface="barber"] .barber-pulse .barber-notification-link>span { position:absolute; top:-6px; right:-7px; min-width:18px; height:18px; padding:0 4px; display:grid; place-items:center; border:2px solid var(--lc-primary); border-radius:999px; color:#fff; background:#ba333a; font:800 9px/1 Inter,ui-sans-serif,system-ui,sans-serif; letter-spacing:0; }
 [data-ui-surface="barber"] .panel-theme .barber-portal .dash-portal-grid { gap: 16px; }
 [data-ui-surface="barber"] .panel-theme .barber-portal .portal-card {
   color: var(--lc-text); border: 1px solid var(--lc-border); border-radius: 16px;
@@ -109,11 +64,6 @@
 }
 [data-ui-surface="barber"] .panel-theme .barber-portal .status-actions button:first-child { border-color: var(--lc-accent); background: var(--lc-accent); }
 [data-ui-surface="barber"] .panel-theme .barber-portal :is(input,select,textarea) { color: var(--lc-text); border-color: var(--lc-border); border-radius: 8px; background: var(--lc-card); }
-[data-ui-surface="barber"] .panel-theme .barber-portal .barber-product-catalog .product-grid { grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 12px; }
-[data-ui-surface="barber"] .panel-theme .barber-portal .barber-product-catalog .product-card { color: var(--lc-text); border-color: var(--lc-border); border-radius: 14px; background: var(--lc-card); box-shadow: 0 2px 12px rgba(0,0,0,.08); }
-[data-ui-surface="barber"] .panel-theme .barber-portal .barber-product-catalog .product-card h3 { color: var(--lc-text); font: 700 15px/1.25 Inter,Poppins,ui-sans-serif,system-ui,sans-serif; }
-[data-ui-surface="barber"] .panel-theme .barber-portal .barber-product-catalog .product-card > p, [data-ui-surface="barber"] .panel-theme .barber-portal .barber-product-catalog .product-meta > span { color: var(--lc-muted); }
-[data-ui-surface="barber"] .panel-theme .barber-portal .barber-product-catalog .product-meta strong { color: var(--lc-accent-dark); }
 [data-ui-surface="barber"] .panel-theme .barber-portal .catalog-modal > article { color: var(--lc-text); background: var(--lc-card); }
 [data-ui-surface="barber"] .panel-theme .barber-portal .catalog-modal-copy > p, [data-ui-surface="barber"] .panel-theme .barber-portal .catalog-modal-copy dt { color: var(--lc-muted); }
 [data-ui-surface="barber"] .panel-theme .barber-portal .catalog-modal-copy dd { color: var(--lc-text); }
@@ -137,7 +87,7 @@
 /* Win against legacy panel rules so both appearances use the Legend tokens. */
 [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal {
   color: var(--lc-text);
-  background: var(--lc-surface);
+  background-color: var(--lc-background);
 }
 [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .portal-card {
   color: var(--lc-text);
@@ -169,32 +119,9 @@
   [data-ui-surface="barber"] .panel-theme .barber-portal .agenda-week { gap: 12px; }
   [data-ui-surface="barber"] .panel-theme .barber-portal .agenda-day-heading { min-height: 44px; padding: 9px 11px; }
   [data-ui-surface="barber"] .panel-theme .barber-portal .agenda-day-list { padding-inline: 11px; }
-  [data-ui-surface="barber"] .panel-theme .barber-portal .barber-product-catalog .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
-  [data-ui-surface="barber"] .panel-theme .barber-portal .barber-product-catalog .product-card > .tag { display: inline-flex; }
-  [data-ui-surface="barber"] .panel-theme .barber-portal .barber-product-catalog .product-card > p { display: block; }
-  [data-ui-surface="barber"] .panel-theme .barber-portal .barber-product-catalog .product-meta > span { display: inline; }
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.barber-bottom-nav {
-    position: fixed !important; z-index: 80; left: 50%; right: auto; bottom: max(10px, env(safe-area-inset-bottom));
-    width: min(520px, calc(100vw - 20px)); height: 68px; margin: 0; padding: 6px 4px;
-    grid-template-columns: repeat(5,minmax(0,1fr)); border: 1px solid rgba(255,255,255,.1);
-    border-radius: 20px 20px 0 0; background: rgba(13,13,13,.94); box-shadow: 0 -2px 10px rgba(0,0,0,.05);
-    transform: translateX(-50%); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-  }
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.barber-bottom-nav > a { color: #6B7280; }
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.barber-bottom-nav > a.active { color: var(--lc-accent); }
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.barber-bottom-nav > a.active::before { top: 0; width: 20px; height: 2px; border-radius: 99px; background: var(--lc-accent); opacity: 1; }
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.barber-bottom-nav > a::before { background: transparent; }
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.barber-bottom-nav > a > span { font-size: 8px; }
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.barber-bottom-nav { position: fixed !important; border-color: rgba(255,255,255,.14); background: rgba(13,13,13,.96); }
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.barber-bottom-nav > a { color: #9CA3AF; }
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.barber-bottom-nav > a.active { color: #D4A853; }
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.barber-bottom-nav > a.active::before { background: #D4A853; }
 }
 
 /* Match the client hero and keep the browser/PWA status bar on the dark brand edge. */
-[data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal {
-  --app-theme-color: var(--lc-primary);
-}
 [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero {
   position: relative;
   isolation: isolate;
@@ -211,14 +138,14 @@ html:has([data-ui-surface="barber"] .barber-portal), body:has([data-ui-surface="
   background-image: none;
 }
 html:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barber-portal), body:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barber-portal) {
-  background-color: #0B0D10;
+  background-color: var(--lc-background,var(--dash-bg));
 }
 
 /* The barber hero shares the client's mobile-only scroll compression. */
 @media (max-width: 760px) {
   [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .dash-role-hero {
     height: var(--panel-header-height,280px);
-    min-height: 140px;
+    min-height: 108px;
     padding: max(env(safe-area-inset-top),28px,var(--panel-header-padding,40px)) 20px 20px;
     border-bottom-left-radius: var(--panel-header-radius,0px);
     border-bottom-right-radius: var(--panel-header-radius,0px);
@@ -239,19 +166,8 @@ html:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barbe
 
 /* Give the stagger animation precedence over the dashboard's legacy card entrance. */
 [data-ui-surface="barber"] .panel-theme .barber-portal .lc-stagger-container > .lc-stagger-item {
-  animation: lcStaggerEnter 520ms cubic-bezier(.2,1.18,.32,1) both;
+  animation: lcStaggerEnter 190ms cubic-bezier(.4,0,.2,1) both;
   animation-delay: var(--lc-stagger-delay,0ms);
-}
-
-@media (max-width: 760px) {
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav.barber-bottom-nav {
-    background: #0D0D0D !important;
-    transition: transform 480ms cubic-bezier(.22,1,.36,1),opacity 360ms ease;
-  }
-  [data-ui-surface="barber"] .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav.barber-bottom-nav > a::before {
-    display: none !important;
-    content: none !important;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -263,4 +179,134 @@ html:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barbe
     animation: none;
     will-change: auto;
   }
+}
+
+/* Account and balance surfaces aligned with the native barber screens. */
+[data-ui-surface="barber"] .barber-account-profile { display:grid; gap:16px; }
+[data-ui-surface="barber"] .barber-account-details { padding-top:15px; border-top:1px solid var(--lc-border); }
+[data-ui-surface="barber"] .barber-account-details dl { margin:12px 0; display:grid; gap:0; }
+[data-ui-surface="barber"] .barber-account-details dl>div { min-width:0; min-height:48px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--lc-border); }
+[data-ui-surface="barber"] .barber-account-details dt { display:flex; align-items:center; gap:8px; color:var(--lc-muted); font-size:12px; font-weight:700; }
+[data-ui-surface="barber"] .barber-account-details dt svg { width:16px; height:16px; color:var(--lc-accent); }
+[data-ui-surface="barber"] .barber-account-details dd { min-width:0; margin:0; color:var(--lc-text); font-size:12px; font-weight:700; text-align:right; overflow-wrap:anywhere; }
+[data-ui-surface="barber"] .barber-account-status[data-active="true"] { color:var(--lc-success); }
+[data-ui-surface="barber"] .barber-account-links { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+[data-ui-surface="barber"] .barber-account-links a { min-height:42px; padding:0 12px; display:inline-flex; align-items:center; gap:8px; border:1px solid var(--lc-border); border-radius:12px; color:var(--lc-text); background:var(--lc-card); font-size:12px; font-weight:700; }
+[data-ui-surface="barber"] .barber-account-links svg { width:16px; color:var(--lc-accent); }
+[data-ui-surface="barber"] .barber-account-preferences { padding-top:14px; display:grid; gap:12px; border-top:1px solid var(--lc-border); }
+[data-ui-surface="barber"] .barber-account-preferences>div:first-child { display:grid; gap:4px; }
+[data-ui-surface="barber"] .barber-account-preferences>div:first-child strong { color:var(--lc-text); }
+[data-ui-surface="barber"] .barber-account-preferences>div:first-child small { color:var(--lc-muted); }
+[data-ui-surface="barber"] .barber-account-preferences .mobile-sidebar-logout { min-height:44px; padding:0 12px; display:flex; align-items:center; gap:9px; border:1px solid var(--lc-border); border-radius:12px; color:var(--lc-text); background:var(--lc-card); font-weight:700; cursor:pointer; }
+[data-ui-surface="barber"] .barber-account-preferences .mobile-sidebar-logout svg { width:17px; }
+
+[data-ui-surface="barber"] .barber-gallery-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+[data-ui-surface="barber"] .barber-gallery-list .barber-gallery-card { min-width:0; padding:9px; display:grid; align-content:start; gap:8px; border:1px solid var(--lc-border); border-radius:15px; background:var(--lc-card); }
+[data-ui-surface="barber"] .barber-gallery-card>img,
+[data-ui-surface="barber"] .barber-gallery-placeholder { width:100%; aspect-ratio:1.5; display:grid; place-items:center; overflow:hidden; border-radius:10px; object-fit:cover; background:var(--lc-surface); color:var(--lc-muted); }
+[data-ui-surface="barber"] .barber-gallery-placeholder svg { width:28px; height:28px; }
+[data-ui-surface="barber"] .barber-gallery-card>div { display:grid; gap:4px; }
+[data-ui-surface="barber"] .barber-gallery-card strong { color:var(--lc-text); font-size:13px; }
+[data-ui-surface="barber"] .barber-gallery-card span,
+[data-ui-surface="barber"] .barber-gallery-card time { color:var(--lc-muted); font-size:10px; }
+
+[data-ui-surface="barber"] .barber-balance-panel { display:grid; gap:12px; }
+[data-ui-surface="barber"] .barber-commission-totals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+[data-ui-surface="barber"] .barber-commission-card { min-width:0; min-height:104px; padding:14px; display:flex; align-items:center; gap:11px; border:1px solid var(--lc-border); border-radius:16px; color:var(--lc-text); background:var(--lc-card); box-shadow:0 10px 26px rgba(0,0,0,.08); }
+[data-ui-surface="barber"] .barber-commission-icon { width:38px; height:38px; flex:none; display:grid; place-items:center; border:1px solid var(--lc-border); border-radius:13px; color:var(--lc-accent); background:color-mix(in srgb,var(--lc-accent) 10%,var(--lc-card)); }
+[data-ui-surface="barber"] .barber-commission-icon svg { width:19px; height:19px; }
+[data-ui-surface="barber"] .barber-commission-card>div { min-width:0; display:grid; gap:6px; }
+[data-ui-surface="barber"] .barber-commission-card small { color:var(--lc-muted); font-size:11px; font-weight:700; }
+[data-ui-surface="barber"] .barber-commission-card strong { color:var(--lc-text); font-size:clamp(17px,3vw,23px); font-variant-numeric:tabular-nums; }
+[data-ui-surface="barber"] .barber-balance-section { padding:0; overflow:hidden; }
+[data-ui-surface="barber"] .barber-balance-disclosure,
+[data-ui-surface="barber"] .barber-balance-section-heading { width:100%; min-height:68px; padding:12px 15px; display:flex; align-items:center; gap:11px; border:0; color:var(--lc-text); background:transparent; text-align:left; }
+[data-ui-surface="barber"] .barber-balance-disclosure { cursor:pointer; }
+[data-ui-surface="barber"] .barber-balance-disclosure>span:nth-child(2),
+[data-ui-surface="barber"] .barber-balance-section-heading>span:nth-child(2) { flex:1; display:grid; gap:4px; }
+[data-ui-surface="barber"] .barber-balance-disclosure strong,
+[data-ui-surface="barber"] .barber-balance-section-heading strong { color:var(--lc-text); font-size:14px; }
+[data-ui-surface="barber"] .barber-balance-disclosure small,
+[data-ui-surface="barber"] .barber-balance-section-heading small { color:var(--lc-muted); font-size:11px; }
+[data-ui-surface="barber"] .barber-balance-disclosure>svg:last-child { width:18px; color:var(--lc-muted); transition:transform .2s ease; }
+[data-ui-surface="barber"] .barber-balance-disclosure>svg.is-open { transform:rotate(180deg); }
+[data-ui-surface="barber"] .barber-balance-disclosure-icon { width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:12px; color:var(--lc-accent); background:color-mix(in srgb,var(--lc-accent) 10%,var(--lc-card)); }
+[data-ui-surface="barber"] .barber-balance-disclosure-icon svg { width:18px; height:18px; }
+[data-ui-surface="barber"] .barber-balance-list { padding:0 12px 12px; display:grid; gap:8px; }
+[data-ui-surface="barber"] .barber-balance-movement { min-width:0; padding:10px; display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid var(--lc-border); border-radius:12px; background:color-mix(in srgb,var(--lc-surface) 66%,var(--lc-card)); }
+[data-ui-surface="barber"] .barber-balance-movement>div { min-width:0; display:grid; gap:4px; }
+[data-ui-surface="barber"] .barber-balance-movement strong { color:var(--lc-text); font-size:12px; overflow-wrap:anywhere; }
+[data-ui-surface="barber"] .barber-balance-movement small { color:var(--lc-muted); font-size:10px; line-height:1.45; }
+[data-ui-surface="barber"] .barber-balance-movement>b { flex:none; color:var(--lc-accent-dark); font-size:12px; white-space:nowrap; }
+[data-ui-surface="barber"] .barber-balance-more { min-height:38px; border:1px solid var(--lc-border); border-radius:10px; color:var(--lc-accent-dark); background:var(--lc-card); font-weight:700; cursor:pointer; }
+[data-ui-surface="barber"] .barber-balance-modal-trigger { min-height:38px; padding:0 11px; display:inline-flex; align-items:center; gap:6px; border:1px solid var(--lc-border); border-radius:10px; color:var(--lc-text); background:var(--lc-card); font-size:11px; font-weight:700; cursor:pointer; }
+[data-ui-surface="barber"] .barber-balance-modal-trigger svg { width:15px; height:15px; color:var(--lc-accent); }
+[data-ui-surface="barber"] .barber-payout-table-wrap { max-width:100%; overflow:auto; }
+[data-ui-surface="barber"] .barber-payout-table { width:100%; min-width:760px; border-collapse:collapse; color:var(--lc-text); font-size:12px; }
+[data-ui-surface="barber"] .barber-payout-table th,
+[data-ui-surface="barber"] .barber-payout-table td { padding:10px 11px; border-bottom:1px solid var(--lc-border); text-align:left; white-space:nowrap; }
+[data-ui-surface="barber"] .barber-payout-table th { color:var(--lc-muted); font-size:10px; text-transform:uppercase; letter-spacing:.04em; }
+[data-ui-surface="barber"] .barber-payout-table td strong { display:grid; gap:4px; }
+[data-ui-surface="barber"] .barber-payout-table td small { color:var(--lc-muted); font-size:10px; }
+
+[data-ui-surface="barber"] .barber-product-recommendation { width:100%; }
+[data-ui-surface="barber"] .barber-product-recommendation-summary { min-height:66px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid var(--lc-border); border-radius:14px; background:color-mix(in srgb,var(--lc-card) 86%,transparent); }
+[data-ui-surface="barber"] .barber-product-recommendation-summary>span { min-width:0; display:flex; align-items:center; gap:10px; }
+[data-ui-surface="barber"] .barber-product-recommendation-summary>span>svg { width:20px; height:20px; flex:none; color:var(--lc-accent); }
+[data-ui-surface="barber"] .barber-product-recommendation-summary>span>span { min-width:0; display:grid; gap:3px; }
+[data-ui-surface="barber"] .barber-product-recommendation-summary small { color:var(--lc-muted); font-size:10px; }
+[data-ui-surface="barber"] .barber-product-recommendation-summary strong { color:var(--lc-text); font-size:12px; overflow-wrap:anywhere; }
+[data-ui-surface="barber"] .barber-recommend-product-button { min-height:38px; padding:0 10px; flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--lc-border); border-radius:10px; color:var(--lc-text); background:var(--lc-card); font-size:11px; font-weight:700; cursor:pointer; }
+[data-ui-surface="barber"] .barber-recommend-product-button svg { width:15px; height:15px; color:var(--lc-accent); }
+[data-ui-surface="barber"] .barber-recommend-product-button:disabled { opacity:.55; cursor:not-allowed; }
+[data-ui-surface="barber"] .barber-product-picker-dialog { width:min(980px,calc(100vw - 24px)); height:min(92dvh,880px); max-height:min(92dvh,880px); padding:20px; display:flex; flex-direction:column; overflow:hidden; border:1px solid color-mix(in srgb,var(--lc-border) 82%,white); border-radius:22px; color:var(--lc-text); background:color-mix(in srgb,var(--lc-card) 92%,var(--lc-surface)); box-shadow:0 28px 90px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12); backdrop-filter:blur(24px); }
+[data-ui-surface="barber"] .barber-product-picker-dialog::backdrop { background:rgba(5,7,11,.66); backdrop-filter:blur(5px); }
+[data-ui-surface="barber"] .barber-product-picker-dialog>header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+[data-ui-surface="barber"] .barber-product-picker-dialog>header>div { display:grid; gap:4px; }
+[data-ui-surface="barber"] .barber-product-picker-dialog>header small { color:var(--lc-muted); font-size:9px; font-weight:800; letter-spacing:.14em; }
+[data-ui-surface="barber"] .barber-product-picker-dialog h3 { margin:0; color:var(--lc-text); font-size:20px; }
+[data-ui-surface="barber"] .barber-product-picker-dialog>header>button { width:38px; height:38px; display:grid; place-items:center; border:1px solid var(--lc-border); border-radius:50%; color:var(--lc-text); background:var(--lc-card); cursor:pointer; }
+[data-ui-surface="barber"] .barber-product-picker-dialog>header>button svg { width:17px; height:17px; }
+[data-ui-surface="barber"] .barber-product-picker-dialog>p { margin:10px 0 14px; color:var(--lc-muted); font-size:12px; }
+[data-ui-surface="barber"] .barber-product-picker-list { min-height:0; flex:1; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr)); align-content:start; gap:10px; overflow:auto; }
+[data-ui-surface="barber"] .barber-product-picker-list>button { min-height:112px; padding:12px; display:flex; align-items:flex-start; flex-direction:column; justify-content:space-between; gap:12px; border:1px solid var(--lc-border); border-radius:13px; color:var(--lc-text); background:color-mix(in srgb,var(--lc-surface) 72%,var(--lc-card)); text-align:left; cursor:pointer; }
+[data-ui-surface="barber"] .barber-product-picker-list>button.is-selected { border-color:var(--lc-accent); background:color-mix(in srgb,var(--lc-accent) 12%,var(--lc-card)); }
+[data-ui-surface="barber"] .barber-product-picker-list>button>span { display:grid; gap:4px; }
+[data-ui-surface="barber"] .barber-product-picker-list strong { color:var(--lc-text); font-size:12px; }
+[data-ui-surface="barber"] .barber-product-picker-list small { color:var(--lc-muted); font-size:10px; }
+[data-ui-surface="barber"] .barber-product-picker-list>button>svg { width:17px; height:17px; flex:none; color:var(--lc-accent); }
+[data-ui-surface="barber"] .barber-product-picker-quantity { min-height:56px; margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--lc-text); font-size:12px; }
+[data-ui-surface="barber"] .barber-product-picker-quantity>div { display:flex; align-items:center; gap:10px; }
+[data-ui-surface="barber"] .barber-product-picker-quantity button { width:34px; height:34px; border:1px solid var(--lc-border); border-radius:10px; color:var(--lc-text); background:var(--lc-card); font-size:18px; cursor:pointer; }
+[data-ui-surface="barber"] .barber-product-picker-quantity button:disabled { opacity:.5; cursor:not-allowed; }
+[data-ui-surface="barber"] .barber-product-picker-quantity span { min-width:22px; text-align:center; font-weight:800; }
+[data-ui-surface="barber"] .barber-product-picker-dialog>footer { margin-top:14px; display:flex; flex:none; justify-content:flex-end; gap:8px; }
+[data-ui-surface="barber"] .barber-product-picker-dialog>footer button { min-height:42px; padding:0 13px; border-radius:11px; font-size:11px; font-weight:800; cursor:pointer; }
+[data-ui-surface="barber"] .barber-picker-clear { border:1px solid var(--lc-border); color:var(--lc-text); background:var(--lc-card); }
+[data-ui-surface="barber"] .barber-picker-confirm { border:1px solid var(--lc-accent); color:var(--lc-accent-foreground,var(--dash-text)); background:var(--lc-accent); }
+[data-ui-surface="barber"] .barber-picker-confirm:disabled { opacity:.5; cursor:not-allowed; }
+[data-ui-surface="barber"] .appointment-no-show-confirmation { display:grid; gap:14px; }
+[data-ui-surface="barber"] .appointment-no-show-confirmation p { color:var(--lc-muted); }
+
+[data-ui-surface="barber"] .appointment-extra-charge-toggle { min-height:54px; padding:10px 12px; display:flex; align-items:center; gap:11px; border:1px solid var(--lc-border); border-radius:13px; background:color-mix(in srgb,var(--lc-card) 86%,transparent); cursor:pointer; }
+[data-ui-surface="barber"] .appointment-extra-charge-toggle input { width:20px; height:20px; flex:none; accent-color:var(--lc-accent); }
+[data-ui-surface="barber"] .appointment-extra-charge-toggle span { display:grid; gap:3px; }
+[data-ui-surface="barber"] .appointment-extra-charge-toggle strong { color:var(--lc-text); font-size:13px; }
+[data-ui-surface="barber"] .appointment-extra-charge-toggle small { color:var(--lc-muted); font-size:11px; }
+
+@media(max-width:600px) {
+  [data-ui-surface="barber"] .barber-account-details dl>div { min-height:54px; }
+  [data-ui-surface="barber"] .barber-account-details dt { flex:none; font-size:11px; }
+  [data-ui-surface="barber"] .barber-account-details dd { font-size:11px; }
+  [data-ui-surface="barber"] .barber-gallery-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  [data-ui-surface="barber"] .barber-gallery-list .barber-gallery-card { padding:7px; }
+  [data-ui-surface="barber"] .barber-commission-card { min-height:98px; padding:11px 9px; gap:8px; }
+  [data-ui-surface="barber"] .barber-commission-icon { width:32px; height:32px; border-radius:11px; }
+  [data-ui-surface="barber"] .barber-commission-card small { font-size:10px; }
+  [data-ui-surface="barber"] .barber-commission-card strong { font-size:17px; }
+  [data-ui-surface="barber"] .barber-product-recommendation-summary { align-items:flex-start; flex-direction:column; }
+  [data-ui-surface="barber"] .barber-recommend-product-button { width:100%; }
+  [data-ui-surface="barber"] .barber-product-picker-dialog { width:calc(100vw - 12px); height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px); max-height:none; padding:16px; border-radius:18px; }
+  [data-ui-surface="barber"] .barber-product-picker-dialog { width:calc(100vw - 12px); height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px); max-height:none; }
+  [data-ui-surface="barber"] .barber-pulse .barber-notification-link { width:38px; height:38px; }
 }

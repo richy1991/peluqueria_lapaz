@@ -1,0 +1,125 @@
+/* Colors match apps/mobile/.../LegendClubTheme.kt. */
+:is([data-ui-surface="client"], [data-ui-surface="barber"]) {
+  color-scheme: light;
+  --lc-background: #D3D7DC;
+  --lc-glass-surface: #ECEFF2;
+  --lc-glass-raised: #E1E5E9;
+  --lc-border: #A9B1BA;
+  --lc-text: #171A1F;
+  --lc-muted: #59636F;
+  --lc-accent: #485461;
+  --lc-accent-dark: #485461;
+  --lc-accent-foreground: #F7F8F9;
+  --lc-accent-soft: #CDD4DB;
+  --lc-header: #15191E;
+  --lc-glass-border: #8B95A0;
+  --lc-success: #18794E;
+  --lc-success-soft: #D7EADF;
+  --lc-danger: #A63243;
+  --lc-danger-soft: #F2DDE1;
+  --lc-backdrop-overlay: rgba(211, 215, 220, .88);
+}
+
+:is([data-ui-surface="client"], [data-ui-surface="barber"]).panel-theme[data-panel-theme="dark"],
+:is([data-ui-surface="client"], [data-ui-surface="barber"]) .panel-theme[data-panel-theme="dark"] {
+  --lc-background: #0B0D10;
+  --lc-glass-surface: #171B21F2;
+  --lc-glass-raised: #242B33;
+  --lc-border: #39434E;
+  --lc-text: #F2F4F7;
+  --lc-muted: #A3ADB7;
+  --lc-accent: #D0D6DE;
+  --lc-accent-dark: #D0D6DE;
+  --lc-accent-foreground: #15191E;
+  --lc-accent-soft: #2A323B;
+  --lc-header: #080A0D;
+  --lc-glass-border: #6F7A8680;
+  --lc-success: #5FC99A;
+  --lc-success-soft: #33483E33;
+  --lc-danger: #F08087;
+  --lc-danger-soft: #3C252B3C;
+  --lc-backdrop-overlay: rgba(11, 13, 16, .88);
+  color-scheme: dark;
+}
+
+:is([data-ui-surface="client"], [data-ui-surface="barber"]).panel-theme,
+:is([data-ui-surface="client"], [data-ui-surface="barber"]) .panel-theme,
+:is([data-ui-surface="client"], [data-ui-surface="barber"]) .panel-theme[data-panel-theme] :is(.panel-client-shell, .barber-portal) {
+  --lc-surface: var(--lc-background);
+  --lc-card: var(--lc-glass-surface);
+  --lc-raised: var(--lc-glass-raised);
+  --lc-primary: var(--lc-header);
+  --lc-secondary: var(--lc-glass-raised);
+  --lc-accent-dark: var(--lc-accent);
+
+  --brand-ink: var(--lc-text);
+  --brand-muted: var(--lc-muted);
+  --brand-page: var(--lc-background);
+  --brand-surface: var(--lc-glass-surface);
+  --brand-surface-muted: var(--lc-glass-raised);
+  --brand-primary: var(--lc-accent);
+  --brand-primary-strong: var(--lc-accent);
+  --brand-brass: var(--lc-accent);
+  --brand-success: var(--lc-success);
+  --brand-danger: var(--lc-danger);
+  --brand-line: var(--lc-border);
+
+  --client-accent: var(--lc-accent);
+  --client-accent-strong: var(--lc-accent);
+  --client-bg: var(--lc-background);
+  --client-card: var(--lc-glass-surface);
+  --client-card-muted: var(--lc-glass-raised);
+  --client-text: var(--lc-text);
+  --client-muted: var(--lc-muted);
+  --client-line: var(--lc-border);
+  --client-nav-accent: var(--lc-accent);
+  --client-nav-muted: var(--lc-muted);
+
+  --dash-bg: var(--lc-background);
+  --dash-surface: var(--lc-glass-surface);
+  --dash-card: var(--lc-glass-surface);
+  --dash-card-2: var(--lc-glass-raised);
+  --dash-line: var(--lc-border);
+  --dash-cyan: var(--lc-accent);
+  --dash-copper: var(--lc-accent);
+  --dash-text: var(--lc-text);
+  --dash-muted: var(--lc-muted);
+  --app-theme-color: var(--lc-background);
+
+  --ink: var(--lc-text);
+  --muted-ink: var(--lc-muted);
+  --paper: var(--lc-background);
+  --paper-deep: var(--lc-glass-raised);
+  --white: var(--lc-glass-surface);
+  --copper: var(--lc-accent);
+  --copper-light: var(--lc-accent);
+  --gold: var(--lc-accent);
+  --line: var(--lc-border);
+
+  --public-ink: var(--lc-text);
+  --public-surface: var(--lc-header);
+  --public-card: var(--lc-glass-surface);
+  --public-raised: var(--lc-glass-raised);
+  --public-text: var(--lc-text);
+  --public-muted: var(--lc-muted);
+  --public-accent: var(--lc-accent);
+  --public-action: var(--lc-accent);
+  --public-action-hover: var(--lc-accent);
+  --public-line: var(--lc-border);
+  --public-link-accent: var(--lc-accent);
+  --public-link-bg: var(--lc-glass-surface);
+  --public-link-line: var(--lc-border);
+  --public-link-text: var(--lc-text);
+
+  --barber-mobile-accent: var(--lc-accent);
+  --barber-mobile-surface: var(--lc-glass-surface);
+}
+
+:is([data-ui-surface="client"], [data-ui-surface="barber"]) :is(.panel-client-shell, .barber-portal) {
+  color: var(--lc-text);
+  background-color: var(--lc-background);
+  background-image: linear-gradient(var(--lc-backdrop-overlay), var(--lc-backdrop-overlay)), url("/brand/legend-club-salon-header.jpg");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}

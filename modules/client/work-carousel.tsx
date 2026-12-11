@@ -46,24 +46,12 @@ export function WorkCarousel({ items, href }: { items: WorkCarouselItem[]; href:
         aria-live="polite"
       >
         <span>{item.title}</span>
-        <strong>Ver trabajo</strong>
+        <strong>Ver trabajo ›</strong>
       </Link>
-    </div>
-    <div className="work-carousel-controls">
-      <div className="work-carousel-dots" aria-label="Seleccionar trabajo">
-        {slides.map((slide, index) => <button
-          key={slide.id}
-          type="button"
-          className={index === activeIndex ? "active" : ""}
-          aria-label={`Mostrar trabajo ${index + 1}`}
-          aria-current={index === activeIndex}
-          onClick={() => setPage([index, index > activeIndex ? 1 : -1])}
-        />)}
-      </div>
-      <div className="work-carousel-arrows">
+      {slides.length > 1 && <div className="work-carousel-arrows">
         <button type="button" aria-label="Trabajo anterior" onClick={() => paginate(-1)}><ChevronLeft /></button>
         <button type="button" aria-label="Trabajo siguiente" onClick={() => paginate(1)}><ChevronRight /></button>
-      </div>
+      </div>}
     </div>
   </div>;
 }

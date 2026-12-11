@@ -23,11 +23,13 @@ export function BusinessStatus({ configuredStatus, initialStatus, statusMessage,
   }, [configuredStatus, hours, timezone]);
 
   const isOpen = status === "open" || status === "appointment_only";
-  const text = isOpen
-    ? status === "appointment_only" ? "Atención solo con reserva" : "Abierto ahora"
-    : status === "emergency_closed" ? "Cerrado por emergencia" : status === "schedule_closed" ? "Cerrado ahora" : "Cerrado temporalmente";
-  const message = status === "schedule_closed" ? "Fuera del horario de atención" : statusMessage;
   const compact = variant === "client";
+  const text = compact
+    ? isOpen ? "Abierto" : "Cerrado"
+    : isOpen
+      ? status === "appointment_only" ? "Atención solo con reserva" : "Abierto ahora"
+      : status === "emergency_closed" ? "Cerrado por emergencia" : status === "schedule_closed" ? "Cerrado ahora" : "Cerrado temporalmente";
+  const message = status === "schedule_closed" ? "Fuera del horario de atención" : statusMessage;
 
   return <div className={`open-pill business-status ${isOpen ? "" : "closed-pill"} ${compact ? "client-business-status" : ""}`} aria-live="polite" title={compact && message ? message : undefined}><span /> <strong>{text}</strong>{!compact && message ? ` · ${message}` : ""}</div>;
 }

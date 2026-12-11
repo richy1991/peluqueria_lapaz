@@ -8,27 +8,46 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MailOutline
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Settings
 import com.legendclub.barberia.ui.icons.filled.History
 import com.legendclub.barberia.ui.icons.filled.Image
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
+import com.legendclub.barberia.ui.icons.filled.Badge
+import com.legendclub.barberia.ui.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import com.legendclub.barberia.ui.components.LiquidGlassAlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,11 +62,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.legendclub.barberia.BuildConfig
 import com.legendclub.barberia.data.RoleRepository
+import com.legendclub.barberia.data.ScreenSnapshotCache
 import com.legendclub.barberia.data.SupabaseClientProvider
 import com.legendclub.barberia.ui.components.BarberNavigationBar
 import com.legendclub.barberia.ui.components.ClubBackdrop
@@ -87,6 +109,24 @@ private data class BarberGalleryPost(
     val status: String,
     @SerialName("source_type") val sourceType: String? = null,
     @SerialName("created_at") val createdAt: String,
+    @SerialName("image_path") val imagePath: String? = null,
+    @SerialName("image_paths") val imagePaths: List<String> = emptyList(),
+)
+
+@Serializable
+private data class BarberAccountProfile(
+    val email: String? = null,
+    val phone: String? = null,
+    val status: String = "active",
+    @SerialName("no_show_count") val noShowCount: Int = 0,
+)
+
+@Serializable
+private data class BarberManagerSnapshot(
+    val barberId: String,
+    val profile: BarberPublicProfile,
+    val accountProfile: BarberAccountProfile? = null,
+    val gallery: List<BarberGalleryPost> = emptyList(),
 )
 
 @Serializable
@@ -119,9 +159,16 @@ fun BarberProfileManagerScreen(
     val scope = rememberCoroutineScope()
     val userId = SupabaseClientProvider.client.auth.currentSessionOrNull()?.user?.id.orEmpty()
     val isGalleryView = view == "gallery"
-    var barberId by rememberSaveable(userId) { mutableStateOf("") }
-    var profile by remember { mutableStateOf<BarberPublicProfile?>(null) }
-    var gallery by remember { mutableStateOf<List<BarberGalleryPost>>(emptyList()) }
+    val snapshotKey = remember(userId, isGalleryView) {
+        ScreenSnapshotCache.key(if (isGalleryView) "barber-gallery" else "barber-profile", userId)
+    }
+    var snapshot by remember(userId, isGalleryView) {
+        mutableStateOf(ScreenSnapshotCache.peek(snapshotKey, BarberManagerSnapshot.serializer()))
+    }
+    var barberId by rememberSaveable(userId, isGalleryView) { mutableStateOf(snapshot?.barberId.orEmpty()) }
+    var profile by remember(userId, isGalleryView) { mutableStateOf(snapshot?.profile) }
+    var accountProfile by remember(userId, isGalleryView) { mutableStateOf(snapshot?.accountProfile) }
+    var gallery by remember(userId, isGalleryView) { mutableStateOf(snapshot?.gallery.orEmpty()) }
     var displayName by rememberSaveable(userId) { mutableStateOf("") }
     var bio by rememberSaveable(userId) { mutableStateOf("") }
     var specialties by rememberSaveable(userId) { mutableStateOf("") }
@@ -132,11 +179,15 @@ fun BarberProfileManagerScreen(
     var sourceUrl by rememberSaveable { mutableStateOf("") }
     var clientConsent by rememberSaveable { mutableStateOf(false) }
     var galleryImages by remember { mutableStateOf<List<Uri>>(emptyList()) }
-    var loading by rememberSaveable(userId) { mutableStateOf(true) }
+    var loading by rememberSaveable(userId, isGalleryView) { mutableStateOf(snapshot == null) }
     var busy by rememberSaveable { mutableStateOf(false) }
+    var editProfileOpen by rememberSaveable { mutableStateOf(false) }
+    var publishWorkOpen by rememberSaveable { mutableStateOf(false) }
     var message by rememberSaveable { mutableStateOf("") }
     var messageSuccess by rememberSaveable { mutableStateOf(false) }
     var refreshKey by rememberSaveable { mutableStateOf(0) }
+    var signOutBusy by rememberSaveable { mutableStateOf(false) }
+    var showSignOutDialog by rememberSaveable { mutableStateOf(false) }
 
     val profilePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) profilePhoto = uri.toString()
@@ -145,23 +196,54 @@ fun BarberProfileManagerScreen(
         galleryImages = uris.take(3)
     }
 
-    LaunchedEffect(userId, refreshKey) {
-        loading = true
+    LaunchedEffect(snapshotKey, refreshKey) {
         message = ""
+        if (snapshot == null) {
+            ScreenSnapshotCache.read(context, snapshotKey, BarberManagerSnapshot.serializer())?.let { cached ->
+                snapshot = cached
+                barberId = cached.barberId
+                profile = cached.profile
+                accountProfile = cached.accountProfile
+                gallery = cached.gallery
+                displayName = cached.profile.displayName
+                bio = cached.profile.bio.orEmpty()
+                specialties = cached.profile.specialties.orEmpty().joinToString(", ")
+            }
+        }
+        if (!ScreenSnapshotCache.needsRefresh(snapshotKey)) {
+            loading = false
+            return@LaunchedEffect
+        }
+        loading = snapshot == null
         try {
             check(userId.isNotBlank()) { "Inicia sesión para consultar tu perfil de peluquero." }
             val barber = RoleRepository.activeBarber() ?: error("No se encontró tu perfil de peluquero.")
             barberId = barber.id
             val supabase = SupabaseClientProvider.client
+            accountProfile = runCatching {
+                supabase.from("profiles").select(columns = Columns.list("email", "phone", "status", "no_show_count")) {
+                    filter { eq("id", userId) }
+                    limit(1)
+                }.decodeList<BarberAccountProfile>().firstOrNull()
+            }.getOrNull()
             profile = supabase.from("barber_profiles").select(columns = Columns.list("id", "display_name", "bio", "specialties", "photo_path")) {
                 filter { eq("id", barber.id) }
                 limit(1)
             }.decodeList<BarberPublicProfile>().firstOrNull() ?: error("No se encontraron los datos del perfil.")
-            gallery = supabase.from("gallery_posts").select(columns = Columns.list("id", "title", "status", "source_type", "created_at")) {
-                filter { eq("barber_id", barber.id) }
+            gallery = supabase.from("gallery_posts").select(columns = Columns.list("id", "title", "status", "source_type", "created_at", "image_path", "image_paths")) {
+                filter { eq("barber_id", barber.id); eq("created_by", userId) }
                 order("created_at", Order.DESCENDING)
                 limit(30)
             }.decodeList<BarberGalleryPost>()
+            val freshSnapshot = BarberManagerSnapshot(
+                barberId = barber.id,
+                profile = profile ?: error("No se encontraron los datos del perfil."),
+                accountProfile = accountProfile,
+                gallery = gallery,
+            )
+            snapshot = freshSnapshot
+            ScreenSnapshotCache.write(context, snapshotKey, freshSnapshot, BarberManagerSnapshot.serializer())
+            ScreenSnapshotCache.markRefreshed(snapshotKey)
             profile?.let { current ->
                 displayName = current.displayName
                 bio = current.bio.orEmpty()
@@ -175,8 +257,32 @@ fun BarberProfileManagerScreen(
         }
     }
 
+    LaunchedEffect(snapshotKey) {
+        ScreenSnapshotCache.invalidations(snapshotKey).collect { refreshKey++ }
+    }
+
     fun chooseProfilePhoto() = profilePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     fun chooseGalleryImages() = galleryPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+
+    fun forceRefresh() {
+        ScreenSnapshotCache.invalidate(snapshotKey)
+        refreshKey++
+    }
+
+    fun signOut() {
+        signOutBusy = true
+        scope.launch {
+            try {
+                SupabaseClientProvider.client.auth.signOut()
+            } catch (reason: Exception) {
+                message = reason.message ?: "No se pudo cerrar sesiÃ³n."
+                messageSuccess = false
+            } finally {
+                signOutBusy = false
+                showSignOutDialog = false
+            }
+        }
+    }
 
     fun saveProfile() {
         val name = displayName.trim()
@@ -203,7 +309,8 @@ fun BarberProfileManagerScreen(
                 profilePhoto = null
                 message = "Tu perfil público se actualizó correctamente."
                 messageSuccess = true
-                refreshKey++
+                editProfileOpen = false
+                forceRefresh()
             } catch (reason: Exception) {
                 if (!uploadedPath.isNullOrBlank()) runCatching { SupabaseClientProvider.client.storage.from("public-media").delete(uploadedPath) }
                 message = reason.message ?: "No se pudo guardar el perfil."
@@ -247,7 +354,8 @@ fun BarberProfileManagerScreen(
                 galleryImages = emptyList()
                 message = "La publicación se compartió con la galería de la app."
                 messageSuccess = true
-                refreshKey++
+                publishWorkOpen = false
+                forceRefresh()
             } catch (reason: Exception) {
                 if (uploaded.isNotEmpty()) runCatching { SupabaseClientProvider.client.storage.from("public-media").delete(*uploaded.toTypedArray()) }
                 message = reason.message ?: "No se pudo publicar."
@@ -258,6 +366,14 @@ fun BarberProfileManagerScreen(
         }
     }
 
+    val barberName = profile?.displayName?.takeIf(String::isNotBlank)
+        ?: SupabaseClientProvider.client.auth.currentSessionOrNull()?.user?.email?.substringBefore('@')
+        ?: "Peluquero"
+    val accountEmail = accountProfile?.email
+        ?: SupabaseClientProvider.client.auth.currentSessionOrNull()?.user?.email
+        ?: "Pendiente"
+    val initials = barberName.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.toString() }.joinToString("").uppercase().ifBlank { "LC" }
+
     ClubBackdrop(floatingPageHeader = true) {
         Column(Modifier.fillMaxSize()) {
             LazyColumn(
@@ -267,97 +383,263 @@ fun BarberProfileManagerScreen(
             ) {
                 item {
                     PageHeading(
-                        if (isGalleryView) "PORTAFOLIO" else "PRESENCIA PÚBLICA",
-                        if (isGalleryView) "Mis trabajos" else "Mi perfil público",
-                        if (isGalleryView) "Comparte trabajos autorizados o referencias con su fuente." else "Actualiza la información que tus clientes ven al reservar.",
+                        if (isGalleryView) "PORTAFOLIO" else "CUENTA PERSONAL",
+                        if (isGalleryView) "Mis trabajos" else "Mi perfil",
+                        if (isGalleryView) "Tus publicaciones y sus imágenes." else "Consulta tus datos y tu presentación profesional.",
                     )
                 }
-                if (loading) item { InlineNotice("Cargando tu perfil…", success = true) }
+                if (loading) item { InlineNotice("Cargando tu perfil...", success = true) }
                 if (message.isNotBlank()) item { InlineNotice(message, success = messageSuccess) }
-                if (!isGalleryView && profile != null) item {
-                    GlassCard {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            val image = profilePhoto?.let(Uri::parse)?.toString()?.takeIf(String::isNotBlank) ?: profile?.photoPath?.let(::barberMediaUrl)
-                            if (image != null) AsyncImage(model = image, contentDescription = "Foto de perfil", modifier = Modifier.size(74.dp).clip(RoundedCornerShape(19.dp)), contentScale = ContentScale.Crop)
-                            else Surface(modifier = Modifier.size(74.dp), shape = RoundedCornerShape(19.dp), color = colors.glassRaised) {
-                                Icon(Icons.Default.Person, null, modifier = Modifier.padding(22.dp), tint = colors.accent)
+
+                if (!isGalleryView && profile != null) {
+                    item {
+                        Column(
+                            Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(7.dp),
+                        ) {
+                            val avatar = profile?.photoPath?.let(::barberMediaUrl)
+                            Surface(
+                                modifier = Modifier.size(96.dp),
+                                shape = CircleShape,
+                                color = colors.glassRaised,
+                                border = BorderStroke(1.dp, colors.glassBorder),
+                                shadowElevation = 0.dp,
+                            ) {
+                                if (avatar != null) {
+                                    AsyncImage(model = avatar, contentDescription = "Foto de $barberName", modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+                                } else {
+                                    Text(initials, color = colors.text, fontSize = 28.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 27.dp))
+                                }
                             }
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(profile?.displayName.orEmpty(), color = colors.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                Text(profile?.bio?.takeIf(String::isNotBlank) ?: "Agrega una presentación para que los clientes te conozcan.", color = colors.muted, fontSize = 11.sp, lineHeight = 16.sp)
-                                Text(profile?.specialties.orEmpty().joinToString(" · ").ifBlank { "Especialidades por definir" }, color = colors.muted, fontSize = 10.sp)
+                            Surface(shape = CircleShape, color = colors.accentSoft, border = BorderStroke(1.dp, colors.glassBorder)) {
+                                Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Badge, null, tint = colors.accent, modifier = Modifier.size(14.dp))
+                                    Text("Peluquero", color = colors.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
                             }
+                            Text(barberName, color = colors.text, fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
-                        if (profilePhoto != null) AsyncImage(model = profilePhoto, contentDescription = "Nueva foto de perfil", modifier = Modifier.size(110.dp).clip(RoundedCornerShape(16.dp)).align(Alignment.CenterHorizontally), contentScale = ContentScale.Crop)
-                        ClubButton(if (profilePhoto != null) "Cambiar fotografía seleccionada" else "Elegir fotografía", secondary = true, onClick = ::chooseProfilePhoto)
-                        ClubTextField("Nombre público", displayName, { displayName = it.take(80) }, placeholder = "Tu nombre profesional")
-                        ClubTextField("Especialidades separadas por coma", specialties, { specialties = it.take(160) }, placeholder = "Degradados, barba, diseño")
-                        ClubTextField("Presentación", bio, { bio = it.take(500) }, placeholder = "Cuéntales sobre tu experiencia", singleLine = false)
-                        ClubButton("Guardar perfil", loading = busy, enabled = !loading, onClick = ::saveProfile)
-                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    }
+                    item {
+                        GlassCard {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("Tu cuenta", color = colors.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text("Datos de tu perfil", color = colors.muted, fontSize = 12.sp)
+                                }
+                                IconButton(onClick = { editProfileOpen = true }, enabled = !loading) {
+                                    Icon(Icons.Default.Edit, contentDescription = "Editar perfil profesional", tint = colors.accent)
+                                }
+                                IconButton(onClick = { onNavigate("barber-notifications") }) {
+                                    Icon(Icons.Default.Notifications, contentDescription = "Ver notificaciones", tint = colors.accent)
+                                }
+                                IconButton(onClick = { onNavigate("barber-notification-settings") }) {
+                                    Icon(Icons.Default.Settings, contentDescription = "Configurar notificaciones", tint = colors.accent)
+                                }
+                            }
+                            BarberProfileInfoRow(Icons.Default.MailOutline, "Correo", accountEmail)
+                            BarberProfileInfoRow(Icons.Default.Phone, "Teléfono", accountProfile?.phone ?: "Pendiente de registrar")
+                            BarberProfileInfoRow(
+                                Icons.Default.CheckCircle,
+                                "Estado",
+                                if (accountProfile?.status == "active") "Activo" else accountProfile?.status ?: "Pendiente",
+                                valueColor = if (accountProfile?.status == "active") colors.success else colors.text,
+                            )
+                            BarberProfileInfoRow(Icons.Default.WarningAmber, "Inasistencias", accountProfile?.noShowCount?.toString() ?: "0")
+                            Text("Perfil profesional", color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text(profile?.specialties.orEmpty().joinToString(" · ").ifBlank { "Especialidades por definir" }, color = colors.muted, fontSize = 12.sp)
+                            Text(profile?.bio?.takeIf(String::isNotBlank) ?: "Agrega una presentación para que los clientes te conozcan.", color = colors.muted, fontSize = 12.sp, lineHeight = 17.sp)
+                        }
+                    }
+                    item {
+                        GlassCard {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Icon(Icons.Default.Person, null, tint = colors.accent)
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("Preferencias y ayuda", color = colors.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                    Text("Personaliza la apariencia de la app.", color = colors.muted, fontSize = 11.sp)
+                                }
+                            }
                             Text("Apariencia", color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text("Elige el tema de la app o usa el de tu teléfono.", color = colors.muted, fontSize = 11.sp)
                             AppearanceSelector(appearance, onAppearanceChange)
+                            ClubButton("Cerrar sesión", secondary = true, enabled = !signOutBusy, loading = signOutBusy, onClick = { showSignOutDialog = true })
                         }
                     }
                 }
+
                 if (isGalleryView) {
                     item {
-                        GlassCard {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                Icon(Icons.Default.Image, null, tint = colors.accent)
-                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("Nueva publicación", color = colors.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                                    Text("Se publicará en la galería del equipo.", color = colors.muted, fontSize = 11.sp)
-                                }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("Catálogo de trabajos", color = colors.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text("Solo se muestran publicaciones tuyas.", color = colors.muted, fontSize = 11.sp)
                             }
-                            ClubTextField("Título", title, { title = it.take(120) }, placeholder = "Ej. Degradado medio")
-                            ClubTextField("Descripción", description, { description = it.take(500) }, placeholder = "Detalles del corte o estilo", singleLine = false)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                ChoiceChip("Trabajo propio", sourceType == "own_work", Modifier.weight(1f)) { sourceType = "own_work" }
-                                ChoiceChip("Referencia", sourceType == "reference", Modifier.weight(1f)) { sourceType = "reference" }
-                            }
-                            if (sourceType == "reference") ClubTextField("Enlace de la fuente", sourceUrl, { sourceUrl = it.take(500) }, placeholder = "https://…", keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri))
-                            else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("Tengo autorización del cliente", color = colors.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    Text("Necesario para compartir trabajos propios.", color = colors.muted, fontSize = 10.sp)
-                                }
-                                Switch(checked = clientConsent, onCheckedChange = { clientConsent = it })
-                            }
-                            if (galleryImages.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                                galleryImages.forEachIndexed { index, uri ->
-                                    AsyncImage(model = uri, contentDescription = "Imagen seleccionada ${index + 1}", modifier = Modifier.weight(1f).height(90.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
-                                }
-                            }
-                            ClubButton(if (galleryImages.isNotEmpty()) "Cambiar imágenes (${galleryImages.size})" else "Elegir imágenes · máximo 3", secondary = true, onClick = ::chooseGalleryImages)
-                            ClubButton("Publicar en la galería", loading = busy, onClick = ::publishGallery)
+                            TextButton(
+                                onClick = { message = ""; publishWorkOpen = true },
+                                enabled = !loading && !busy,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) { Text("Agregar nuevo") }
                         }
                     }
-                    item {
-                        GlassCard {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                Icon(Icons.Default.History, null, tint = colors.accent)
-                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("Publicaciones recientes", color = colors.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                                    Text("El estado se sincroniza con la galería pública.", color = colors.muted, fontSize = 11.sp)
-                                }
-                            }
-                            if (gallery.isEmpty()) Text("Aún no publicaste imágenes. Tu primera publicación aparecerá cuando la compartas.", color = colors.muted, fontSize = 12.sp)
-                            gallery.forEach { post ->
-                                Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(post.title, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                    Text("${if (post.sourceType == "reference") "Referencia" else "Trabajo propio"} · ${post.status} · ${post.createdAt.take(10)}", color = colors.muted, fontSize = 10.sp)
-                                }
-                            }
+                    if (gallery.isEmpty() && !loading) item {
+                        Text("Todavía no subiste trabajos. Usa Agregar nuevo para crear tu catálogo.", color = colors.muted, fontSize = 12.sp)
+                    }
+                    items(gallery.chunked(2), key = { row -> row.joinToString("-") { it.id } }) { posts ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            posts.forEach { post -> BarberWorkCatalogCard(post, Modifier.weight(1f)) }
+                            if (posts.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
-                if (message.isNotBlank() && !messageSuccess) item { ClubButton("Reintentar", secondary = true, onClick = { refreshKey++ }) }
+
+                if (message.isNotBlank() && !messageSuccess && !publishWorkOpen && !editProfileOpen) {
+                    item { ClubButton("Reintentar", secondary = true, onClick = ::forceRefresh) }
+                }
             }
             BarberNavigationBar(active = if (isGalleryView) "trabajos" else "perfil", onNavigate = { key ->
                 onNavigate(when (key) { "agenda" -> "barber-home"; "perfil" -> "barber-profile"; "trabajos" -> "barber-works"; else -> "barber-balance" })
             })
+        }
+    }
+
+    if (editProfileOpen) LiquidGlassAlertDialog(
+        onDismissRequest = { if (!busy) editProfileOpen = false },
+        title = { Text("Editar perfil") },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (profilePhoto != null) AsyncImage(model = profilePhoto, contentDescription = "Nueva foto de perfil", modifier = Modifier.size(100.dp).clip(RoundedCornerShape(16.dp)).align(Alignment.CenterHorizontally), contentScale = ContentScale.Crop)
+                if (message.isNotBlank() && !messageSuccess) InlineNotice(message)
+                ClubButton(if (profilePhoto != null) "Cambiar fotografía seleccionada" else "Elegir fotografía", secondary = true, onClick = ::chooseProfilePhoto)
+                ClubTextField("Nombre público", displayName, { displayName = it.take(80) }, placeholder = "Tu nombre profesional")
+                ClubTextField("Especialidades separadas por coma", specialties, { specialties = it.take(160) }, placeholder = "Degradados, barba, diseño")
+                ClubTextField("Presentación", bio, { bio = it.take(500) }, placeholder = "Cuéntales sobre tu experiencia", singleLine = false)
+            }
+        },
+        confirmButton = { TextButton(enabled = !busy && !loading, onClick = ::saveProfile) { Text(if (busy) "Guardando…" else "Guardar perfil") } },
+        dismissButton = { TextButton(enabled = !busy, onClick = { editProfileOpen = false }) { Text("Cancelar") } },
+        containerColor = colors.glassSurface,
+        titleContentColor = colors.text,
+        textContentColor = colors.muted,
+    )
+
+    if (publishWorkOpen) LiquidGlassAlertDialog(
+        onDismissRequest = { if (!busy) publishWorkOpen = false },
+        title = { Text("Publicar trabajo") },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (message.isNotBlank() && !messageSuccess) InlineNotice(message)
+                Text("Se publicará en la galería del equipo.", color = colors.muted, fontSize = 12.sp)
+                ClubTextField("Título", title, { title = it.take(120) }, placeholder = "Ej. Degradado medio")
+                ClubTextField("Descripción", description, { description = it.take(500) }, placeholder = "Detalles del corte o estilo", singleLine = false)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChoiceChip("Trabajo propio", sourceType == "own_work", Modifier.weight(1f)) { sourceType = "own_work" }
+                    ChoiceChip("Referencia", sourceType == "reference", Modifier.weight(1f)) { sourceType = "reference" }
+                }
+                if (sourceType == "reference") ClubTextField("Enlace de la fuente", sourceUrl, { sourceUrl = it.take(500) }, placeholder = "https://…", keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri))
+                else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Tengo autorización del cliente", color = colors.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Necesario para compartir trabajos propios.", color = colors.muted, fontSize = 10.sp)
+                    }
+                    Switch(checked = clientConsent, onCheckedChange = { clientConsent = it })
+                }
+                if (galleryImages.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    galleryImages.forEachIndexed { index, uri ->
+                        AsyncImage(model = uri, contentDescription = "Imagen seleccionada ${index + 1}", modifier = Modifier.weight(1f).height(90.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
+                    }
+                }
+                if (busy) Text("Subiendo las imágenes y guardando el trabajo?", color = colors.muted, fontSize = 11.sp)
+                ClubButton(if (galleryImages.isNotEmpty()) "Cambiar imágenes (${galleryImages.size})" else "Elegir imágenes · máximo 3", secondary = true, onClick = ::chooseGalleryImages)
+            }
+        },
+        confirmButton = { TextButton(enabled = !busy && !loading, onClick = ::publishGallery) { Text(if (busy) "Publicando…" else "Compartir trabajo") } },
+        dismissButton = { TextButton(enabled = !busy, onClick = { publishWorkOpen = false }) { Text("Cancelar") } },
+        containerColor = colors.glassSurface,
+        titleContentColor = colors.text,
+        textContentColor = colors.muted,
+    )
+
+    if (showSignOutDialog) LiquidGlassAlertDialog(
+        onDismissRequest = { if (!signOutBusy) showSignOutDialog = false },
+        title = { Text("Cerrar sesión") },
+        text = { Text("¿Quieres salir de tu cuenta en este dispositivo?") },
+        confirmButton = { TextButton(enabled = !signOutBusy, onClick = ::signOut) { Text("Cerrar sesión") } },
+        dismissButton = { TextButton(enabled = !signOutBusy, onClick = { showSignOutDialog = false }) { Text("Seguir aquí") } },
+        containerColor = colors.glassSurface,
+        titleContentColor = colors.text,
+        textContentColor = colors.muted,
+    )
+}
+
+@Composable
+private fun BarberProfileInfoRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    value: String,
+    valueColor: androidx.compose.ui.graphics.Color = LocalClubColors.current.text,
+) {
+    val colors = LocalClubColors.current
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = colors.accent, modifier = Modifier.size(17.dp))
+        Text(label, modifier = Modifier.width(88.dp), color = colors.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(value, modifier = Modifier.weight(1f), color = valueColor, fontSize = 12.sp, textAlign = TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun BarberWorkCatalogCard(post: BarberGalleryPost, modifier: Modifier = Modifier) {
+    val colors = LocalClubColors.current
+    val imagePath = post.imagePaths.firstOrNull() ?: post.imagePath
+    val imageUrl = imagePath?.let(::barberMediaUrl)
+    val status = when (post.status.lowercase()) {
+        "published" -> "Publicado"
+        "pending" -> "Pendiente"
+        "hidden" -> "Oculto"
+        else -> post.status
+    }
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = colors.glassSurface,
+        contentColor = colors.text,
+        border = BorderStroke(1.dp, colors.glassBorder),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+    ) {
+        Column(Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (imageUrl != null) {
+                AsyncImage(
+                    model = imageUrl,
+                    contentDescription = post.title,
+                    modifier = Modifier.fillMaxWidth().height(138.dp).clip(RoundedCornerShape(10.dp)),
+                    contentScale = ContentScale.Crop,
+                )
+            } else {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(138.dp).clip(RoundedCornerShape(10.dp)).background(colors.glassRaised),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Default.Image, contentDescription = null, tint = colors.muted, modifier = Modifier.size(30.dp)) }
+            }
+            Text(post.title, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                "${if (post.sourceType == "reference") "Referencia" else "Trabajo propio"} · $status",
+                color = colors.muted,
+                fontSize = 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(post.createdAt.take(10), color = colors.muted, fontSize = 10.sp)
         }
     }
 }

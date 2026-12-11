@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, Clock3, PackageCheck, Scissors, UserRound } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronRight, Clock3, PackageCheck, Scissors, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
-import { PublicHomeLink } from "@/components/public-home-link";
 import { ClientSecondaryPage } from "@/modules/client/client-secondary-page";
 import { DEFAULT_BUSINESS_TIMEZONE } from "@/lib/business-hours";
 import { createClient } from "@/lib/supabase/server";
@@ -34,20 +33,7 @@ export default async function ClientHistoryPage() {
   const nextDate = nextAppointment ? new Date(nextAppointment.starts_at) : null;
   const serviceSales = sales.flatMap(sale => (sale.sale_items ?? []).filter(item => item.item_type === "service").map(item => ({ sale, item })));
 
-  const header = (
-    <header className="history-hero">
-      <div className="history-header-links client-header-actions">
-        <Link className="history-back" href="/mi-cuenta"><ArrowLeft size={17} aria-hidden="true" /> Mi perfil</Link>
-        <PublicHomeLink />
-      </div>
-      <h1>{title}</h1>
-      <Link className="client-booking-link" href="/reservar?return=%2Fmi-cuenta%2Fhistorial" aria-label="Reservar cita">
-        <CalendarDays size={15} aria-hidden="true" /> Reservar
-      </Link>
-    </header>
-  );
-
-  return <ClientSecondaryPage title={title} className="client-booking-history" header={header}>
+  return <ClientSecondaryPage title={title} eyebrow="ACTIVIDAD DE LA CUENTA" description="Consulta tus citas, servicios y apartados, incluso los que fueron cancelados." className="client-booking-history">
     <div className="history-layout">
       <section id="citas" className="history-section" aria-labelledby="history-appointments-title">
         <div className="history-section-heading">

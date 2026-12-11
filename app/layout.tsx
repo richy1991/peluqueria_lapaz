@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "@/modules/legal/legal-consent.css";
 import { PwaRegistration } from "@/components/pwa-registration";
 import { RouteNavigationIndicator } from "@/components/route-navigation-indicator";
 import { SystemTypographyScope } from "@/components/system-typography-scope";

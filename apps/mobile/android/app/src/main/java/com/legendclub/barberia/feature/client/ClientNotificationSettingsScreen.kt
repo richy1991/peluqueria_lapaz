@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.legendclub.barberia.data.ScreenSnapshotCache
 import com.legendclub.barberia.data.SupabaseClientProvider
 import com.legendclub.barberia.ui.components.AppBackButton
 import com.legendclub.barberia.ui.components.ClubBackdrop
@@ -58,7 +59,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-internal const val ClientNotificationChannelId = "client-updates-v1"
+internal const val AccountNotificationChannelId = "account-updates-v2"
 
 @Serializable
 private data class NotificationPreferences(
@@ -72,13 +73,16 @@ private data class NotificationPreferences(
 )
 
 @Composable
-fun ClientNotificationSettingsScreen(onBack: () -> Unit) {
+fun ClientNotificationSettingsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA PERSONAL") {
     val colors = LocalClubColors.current
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val supabase = SupabaseClientProvider.client
     val scope = rememberCoroutineScope()
     val userId = supabase.auth.currentSessionOrNull()?.user?.id.orEmpty()
+    val snapshotKey = remember(userId, accountLabel) {
+        ScreenSnapshotCache.key(if (accountLabel == "CUENTA DE PELUQUERO") "barber-notification-settings" else "client-notification-settings", userId)
+    }
     var preferences by remember(userId) { mutableStateOf(NotificationPreferences(userId)) }
     var loading by rememberSaveable(userId) { mutableStateOf(true) }
     var busy by rememberSaveable { mutableStateOf(false) }
@@ -106,6 +110,12 @@ fun ClientNotificationSettingsScreen(onBack: () -> Unit) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    LaunchedEffect(userId) {
+        ScreenSnapshotCache.tableChanges(userId).collect { table ->
+            if (table == null || table == "notification_preferences") refreshKey++
+        }
+    }
+
     LaunchedEffect(userId, refreshKey) {
         loading = true
         message = ""
@@ -123,6 +133,7 @@ fun ClientNotificationSettingsScreen(onBack: () -> Unit) {
             messageIsError = true
         } finally {
             loading = false
+            ScreenSnapshotCache.markRefreshed(snapshotKey)
         }
     }
 
@@ -130,7 +141,7 @@ fun ClientNotificationSettingsScreen(onBack: () -> Unit) {
         try {
             val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
                 putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                if (Build.VERSION.SDK_INT >= 26) putExtra(Settings.EXTRA_CHANNEL_ID, ClientNotificationChannelId)
+                if (Build.VERSION.SDK_INT >= 26) putExtra(Settings.EXTRA_CHANNEL_ID, AccountNotificationChannelId)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
@@ -140,7 +151,7 @@ fun ClientNotificationSettingsScreen(onBack: () -> Unit) {
     }
 
     fun enableDeviceNotifications() {
-        createClientNotificationChannel(context)
+        createAccountNotificationChannel(context)
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else if (notificationPermissionEnabled(context)) {
@@ -191,7 +202,7 @@ fun ClientNotificationSettingsScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(13.dp),
         ) {
             item { AppBackButton(onBack) }
-            item { PageHeading("CUENTA PERSONAL", "Configuración de avisos") }
+            item { PageHeading(accountLabel, "Configuración de avisos") }
             if (message.isNotBlank()) item { InlineNotice(message, success = !messageIsError) }
             if (loading) item { InlineNotice("Cargando tus preferencias…", success = true) }
             item {
@@ -270,10 +281,11 @@ internal fun notificationPermissionEnabled(context: Context): Boolean {
     return manager.areNotificationsEnabled()
 }
 
-internal fun createClientNotificationChannel(context: Context) {
+internal fun createAccountNotificationChannel(context: Context) {
     if (Build.VERSION.SDK_INT < 26) return
     val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    val channel = NotificationChannel(ClientNotificationChannelId, "Avisos de LEGEND CLUB", NotificationManager.IMPORTANCE_HIGH).apply {
+    val channel = NotificationChannel(AccountNotificationChannelId, "Avisos de LEGEND CLUB", NotificationManager.IMPORTANCE_HIGH).apply {
+        description = "Promociones, reservas, mensajes, puntos y liquidaciones."
         enableVibration(true)
         vibrationPattern = longArrayOf(0, 220, 120, 220)
         setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, android.media.AudioAttributes.Builder()

@@ -11,9 +11,10 @@ import {
   useSyncExternalStore,
 } from "react";
 import { LogOut, Menu, Monitor, Moon, Palette, Sun, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { FloatingSupportChat } from "@/components/floating-support-chat";
+import { AccountRealtimeSync } from "@/components/account-realtime-sync";
 import { DashboardToastHost } from "@/components/dashboard-toast";
 import { PanelExitGuard } from "@/components/panel-exit-guard";
 import { createClient } from "@/lib/supabase/client";
@@ -40,6 +41,15 @@ function subscribeToMobileViewport(callback: () => void) {
   const media = window.matchMedia("(max-width: 760px)");
   media.addEventListener("change", callback);
   return () => media.removeEventListener("change", callback);
+}
+
+function subscribeToViewportResize(callback: () => void) {
+  window.addEventListener("resize", callback, { passive: true });
+  return () => window.removeEventListener("resize", callback);
+}
+
+function viewportWidthSnapshot() {
+  return window.innerWidth;
 }
 
 function mobileViewportSnapshot() {
@@ -160,26 +170,68 @@ export function PanelResponsiveSidebar({ children, variant = "operations" }: { c
   return mobile ? <PanelViewportPortal>{sidebar}</PanelViewportPortal> : sidebar;
 }
 
-export function PanelExperience({ children, surface = "admin", chatInHeader = false, hideFloatingTools = false }: { children: ReactNode; surface?: PanelSurface; chatInHeader?: boolean; hideFloatingTools?: boolean }) {
+export function PanelExperience({ children, surface = "admin", chatInHeader = false, hideFloatingTools = false, accountUserId, accountRole }: { children: ReactNode; surface?: PanelSurface; chatInHeader?: boolean; hideFloatingTools?: boolean; accountUserId?: string; accountRole?: "client" | "barber" }) {
+  const router = useRouter();
   const value = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const [, resolved] = value.split(":") as [Preference, "light" | "dark"];
+  const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobileViewport = useSyncExternalStore(subscribeToMobileViewport, mobileViewportSnapshot, () => false);
+  const viewportWidth = useSyncExternalStore(subscribeToViewportResize, viewportWidthSnapshot, () => 390);
   const { scrollDirection, scrollY } = useScrollDirection(16, mobileViewport && !mobileNavOpen);
   const chromeHidden = mobileViewport && !mobileNavOpen && scrollY > 96 && scrollDirection === "down";
   const headerScrollY = mobileViewport ? scrollY : 0;
-  const headerProgress = Math.min(1, Math.max(0, headerScrollY / 200));
+  const headerProgress = Math.min(1, Math.max(0, headerScrollY / 160));
+  const isClientHomeHeader = surface === "client" && pathname === "/mi-cuenta";
+  const expandedHeaderHeight = isClientHomeHeader ? 232 : Math.max(viewportWidth / 1.5, 238);
+  const collapsedHeaderHeight = isClientHomeHeader ? 112 : 108;
   const headerStyle = {
-    "--panel-header-height": `${280 - 140 * headerProgress}px`,
-    "--panel-header-title-size": `${48 - 20 * headerProgress}px`,
-    "--panel-header-subtitle-opacity": `${1 - Math.min(1, headerScrollY / 100)}`,
-    "--panel-header-radius": `${24 * headerProgress}px`,
-    "--panel-header-content-gap": `${26 - 20 * headerProgress}px`,
-    "--panel-header-bottom-padding": `${16 - 8 * headerProgress}px`,
+    "--panel-header-height": `${expandedHeaderHeight - (expandedHeaderHeight - collapsedHeaderHeight) * headerProgress}px`,
+    "--panel-header-title-size": `${31 - 14 * headerProgress}px`,
+    "--panel-header-logo-size": `${44 - 8 * headerProgress}px`,
+    "--panel-header-subtitle-opacity": `${headerScrollY >= 154 ? 0 : 1}`,
+    "--panel-header-radius": `${isClientHomeHeader ? 30 : 22}px`,
+    "--panel-header-content-gap": `${9 - 5 * headerProgress}px`,
+    "--panel-header-bottom-padding": `${14 - 6 * headerProgress}px`,
     "--panel-header-padding": `${40 - 20 * headerProgress}px`,
-    "--panel-header-eyebrow-height": `${headerScrollY >= 110 ? 0 : 18}px`,
-    "--panel-header-subtitle-height": `${headerScrollY >= 100 ? 0 : 56}px`,
+    "--panel-header-eyebrow-height": `${headerScrollY >= 154 ? 0 : 18}px`,
+    "--panel-header-subtitle-height": `${headerScrollY >= 154 ? 0 : 64}px`,
   } as CSSProperties;
+
+  useEffect(() => {
+    if (!accountUserId || (surface !== "client" && surface !== "barber")) return;
+    const key = `legend-route-warmup:${accountUserId}:${surface}`;
+    try {
+      if (window.sessionStorage.getItem(key) === "1") return;
+    } catch {
+      // Route prefetch remains useful when browser storage is unavailable.
+    }
+
+    const routes = surface === "client"
+      ? ["/mi-cuenta", "/mi-cuenta/productos", "/mi-cuenta/puntos", "/mi-cuenta/perfil", "/mi-cuenta/historial", "/mi-cuenta/editar-perfil", "/mi-cuenta/galeria", "/mi-cuenta/notificaciones", "/mi-cuenta/configuracion-avisos", "/reservar"]
+      : ["/barbero", "/barbero/trabajos", "/barbero/balance", "/barbero/perfil", "/barbero/notificaciones", "/barbero/configuracion-avisos"];
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let timeoutId = 0;
+    let idleId = 0;
+    const warmRoutes = () => {
+      routes.forEach(path => router.prefetch(path));
+      try {
+        window.sessionStorage.setItem(key, "1");
+      } catch {
+        // A later navigation can still use Next's in-memory route cache.
+      }
+    };
+
+    if (idleWindow.requestIdleCallback) idleId = idleWindow.requestIdleCallback(warmRoutes, { timeout: 1_200 });
+    else timeoutId = window.setTimeout(warmRoutes, 240);
+    return () => {
+      if (timeoutId) window.clearTimeout(timeoutId);
+      if (idleId) idleWindow.cancelIdleCallback?.(idleId);
+    };
+  }, [accountUserId, router, surface]);
 
   useEffect(() => {
     const themedPanel = document.querySelector<HTMLElement>(".panel-client-shell, .cashier-shell, .barber-portal, .admin-shell");
@@ -247,6 +299,7 @@ export function PanelExperience({ children, surface = "admin", chatInHeader = fa
 
   return (
     <MobileNavigationContext.Provider value={navigation}>
+      {accountUserId && accountRole && <AccountRealtimeSync userId={accountUserId} role={accountRole} />}
       <div className={`panel-theme ${chromeHidden && !mobileNavOpen ? "panel-mobile-chrome-hidden" : ""} ${mobileNavOpen ? "mobile-nav-open" : ""} ${chatInHeader ? "panel-chat-in-header" : ""}`} data-ui-surface={surface} data-panel-theme={resolved} style={headerStyle} suppressHydrationWarning>
         {children}
         <PanelExitGuard />

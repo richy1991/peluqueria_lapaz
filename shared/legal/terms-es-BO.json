@@ -1,0 +1,54 @@
+{
+  "version": "2026-12-10-v1",
+  "updatedOn": "10 de diciembre de 2026",
+  "title": "Acuerdo de uso y aviso de privacidad",
+  "summary": "Antes de ingresar o crear una cuenta, revisa qué datos usa LEGEND CLUB, para qué los usa y las condiciones básicas de reservas y servicios.",
+  "sections": [
+    {
+      "title": "1. Responsable y alcance",
+      "body": "El servicio es operado por LEGEND CLUB Barber-shop, en La Paz, Bolivia. Este aviso explica el tratamiento de datos en la aplicación Android y en la versión web, y las reglas básicas para usar sus cuentas de cliente y peluquero. Para consultas o solicitudes sobre tus datos, contacta a la administración de LEGEND CLUB mediante el canal de atención disponible en la aplicación o directamente en el negocio."
+    },
+    {
+      "title": "2. Datos que utilizamos",
+      "body": "Según las funciones que uses, podemos tratar: datos de cuenta e identificación como nombre, correo, teléfono, identificador de usuario y, si lo proporcionas, imagen de perfil; información de reservas como servicio, peluquero elegido, fecha, hora, estado, cancelaciones, observaciones y una imagen de referencia que decidas adjuntar; registros de servicios, productos, cobros, comprobantes y puntos; y, para las cuentas de peluquero, la información necesaria para mostrar servicios atendidos, comisiones y liquidaciones. También tratamos mensajes enviados al soporte, preferencias de notificación y tema, datos técnicos de sesión y los identificadores técnicos necesarios para entregar avisos en el dispositivo. No solicitamos ni recibimos tu contraseña de Google."
+    },
+    {
+      "title": "3. Para qué los usamos",
+      "body": "Usamos estos datos para crear y proteger tu cuenta; mostrar tu perfil y el rol asignado; consultar disponibilidad y gestionar, confirmar, cambiar o cancelar reservas; coordinar la atención entre cliente, peluquero y caja; registrar productos, cobros, comprobantes, puntos, comisiones y liquidaciones; atender consultas; y entregar avisos operativos y de seguridad. Las comunicaciones promocionales se administran por separado desde las preferencias de notificación y marketing disponibles en la cuenta."
+    },
+    {
+      "title": "4. Quién puede verlos y proveedores técnicos",
+      "body": "El peluquero asignado a una cita puede ver la información necesaria para atenderla. Caja puede consultar los conceptos y datos necesarios para registrar el cobro. La administración autorizada puede gestionar cuentas, reservas, soporte y seguridad. Supabase presta funciones técnicas de autenticación, base de datos, almacenamiento y actualización en tiempo real. Si eliges ingresar con Google, Google procesa esa autenticación y la aplicación recibe los datos básicos que autorizas compartir, como identificador, correo, nombre o imagen de perfil. Estos proveedores reciben solo los datos necesarios para prestar sus funciones; LEGEND CLUB no vende tus datos ni los entrega para publicidad de terceros ajenos al servicio. La infraestructura de los proveedores puede procesar o almacenar información fuera de Bolivia según la configuración de sus servicios."
+    },
+    {
+      "title": "5. Imágenes y autorización de publicación",
+      "body": "Una imagen que adjuntes a una reserva se utiliza para preparar esa atención y se muestra únicamente a las personas autorizadas que la necesitan para atenderte. La publicación de fotografías de clientes en la galería, catálogo o redes requiere una autorización específica e independiente. Marcar la casilla de este acuerdo no autoriza publicar tu imagen."
+    },
+    {
+      "title": "6. Seguridad y conservación",
+      "body": "Aplicamos controles de acceso por cuenta y función, y usamos conexiones seguras entre la aplicación y sus servicios. Conservamos la información mientras sea necesaria para mantener la cuenta, gestionar reservas y operaciones, atender reclamos y cumplir obligaciones legales o de registro que correspondan. Si solicitas cerrar la cuenta o eliminar información, revisaremos la solicitud; ciertos comprobantes o registros de operaciones podrían conservarse durante el tiempo necesario para resolver obligaciones, reclamos o requerimientos legales. Ningún servicio conectado a Internet puede garantizar riesgo cero."
+    },
+    {
+      "title": "7. Tus solicitudes sobre datos",
+      "body": "Puedes pedir conocer qué información se conserva sobre ti y solicitar su actualización, rectificación, objeción o eliminación cuando corresponda, contactando a la administración por el canal de atención disponible en la aplicación o en el negocio. La Constitución Política del Estado reconoce la privacidad y la Acción de Protección de Privacidad; el Código Procesal Constitucional regula esta acción. Estas solicitudes no eliminan automáticamente registros que deban conservarse para operaciones, reclamos u obligaciones legales."
+    },
+    {
+      "title": "8. Cuenta y roles",
+      "body": "Debes proporcionar información correcta y mantener bajo tu control tus medios de acceso. Puedes ingresar con correo y contraseña de LEGEND CLUB o elegir Google. El rol de peluquero es habilitado por la administración; las demás cuentas usan las funciones de cliente. No uses la cuenta de otra persona ni intentes acceder a información o funciones que no te corresponden."
+    },
+    {
+      "title": "9. Reservas, servicios y cobros",
+      "body": "Las reservas dependen de la disponibilidad que muestre la aplicación. Revisa el peluquero, servicio, fecha, hora, precio y estado antes de confirmar; utiliza las opciones disponibles en la aplicación para modificar o cancelar una cita. Antes del cobro, caja debe mostrar el detalle y el total de los servicios, productos y cargos adicionales registrados. No se deben agregar ni cobrar productos o cargos que no hayas solicitado o aceptado. El pago se realiza por los medios informados por LEGEND CLUB."
+    },
+    {
+      "title": "10. Puntos, mensajes y notificaciones",
+      "body": "Los puntos y beneficios se calculan de acuerdo con las reglas vigentes que se muestran en la aplicación. Los avisos de reservas, mensajes y operaciones dependen de la conexión, los permisos del dispositivo y las preferencias que configures. Puedes cambiar las notificaciones promocionales sin desactivar los avisos necesarios para la operación de tu cuenta."
+    },
+    {
+      "title": "11. Cambios y marco normativo",
+      "body": "Si cambia de manera sustancial el uso de datos o estas condiciones, mostraremos una nueva versión y pediremos que la aceptes antes de continuar. Este documento se basa, entre otras normas aplicables, en los artículos 21 y 130–131 de la Constitución Política del Estado, los artículos 58–63 de la Ley Nº 254 (Código Procesal Constitucional) y la Ley Nº 453 de derechos de usuarias, usuarios, consumidoras y consumidores. Aceptar este documento no limita los derechos reconocidos por la Constitución ni por la ley."
+    }
+  ],
+  "acceptanceLabel": "Leí los términos y condiciones",
+  "continueLabel": "Continuar"
+}

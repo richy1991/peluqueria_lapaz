@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, UserRoundPen } from "lucide-react";
+import { UserRoundPen } from "lucide-react";
 import { EditProfileForm } from "@/modules/client/edit-profile-form";
 import { ClientSecondaryPage } from "@/modules/client/client-secondary-page";
 import { createClient } from "@/lib/supabase/server";
@@ -14,14 +13,7 @@ export default async function EditClientProfilePage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=%2Fmi-cuenta%2Feditar-perfil");
   const { data: profile } = await supabase.from("profiles").select("full_name,email,phone,phone_normalized,phone_confirmed_at").eq("id", user.id).maybeSingle();
-  return <ClientSecondaryPage title={title} className="client-profile-editor" header={
-    <header className="client-profile-edit-heading">
-      <div className="client-header-actions">
-        <Link href="/mi-cuenta#datos-personales"><ArrowLeft size={16} aria-hidden="true" /> Mi perfil</Link>
-      </div>
-      <h1>{title}</h1>
-    </header>
-  }>
+  return <ClientSecondaryPage title={title} eyebrow="CUENTA PERSONAL" description="Actualiza el nombre y el teléfono de contacto de tu cuenta." className="client-profile-editor">
     <section className="client-profile-edit-card" aria-labelledby="edit-profile-data">
       <div className="client-profile-edit-title">
         <span><UserRoundPen size={19} aria-hidden="true" /></span>

@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Bell, CalendarDays, History, Settings2, UserRoundPen } from "lucide-react";
-import { Brand } from "@/components/brand";
-import { PublicHomeLink } from "@/components/public-home-link";
+import { Bell, History, Settings2, UserRoundPen } from "lucide-react";
 import { ClientProfileDetails, type ClientProfile } from "./client-profile-view";
+import { ClientFloatingHeader } from "./client-floating-header";
 import { ProfileCardMotion } from "./profile-card-motion";
 
 export function ClientProfileScreen({ profile, accountEmail }: { profile: ClientProfile | null; accountEmail?: string }) {
@@ -10,18 +9,9 @@ export function ClientProfileScreen({ profile, accountEmail }: { profile: Client
   const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
   return <main className="portal-shell panel-client-shell client-account-home client-profile-home">
-    <header className="client-account-bar">
-      <div className="client-account-width">
-        <Brand linked={false} />
-        <div className="client-header-actions">
-          <Link className="client-booking-link" href="/reservar?return=%2Fmi-cuenta%2Fperfil" aria-label="Reservar cita"><CalendarDays size={15} aria-hidden="true" /> Reservar</Link>
-          <PublicHomeLink className="client-account-public" />
-        </div>
-      </div>
-    </header>
+    <ClientFloatingHeader eyebrow="CUENTA PERSONAL" title="Mi perfil" description="Consulta los datos asociados a tu cuenta LEGEND CLUB." />
 
     <ProfileCardMotion className="client-account-width client-account-content client-profile-content">
-      <h1 className="client-account-heading">Mi perfil</h1>
       <section className="account-profile-identity" aria-labelledby="client-profile-name">
         <div className="account-profile-avatar" aria-hidden="true">
           {initials}

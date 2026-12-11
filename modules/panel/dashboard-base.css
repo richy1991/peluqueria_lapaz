@@ -769,34 +769,28 @@
 
 @media(max-width:760px){
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .barber-portal{
-    --mobile-surface:#f7f9fc;
-    --mobile-line:rgba(30,55,90,.14);
-    color:#18263a;
-    background:
-      radial-gradient(circle at 92% 3%,rgba(124,92,246,.13),transparent 30%),
-      radial-gradient(circle at 5% 30%,rgba(6,182,212,.1),transparent 28%),
-      #f4f7fb;
+    --mobile-surface:var(--lc-glass-surface);
+    --mobile-line:var(--lc-border);
+    color:var(--lc-text);
+    background:var(--lc-background);
   }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell .portal-header, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .barber-portal .dash-header{
-    color:#18263a;
-    background:rgba(247,249,252,.9);
-    border-bottom-color:rgba(30,55,90,.14);
-  }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell .client-page-hero, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .barber-portal .dash-role-hero{
-    background:linear-gradient(135deg,#e7edff,#f7fbff);
+    color:var(--lc-text);
+    background:var(--lc-glass-surface);
+    border-bottom-color:var(--lc-border);
   }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell .portal-card, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .barber-portal .portal-card{
-    color:#18263a;
-    border-color:rgba(30,55,90,.13);
-    background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(239,245,252,.98));
-    box-shadow:0 14px 34px rgba(51,78,112,.1);
+    color:var(--lc-text);
+    border-color:var(--lc-border);
+    background:var(--lc-glass-surface);
+    box-shadow:0 10px 24px rgba(0,0,0,.08);
   }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell .portal-card p, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell .portal-card span, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell .portal-card small, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .barber-portal .portal-card p, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .barber-portal .portal-card span, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .barber-portal .portal-card small{
-    color:#617089;
+    color:var(--lc-muted);
   }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell .portal-title h2, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .barber-portal .portal-title h2{color:#18263a}
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell .portal-title h2, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .barber-portal .portal-title h2{color:var(--lc-text)}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell .client-home-kpis>a{
-    color:#18263a;background:linear-gradient(145deg,#fff,#edf4ff);border-color:rgba(30,55,90,.13)
+    color:var(--lc-text);background:var(--lc-glass-raised);border-color:var(--lc-border)
   }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-actions{gap:14px}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-actions .panel-theme-selector{width:100%;margin-right:0}
@@ -805,23 +799,6 @@
 }
 
 /* Client hero: one immersive surface instead of a separate dashboard header. */
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-page-hero{
-  position:relative;
-  min-height:330px;
-  padding:22px max(20px,4vw) 54px;
-  overflow:hidden;
-  color:#fff;
-  background:
-    linear-gradient(180deg,rgba(7,11,19,.18),rgba(7,11,19,.94)),
-    url("/brand/legend-club-hero.webp") center/cover;
-  border-radius:0 0 34px 34px;
-}
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-hero-shade{
-  position:absolute;
-  inset:0;
-  background:linear-gradient(120deg,rgba(7,11,19,.78),transparent 58%,rgba(139,92,246,.2));
-  pointer-events:none;
-}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-hero-top, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-hero-content, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-hero-public-link{position:relative;z-index:1}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-hero-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-hero-top .brand{color:#fff}
@@ -841,53 +818,31 @@
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-empty-appointment p{margin:0}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-empty-appointment .button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 @media(max-width:760px){
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-page-hero{
-    min-height:380px;
-    padding:18px 16px 42px;
-    border-radius:0 0 30px 30px;
-    background:
-      linear-gradient(180deg,rgba(7,11,19,.18) 0%,rgba(7,11,19,.4) 34%,rgba(7,11,19,.96) 92%),
-      url("/brand/legend-club-hero.webp") 62% center/cover;
-  }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-hero-content{margin-top:108px}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-hero-content h1{font-size:42px}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-empty-appointment{display:grid;justify-items:start}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-appointment-summary{grid-template-columns:1fr}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-appointment-summary>b{grid-row:2}
 }
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell .client-page-hero{
-  background:
-    linear-gradient(180deg,rgba(8,28,40,.12),rgba(8,28,40,.78)),
-    url("/brand/legend-club-hero.webp") center/cover;
-}
 
 /* Mobile product surface: cards, badges and actions inspired by modern component kits. */
 @media(max-width:760px){
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-portal{
-    --mobile-accent:#8b5cf6;
-    --mobile-accent-2:#06b6d4;
-    --mobile-surface:rgba(16,26,43,.9);
-    --mobile-line:rgba(148,163,184,.18);
-    background:
-      radial-gradient(circle at 92% 3%,rgba(139,92,246,.2),transparent 30%),
-      radial-gradient(circle at 5% 30%,rgba(6,182,212,.12),transparent 28%),
-      #070b13;
+    --mobile-accent:var(--lc-accent);
+    --mobile-accent-2:var(--lc-accent);
+    --mobile-surface:var(--lc-glass-surface);
+    --mobile-line:var(--lc-border);
+    background:var(--lc-background);
   }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .portal-header, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-portal .dash-header{
     min-height:64px;
     padding:10px 14px;
     border-bottom:1px solid var(--mobile-line);
-    background:rgba(7,11,19,.78);
+    background:var(--lc-glass-surface);
     box-shadow:0 12px 30px rgba(0,0,0,.24);
     backdrop-filter:blur(20px);
   }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-page-hero, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-portal .dash-role-hero{
-    padding:24px 16px 22px;
-    background:
-      linear-gradient(135deg,rgba(18,30,57,.95),rgba(22,16,48,.94)),
-      radial-gradient(circle at 90% 10%,#8b5cf6,transparent 35%);
-  }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-page-hero h1, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-portal .dash-role-hero h1{
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-portal .dash-role-hero h1{
     letter-spacing:-.04em;
     text-shadow:0 8px 26px rgba(0,0,0,.25);
   }
@@ -901,7 +856,7 @@
     padding:16px;
     border:1px solid var(--mobile-line);
     border-radius:18px;
-    background:linear-gradient(145deg,rgba(22,34,55,.96),rgba(12,20,34,.96));
+    background:var(--lc-glass-surface);
     box-shadow:0 14px 34px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.04);
   }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .portal-card::before, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-portal .portal-card::before{
@@ -911,12 +866,12 @@
     left:16px;
     right:16px;
     height:2px;
-    background:linear-gradient(90deg,var(--mobile-accent),var(--mobile-accent-2));
+    background:var(--lc-accent);
     opacity:.8;
   }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .portal-title, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-portal .portal-title{margin-bottom:16px}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .portal-title h2, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-portal .portal-title h2{font-size:19px;letter-spacing:-.02em}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .portal-title svg, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-portal .portal-title svg{color:#a78bfa}
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .portal-title svg, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-portal .portal-title svg{color:var(--lc-accent)}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-home-kpis>a{
     min-height:92px;
     border:1px solid var(--mobile-line);
@@ -932,20 +887,6 @@
     border-color:rgba(167,139,250,.28);
     border-radius:18px;
     box-shadow:0 16px 34px rgba(0,0,0,.25);
-  }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .panel-bottom-nav{
-    border:1px solid rgba(148,163,184,.18);
-    border-bottom:0;
-    border-radius:22px 22px 0 0;
-    background:rgba(9,15,27,.88);
-    box-shadow:0 -12px 32px rgba(0,0,0,.25);
-    backdrop-filter:blur(18px);
-  }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .panel-bottom-nav a.active, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-portal .panel-bottom-nav a.active{
-    color:#e9d5ff;
-    background:linear-gradient(145deg,rgba(139,92,246,.22),rgba(6,182,212,.1));
-    border-color:rgba(167,139,250,.28);
-    border-radius:14px;
   }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-pulse{
     border:1px solid rgba(6,182,212,.18);
@@ -1406,7 +1347,6 @@
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .admin-message{color:#176345;background:#e4f6ed;border-color:rgba(19,164,122,.28)}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .admin-error{color:#8c2f27;background:#fdebea;border-color:rgba(200,77,67,.25)}
 
 /* Inicio y secciones del cliente con patrón de aplicación. */
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-page-hero{padding-top:38px;padding-bottom:38px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-page-hero h1{font-size:clamp(30px,4.5vw,52px)}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-section-grid{align-content:start}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-identity{margin-bottom:18px;padding-bottom:18px;display:flex;align-items:center;gap:15px;border-bottom:1px solid var(--line)}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-avatar{width:70px;height:70px;flex:0 0 70px;display:grid;place-items:center;overflow:hidden;color:#fff4df;border-radius:19px;background:center/cover no-repeat linear-gradient(135deg,#7b2939,#b07835);font-size:18px;font-weight:900}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-avatar.has-photo{color:transparent}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-identity small{color:var(--copper);font-size:8px;font-weight:900;letter-spacing:.13em}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-identity h2{margin:5px 0;font-size:23px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-identity p{margin:0;color:var(--muted-ink);font-size:10px}
 @media print{
   @page{size:A4 portrait;margin:9mm}
@@ -1441,8 +1381,7 @@
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .program-grid{gap:9px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .program-grid>.program-card{padding:14px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .program-card>header{align-items:center;flex-direction:row;margin-bottom:11px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .program-card .portal-title h2{font-size:17px}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .admin-control-shell .admin-sidebar-profile{min-height:58px;margin-bottom:9px;grid-template-columns:38px minmax(0,1fr) 14px}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .admin-control-shell .admin-sidebar-profile>span{display:grid;opacity:1}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .admin-control-shell .admin-sidebar-profile>svg{display:block}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .admin-profile-identity{padding:14px;align-items:flex-start}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .admin-profile-avatar{width:68px;height:68px;flex-basis:68px;border-radius:16px;font-size:18px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .admin-profile-identity h2{font-size:21px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .admin-profile-details{grid-template-columns:1fr;gap:7px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .admin-profile-details>div{padding:11px 12px}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-page-hero{padding:24px 16px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-identity{align-items:flex-start}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-avatar{width:58px;height:58px;flex-basis:58px;border-radius:15px}
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .admin-profile-identity{padding:14px;align-items:flex-start}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .admin-profile-avatar{width:68px;height:68px;flex-basis:68px;border-radius:16px;font-size:18px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .admin-profile-identity h2{font-size:21px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .admin-profile-details{grid-template-columns:1fr;gap:7px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .admin-profile-details>div{padding:11px 12px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-identity{align-items:flex-start}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-profile-avatar{width:58px;height:58px;flex-basis:58px;border-radius:15px}
 }
 
 /* Páginas administrativas reales y directorio de clientes escalable. */
@@ -1550,9 +1489,6 @@
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-chat-in-header>.panel-floating-tools .support-fab:hover{transform:none;background:rgba(225,241,255,.13);box-shadow:none}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-chat-in-header>.panel-floating-tools .support-fab>svg{width:19px;height:19px}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-chat-in-header>.panel-floating-tools .support-fab>i{right:1px;top:1px;width:8px;height:8px;border-color:var(--dash-cyan)}
-
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-page-hero{padding:21px 16px 20px;background:linear-gradient(125deg,#1c3d87,#315ed0)}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-page-hero .eyebrow{font-size:7px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-page-hero h1{margin:6px 0 7px;font-size:28px;line-height:1.05}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-page-hero>p:last-child{max-width:390px;font-size:9px;line-height:1.45}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .portal-grid{width:calc(100% - 20px);padding:12px 0 14px;gap:9px}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .portal-card{padding:14px;border-radius:14px}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-home-overview{gap:16px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-home-heading{align-items:stretch;flex-direction:column;gap:13px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-home-heading h2{font-size:22px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-home-heading p{font-size:9px}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-home-heading>a{width:100%;min-height:42px;justify-content:center}
@@ -1701,8 +1637,6 @@
 /* Cliente: crema en el contenido y borgoña en navegación y llamadas a la acción. */
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell{--ink:#2a211b;--muted-ink:#746252;--line:rgba(84,55,40,.22);--paper:#f8efdf;--paper-deep:#e5d3b5;--copper:#7b2939;color:#2a211b;background:radial-gradient(circle at 76% 0,rgba(123,41,57,.09),transparent 30%),linear-gradient(145deg,#f3ead8,#e5d7bf)}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="dark"] .panel-client-shell{--ink:#f7f2eb;--muted-ink:#b1a79c;--line:rgba(238,225,210,.14);--paper:#1d1a18;--paper-deep:#2c2825;--copper:#d28a97;color:#f7f2eb;background:radial-gradient(circle at 76% 0,rgba(210,138,151,.1),transparent 30%),linear-gradient(145deg,#171513,#211d1b)}
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="light"] .panel-client-shell .client-page-hero{background:linear-gradient(125deg,#9f626b,#b36f79 62%,#765054)}
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="dark"] .panel-client-shell .client-page-hero{background:linear-gradient(125deg,#21191a,#382529 62%,#191715)}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-desktop-nav a{color:var(--chrome-muted)}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-desktop-nav a:hover{color:var(--chrome-text);background:var(--chrome-hover)}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .client-desktop-nav a.active{color:var(--chrome-active-text);border-color:var(--chrome-active-line);background:var(--chrome-active-bg)}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-business-status{min-height:32px;margin:0;padding:6px 10px;display:inline-flex;align-items:center;flex:0 0 auto;color:var(--chrome-text);border-color:color-mix(in srgb,#5fc58a 45%,var(--chrome-line));border-radius:999px;background:color-mix(in srgb,#5fc58a 10%,var(--chrome-control-bg));font-size:7px;font-weight:800;line-height:1;white-space:nowrap;backdrop-filter:none}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-business-status.closed-pill{border-color:color-mix(in srgb,#e17b68 48%,var(--chrome-line));background:color-mix(in srgb,#e17b68 11%,var(--chrome-control-bg))}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-business-status>span{width:6px;height:6px;margin-right:6px}
 @media(max-width:760px){:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-business-status{position:absolute;z-index:2;left:50%;bottom:-10px;min-height:21px;padding:4px 8px;color:var(--dash-text);border-color:color-mix(in srgb,#426b57 45%,var(--dash-line));background:color-mix(in srgb,#dce9d8 94%,var(--dash-card));box-shadow:0 5px 14px var(--chrome-shadow);font-size:6px;transform:translateX(-50%)}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="dark"] .panel-client-shell .client-business-status{color:#e7edf5;background:color-mix(in srgb,#1d4c43 88%,var(--dash-card))}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .panel-client-shell .client-business-status.closed-pill{border-color:color-mix(in srgb,#b54a4a 48%,var(--dash-line));background:color-mix(in srgb,#f2d6cf 94%,var(--dash-card))}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="dark"] .panel-client-shell .client-business-status.closed-pill{background:color-mix(in srgb,#5a2830 88%,var(--dash-card))}}
@@ -1750,42 +1684,38 @@
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-viewport-layer .panel-sidebar-viewport-overlays>.dash-sidebar .dash-sidebar-foot{border-top-color:var(--chrome-line)}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-viewport-layer .panel-sidebar-viewport-overlays>.sidebar-scrim{position:absolute!important;z-index:180;inset:0;display:block!important;border:0;background:var(--chrome-scrim);backdrop-filter:blur(3px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-viewport-layer.mobile-nav-open .panel-sidebar-viewport-overlays>.sidebar-scrim{opacity:1;visibility:visible;pointer-events:auto}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav{position:absolute!important;z-index:1;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));height:60px;max-width:560px;margin-inline:auto;padding:0 7px;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;overflow:hidden;border:1px solid color-mix(in srgb,var(--dash-cyan) 32%,var(--dash-line));border-radius:19px;background:color-mix(in srgb,var(--dash-card) 94%,transparent);box-shadow:0 12px 38px var(--chrome-shadow);opacity:1;pointer-events:auto;transform:translate3d(0,0,0);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease;will-change:transform,opacity;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .support-chat-open .panel-theme>.panel-bottom-nav{opacity:0!important;pointer-events:none!important;transform:translate3d(0,calc(100% + 22px + env(safe-area-inset-bottom)),0)!important}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-mobile-chrome-hidden>.panel-bottom-nav, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.mobile-nav-open>.panel-bottom-nav{opacity:0;pointer-events:none;transform:translate3d(0,calc(100% + 22px + env(safe-area-inset-bottom)),0)}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a{position:relative;min-width:0;display:grid;place-items:center;isolation:isolate;color:var(--dash-muted);text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a>span{display:block;color:inherit;font-size:8px;font-weight:700;line-height:1.1;white-space:nowrap}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a:focus-visible{outline:2px solid var(--dash-cyan);outline-offset:-5px;border-radius:13px}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a::before{content:"";position:absolute;width:40px;height:40px;border-radius:13px;background:color-mix(in srgb,var(--dash-cyan) 13%,transparent);opacity:0;transform:scale(.5);transition:opacity .2s ease,transform .28s cubic-bezier(.2,1.35,.4,1)}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a:active::before{opacity:.72;transform:scale(.88)}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a.active::before{opacity:1;transform:scale(1)}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav svg{width:21px;height:21px;stroke-width:1.8;transition:transform .18s,color .18s}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav i{position:absolute;z-index:2;left:50%;bottom:5px;width:24px;height:3px;border-radius:999px;background:var(--dash-cyan);opacity:0;transform:translateX(-50%);transition:opacity .2s ease,transform .28s cubic-bezier(.2,1.35,.4,1)}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav .panel-bottom-badge{position:absolute;z-index:3;top:6px;left:calc(50% + 5px);min-width:16px;height:16px;padding:0 4px;display:grid;place-items:center;color:#fff;border:2px solid var(--dash-card);border-radius:999px;background:#b72e4d;font-size:7px;line-height:1}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a.active{color:var(--dash-cyan)}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a.active svg{position:relative;z-index:1;stroke-width:2.5;animation:panelTabSelected .38s cubic-bezier(.2,1.45,.4,1)}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a.active i{opacity:1}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a:active svg{transform:scale(.82)}
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav.client-bottom-nav, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav.barber-bottom-nav{
-    height:70px;
-    padding:5px 8px;
-    border-radius:24px;
-    box-shadow:0 16px 42px color-mix(in srgb,var(--chrome-shadow) 85%,transparent),inset 0 1px rgba(255,255,255,.32);
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav {
+    position: fixed !important; z-index: 80; inset: auto 0 0; height: calc(72px + env(safe-area-inset-bottom));
+    max-width: none; margin: 0; padding: 5px 0 env(safe-area-inset-bottom); display: grid !important;
+    grid-template-columns: repeat(4,minmax(0,1fr)); align-items: stretch; box-sizing: border-box; overflow: hidden;
+    border: 0; border-top: 1px solid var(--lc-glass-border,var(--dash-line)); border-radius: 0;
+    background: var(--lc-glass-surface,var(--dash-card)); box-shadow: 0 -6px 22px rgba(0,0,0,.16);
+    opacity: 1; pointer-events: auto; transform: translate3d(0,0,0);
+    transition: transform 210ms cubic-bezier(.4,0,.2,1),opacity 210ms cubic-bezier(.4,0,.2,1);
+    will-change: transform,opacity; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)
   }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav.client-bottom-nav>a, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav.barber-bottom-nav>a{
-    gap:4px;
-    grid-template-rows:28px 1fr;
-    border-radius:17px;
-    transition:background .22s ease,color .22s ease,transform .18s ease;
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a {
+    position: relative; min-width: 0; padding: 4px 2px 5px; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center;
+    gap: 2px; isolation: isolate; color: var(--lc-muted,var(--dash-muted)); text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent
   }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav.client-bottom-nav>a.active, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav.barber-bottom-nav>a.active{
-    background:color-mix(in srgb,var(--dash-cyan) 12%,transparent);
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a::before {
+    position: absolute; z-index: -1; top: 3px; left: 50%; width: min(68%,64px); height: 38px; border-radius: 999px;
+    background: var(--lc-accent-soft,var(--dash-card-2)); content: ""; opacity: 0; transform: translateX(-50%) scale(.88);
+    transition: opacity 190ms ease,transform 190ms ease
   }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav.client-bottom-nav>a::before, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav.barber-bottom-nav>a::before{
-    width:42px;height:42px;border-radius:15px;
-  }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav.client-bottom-nav>a:active, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav.barber-bottom-nav>a:active{
-    transform:scale(.94);
-  }
-  html[data-route-pending] .panel-theme>.panel-bottom-nav.client-bottom-nav, html[data-route-pending] .panel-theme>.panel-bottom-nav.barber-bottom-nav{
-    box-shadow:0 10px 24px color-mix(in srgb,var(--chrome-shadow) 72%,transparent);
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a.active { color: var(--lc-accent,var(--dash-cyan)) }
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a.active::before { opacity: 1; transform: translateX(-50%) scale(1) }
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a>svg,
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a>span { position: relative; z-index: 1 }
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a>svg { width: 21px; height: 21px; stroke-width: 1.8; transition: transform 190ms ease,color 190ms ease }
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a>span { color: inherit; font-size: 9px; font-weight: 700; line-height: 1.1; white-space: nowrap }
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a.active svg { stroke-width: 2.2; animation: panelTabSelected 210ms cubic-bezier(.2,.8,.2,1) }
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a:active svg { transform: scale(.88) }
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a:focus-visible { outline: 2px solid var(--lc-accent,var(--dash-cyan)); outline-offset: -5px; border-radius: 13px }
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .support-chat-open .panel-theme>.panel-bottom-nav,
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-mobile-chrome-hidden>.panel-bottom-nav,
+  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.mobile-nav-open>.panel-bottom-nav {
+    opacity: 0; pointer-events: none; transform: translate3d(0,calc(100% + env(safe-area-inset-bottom)),0)
   }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-chat-in-header>.panel-floating-tools{opacity:1;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease;will-change:transform,opacity}
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-chat-in-header>.panel-floating-tools .support-fab{color:var(--chrome-text);border-color:var(--chrome-line);background:var(--chrome-control-bg)}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-chat-in-header>.panel-floating-tools .support-fab:hover{background:var(--chrome-hover)}:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-chat-in-header>.panel-floating-tools .support-fab>i{border-color:var(--chrome-accent)}
@@ -1806,7 +1736,6 @@
 }
 
 @keyframes panelTabSelected{0%{transform:scale(.72) translateY(2px)}58%{transform:scale(1.16) translateY(-2px)}100%{transform:scale(1) translateY(-1px)}}
-@media(prefers-reduced-motion:reduce){:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav>a::before, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav svg, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme>.panel-bottom-nav i{animation:none!important;transition:none!important}}
 @media print{:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-bottom-nav{display:none!important}}
 
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .products-summary button:focus-visible{outline:2px solid var(--dash-cyan);outline-offset:4px}
@@ -1935,8 +1864,8 @@
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme {
   --lc-primary: #0D0D0D;
   --lc-secondary: #1A1A1A;
-  --lc-accent: #D4A853;
-  --lc-accent-dark: #B8860B;
+  --lc-accent: var(--dash-cyan,var(--lc-accent));
+  --lc-accent-dark: var(--dash-cyan,var(--lc-accent));
   --lc-surface: #F5F5F5;
   --lc-card: #FFFFFF;
   --lc-text: #1A1A1A;
@@ -1987,11 +1916,11 @@
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme] .support-compose textarea { color: var(--lc-text) !important; border-color: var(--lc-border) !important; background: var(--lc-surface) !important; }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme] .support-compose textarea::placeholder { color: var(--lc-muted) !important; }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme] .support-compose .support-attach { color: var(--lc-accent-dark) !important; }
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme] .support-compose .support-send { color: #0D0D0D !important; background: var(--lc-accent) !important; box-shadow: 0 4px 14px rgba(212,168,83,.35) !important; }
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme] .support-compose .support-send { color: #0D0D0D !important; background: var(--lc-accent) !important; box-shadow: 0 4px 14px color-mix(in srgb,var(--dash-cyan,var(--lc-accent)) 20%,transparent) !important; }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme] .support-error { color: var(--lc-danger) !important; background: var(--lc-card) !important; }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .support-fab {
   color: #0D0D0D !important;
-  border: 1px solid rgba(212,168,83,.38) !important;
+  border: 1px solid color-mix(in srgb,var(--dash-cyan,var(--lc-accent)) 28%,transparent) !important;
   background: linear-gradient(145deg,var(--lc-accent),var(--lc-accent-dark)) !important;
   box-shadow: 0 8px 24px rgba(0,0,0,.24),0 4px 14px rgba(212,168,83,.25) !important;
 }
@@ -2021,44 +1950,16 @@
 
 /* Card entrances use a staggered spring-like curve without delaying navigation or form feedback. */
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .lc-stagger-container > .lc-stagger-item {
-  animation: lcStaggerEnter 520ms cubic-bezier(.2,1.18,.32,1) both;
+  animation: lcStaggerEnter 190ms cubic-bezier(.4,0,.2,1) both;
   animation-delay: var(--lc-stagger-delay,0ms);
   will-change: transform,opacity;
 }
 @keyframes lcStaggerEnter {
-  from { opacity: 0; transform: translate3d(0,22px,0) scale(.97); }
+  from { opacity: 0; transform: translate3d(0,-4px,0); }
   to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
 }
 
 /* The active tab indicator tracks its link; tab selection responds on pointer down. */
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav > a > svg {
-  transition: color 180ms ease,transform 480ms cubic-bezier(.22,1,.36,1);
-}
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav { transition: transform 480ms cubic-bezier(.22,1,.36,1),opacity 360ms ease; }
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav > a::before { display: none !important; content: none !important; }
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav > a > i { display: none; }
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav > a > span {
-  color: #6B7280;
-  font-weight: 400;
-  transition: color 160ms ease,font-weight 160ms ease;
-}
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav > a.active > svg { color: #D4A853; transform: scale(1.08); }
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav > a.active > span { color: #D4A853; font-weight: 600; }
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav > a:active { transform: scale(.9); }
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-nav-active-indicator {
-  position: absolute;
-  z-index: 4;
-  top: 5px;
-  left: 0;
-  width: 20px;
-  height: 3px;
-  border-radius: 99px;
-  background: #D4A853;
-  box-shadow: 0 0 12px rgba(212,168,83,.38);
-  pointer-events: none;
-  transition: transform 520ms cubic-bezier(.22,1,.36,1);
-  will-change: transform;
-}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .client-business-status > span, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .dash-live i, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-pulse i {
   animation: lcStatusPulse 1.9s ease-in-out infinite;
 }
@@ -2088,7 +1989,7 @@
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-slide.enters-from-left { --lc-slide-offset: -28px; }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-slide.enters-from-right { --lc-slide-offset: 28px; }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-slide > span { color: #FFFFFF; font-size: 18px; font-weight: 700; }
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-slide > strong { color: #D4A853; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-slide > strong { color: var(--dash-cyan,var(--lc-accent)); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
 @keyframes lcWorkSlideIn {
   from { opacity: 0; transform: translate3d(var(--lc-slide-offset,28px),0,0) scale(.92); }
   to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
@@ -2096,9 +1997,9 @@
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-dots, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-arrows { display: flex; align-items: center; gap: 7px; }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-dots > button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #E5E7EB; transition: width 300ms cubic-bezier(.2,1.25,.34,1),background-color 180ms ease; cursor: pointer; }
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-dots > button.active { width: 24px; background: #D4A853; }
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-dots > button.active { width: 24px; background: var(--dash-cyan,var(--lc-accent)); }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-arrows > button { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #E5E7EB; border-radius: 50%; background: #F5F5F5; color: #1A1A1A; cursor: pointer; transition: transform 160ms ease,background-color 180ms ease; }
-:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-arrows > button:last-child { border-color: #0D0D0D; background: #0D0D0D; color: #D4A853; }
+:where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-arrows > button:last-child { border-color: #0D0D0D; background: #0D0D0D; color: var(--dash-cyan,var(--lc-accent)); }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-arrows > button:active { transform: scale(.9); }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-arrows svg { width: 18px; height: 18px; }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-empty { margin: 0; }
@@ -2106,23 +2007,21 @@
 @media (max-width: 760px) {
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-viewport { height: min(62vw,270px); min-height: 205px; }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-slide { padding: 16px; }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav { transition-duration: 480ms,360ms; }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-mobile-chrome-hidden > .panel-bottom-nav.client-bottom-nav, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-mobile-chrome-hidden > .panel-bottom-nav.barber-bottom-nav, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.mobile-nav-open > .panel-bottom-nav.client-bottom-nav, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.mobile-nav-open > .panel-bottom-nav.barber-bottom-nav {
     opacity: 0;
     pointer-events: none;
-    transform: translate3d(-50%,calc(100% + 22px + env(safe-area-inset-bottom)),0) !important;
+    transform: translate3d(0,calc(100% + env(safe-area-inset-bottom)),0) !important;
   }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) body.support-chat-open .panel-theme > .panel-bottom-nav.client-bottom-nav, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) body.support-chat-open .panel-theme > .panel-bottom-nav.barber-bottom-nav {
     opacity: 0 !important;
     pointer-events: none !important;
-    transform: translate3d(-50%,calc(100% + 22px + env(safe-area-inset-bottom)),0) !important;
+    transform: translate3d(0,calc(100% + env(safe-area-inset-bottom)),0) !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .lc-stagger-container > .lc-stagger-item { animation: none; will-change: auto; }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-slide { animation-duration: 1ms; }
-  :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-nav-active-indicator, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme > .panel-bottom-nav.panel-animated-bottom-nav > a > svg, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-dots > button, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .work-carousel-arrows > button { transition-duration: 1ms; }
   :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .client-business-status > span, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .dash-live i, :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme .barber-pulse i { animation: none; }
 }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme[data-panel-theme="dark"] .support-error { color: var(--lc-danger) !important; background: var(--lc-secondary) !important; }

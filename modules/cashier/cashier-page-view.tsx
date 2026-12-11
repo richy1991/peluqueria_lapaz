@@ -15,7 +15,7 @@ export default function CashierPage() {
   return <CashierPageView section="servicios" />;
 }
 
-const appointmentSelect = "id,client_id,service_id,barber_id,status,starts_at,service_name_snapshot,profiles!appointments_client_id_fkey(full_name,email,referral_code),barber_profiles!appointments_barber_id_fkey(display_name),appointment_checkout_details(actual_service_id,extra_service_id,suggested_product_id,product_quantity,notes,submitted_at),appointment_service_items(service_id,position,name_snapshot,price_snapshot,duration_snapshot)";
+const appointmentSelect = "id,client_id,service_id,barber_id,status,starts_at,service_name_snapshot,profiles!appointments_client_id_fkey(full_name,email,referral_code),barber_profiles!appointments_barber_id_fkey(display_name),appointment_checkout_details(actual_service_id,extra_service_id,extra_charge_amount,extra_charge_description,suggested_product_id,product_quantity,notes,submitted_at),appointment_service_items(service_id,position,name_snapshot,price_snapshot,duration_snapshot)";
 
 export async function CashierPageView({ section, appointmentId }: { section: CashierSection; appointmentId?: string }) {
   const supabase = await createClient();

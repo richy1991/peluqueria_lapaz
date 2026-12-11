@@ -7,11 +7,13 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +64,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,6 +84,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
@@ -94,7 +99,12 @@ const val ClubBrandSubtitle = "BARBER-SHOP"
 class ClubCardCascadeController {
     private var nextCardIndex = 0
 
-    fun nextDelayMillis(): Int = (nextCardIndex++ * 55).coerceAtMost(220)
+    private val staggerDelays = intArrayOf(0, 44, 79, 109, 136, 158)
+
+    fun nextDelayMillis(): Int {
+        val index = nextCardIndex++
+        return staggerDelays[index.coerceAtMost(staggerDelays.lastIndex)]
+    }
 }
 
 val LocalClubCardCascadeController = compositionLocalOf<ClubCardCascadeController?> { null }
@@ -185,11 +195,13 @@ private fun FloatingClubPageHeader(
     val titleSize = lerp(31f, 17f, progress).sp
     val titleLineHeight = lerp(37f, 21f, progress).sp
     val descriptionHeight = lerp(40f, 0f, progress).dp
+    val headerShape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp)
     Box(
         modifier
             .fillMaxWidth()
             .height(visibleHeight)
-            .clip(RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp)),
+            .clip(headerShape)
+            .border(BorderStroke(0.8.dp, Color.White.copy(alpha = 0.34f)), headerShape),
     ) {
         Box(Modifier.fillMaxSize().background(Color(0xE60B0D10)))
         Image(
@@ -301,6 +313,7 @@ fun BrandMark(modifier: Modifier = Modifier, size: Int = 54) {
 fun GlassCard(
     modifier: Modifier = Modifier,
     enteringDelayMillis: Int? = null,
+    contentPadding: Dp = 18.dp,
     content: @Composable () -> Unit,
 ) {
     val colors = LocalClubColors.current
@@ -312,9 +325,9 @@ fun GlassCard(
     AnimatedVisibility(
         visibleState = visible,
         modifier = modifier.fillMaxWidth(),
-        enter = fadeIn(tween(280, delayMillis, FastOutSlowInEasing)) +
-            slideInVertically(tween(280, delayMillis, FastOutSlowInEasing)) { -it / 18 },
-        exit = fadeOut(tween(140)),
+        enter = fadeIn(tween(190, delayMillis, LinearOutSlowInEasing)) +
+            slideInVertically(tween(190, delayMillis, LinearOutSlowInEasing)) { -it / 24 },
+        exit = fadeOut(tween(110)),
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -325,9 +338,26 @@ fun GlassCard(
             shadowElevation = 0.dp,
             border = BorderStroke(1.dp, colors.glassBorder),
         ) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
+            Column(Modifier.padding(contentPadding), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
         }
     }
+}
+
+@Composable
+fun ClubCascadeItem(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val cascadeController = LocalClubCardCascadeController.current
+    val delayMillis = remember(cascadeController) { cascadeController?.nextDelayMillis() ?: 0 }
+    val visible = remember(cascadeController) { MutableTransitionState(false).apply { targetState = true } }
+    AnimatedVisibility(
+        visibleState = visible,
+        modifier = modifier,
+        enter = fadeIn(tween(190, delayMillis, LinearOutSlowInEasing)) +
+            slideInVertically(tween(190, delayMillis, LinearOutSlowInEasing)) { it / 24 },
+        exit = fadeOut(tween(110)),
+    ) { content() }
 }
 
 @Composable
@@ -475,15 +505,31 @@ fun ClubTextField(
 }
 @Composable
 fun InlineNotice(text: String, success: Boolean = false) {
+    var visible by rememberSaveable(text, success) { mutableStateOf(text.isNotBlank()) }
+    LaunchedEffect(text, success) {
+        visible = text.isNotBlank()
+        if (visible && !success) {
+            delay(5_000)
+            visible = false
+        }
+    }
     val colors = LocalClubColors.current
     val tone = if (success) colors.success else colors.danger
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(13.dp),
-        color = tone.copy(alpha = if (success) 0.12f else 0.13f),
-        border = BorderStroke(1.dp, tone.copy(alpha = 0.35f)),
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(130, easing = FastOutSlowInEasing)) +
+            slideInVertically(tween(130, easing = FastOutSlowInEasing)) { -it / 8 },
+        exit = fadeOut(tween(180, easing = FastOutSlowInEasing)) +
+            slideOutVertically(tween(180, easing = FastOutSlowInEasing)) { -it / 5 },
     ) {
-        Text(text, color = tone, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(13.dp))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(13.dp),
+            color = tone.copy(alpha = if (success) 0.12f else 0.13f),
+            border = BorderStroke(1.dp, tone.copy(alpha = 0.35f)),
+        ) {
+            Text(text, color = tone, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(13.dp))
+        }
     }
 }
 

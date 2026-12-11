@@ -39,7 +39,6 @@ import coil.compose.AsyncImage
 import com.legendclub.barberia.BuildConfig
 import com.legendclub.barberia.data.SupabaseClientProvider
 import com.legendclub.barberia.data.ScreenSnapshotCache
-import com.legendclub.barberia.data.SupabaseTableChangeListener
 import com.legendclub.barberia.ui.components.AppBackButton
 import com.legendclub.barberia.ui.components.ClientNavigationBar
 import com.legendclub.barberia.ui.components.ClubBackdrop
@@ -121,14 +120,6 @@ fun ClientGalleryScreen(onNavigate: (String) -> Unit, onBack: () -> Unit) {
 
     LaunchedEffect(snapshotKey) {
         ScreenSnapshotCache.invalidations(snapshotKey).collect { refreshKey++ }
-    }
-
-    if (userId.isNotBlank()) {
-        SupabaseTableChangeListener(
-            channelName = "client-gallery-$userId",
-            tables = setOf("gallery_posts", "barber_profiles"),
-            onChanged = { ScreenSnapshotCache.invalidate(snapshotKey) },
-        )
     }
 
     ClubBackdrop(floatingPageHeader = true) {

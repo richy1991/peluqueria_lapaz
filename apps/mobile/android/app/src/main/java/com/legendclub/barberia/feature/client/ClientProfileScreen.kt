@@ -21,7 +21,7 @@ import com.legendclub.barberia.ui.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Settings
 import com.legendclub.barberia.ui.icons.filled.WarningAmber
-import androidx.compose.material3.AlertDialog
+import com.legendclub.barberia.ui.components.LiquidGlassAlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.legendclub.barberia.data.SupabaseClientProvider
 import com.legendclub.barberia.data.ScreenSnapshotCache
-import com.legendclub.barberia.data.SupabaseTableChangeListener
 import com.legendclub.barberia.ui.components.ClientNavigationBar
 import com.legendclub.barberia.ui.components.ClubBackdrop
 import com.legendclub.barberia.ui.components.ClubButton
@@ -121,14 +120,6 @@ fun ClientProfileScreen(
 
     LaunchedEffect(snapshotKey) {
         ScreenSnapshotCache.invalidations(snapshotKey).collect { refreshKey++ }
-    }
-
-    if (userId.isNotBlank()) {
-        SupabaseTableChangeListener(
-            channelName = "client-profile-$userId",
-            tables = setOf("profiles"),
-            onChanged = { ScreenSnapshotCache.invalidate(snapshotKey) },
-        )
     }
 
     val displayName = profile?.fullName?.takeIf(String::isNotBlank)
@@ -251,7 +242,7 @@ fun ClientProfileScreen(
         }
     }
 
-    if (showSignOutDialog) AlertDialog(
+    if (showSignOutDialog) LiquidGlassAlertDialog(
         onDismissRequest = { if (!signOutBusy) showSignOutDialog = false },
         title = { Text("Cerrar sesión") },
         text = { Text("¿Quieres salir de tu cuenta en este dispositivo?") },

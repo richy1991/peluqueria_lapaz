@@ -1,33 +1,50 @@
 package com.legendclub.barberia.feature.barber
 
+import android.os.Build
 import android.content.Intent
 import android.net.Uri
+import android.view.WindowManager
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import com.legendclub.barberia.ui.icons.filled.CalendarMonth
 import com.legendclub.barberia.ui.icons.filled.ChatBubbleOutline
 import com.legendclub.barberia.ui.icons.filled.History
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Notifications
 import com.legendclub.barberia.ui.icons.filled.WarningAmber
-import androidx.compose.material3.AlertDialog
+import com.legendclub.barberia.ui.components.LiquidGlassAlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -35,6 +52,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,20 +62,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import coil.compose.AsyncImage
 import com.legendclub.barberia.BuildConfig
 import com.legendclub.barberia.data.RoleRepository
 import com.legendclub.barberia.data.ScreenSnapshotCache
 import com.legendclub.barberia.data.SupabaseClientProvider
-import com.legendclub.barberia.data.SupabaseTableChangeListener
 import com.legendclub.barberia.data.formatBusinessTime
+import com.legendclub.barberia.data.parseBusinessInstant
 import com.legendclub.barberia.ui.components.BarberNavigationBar
 import com.legendclub.barberia.ui.components.ClubBackdrop
 import com.legendclub.barberia.ui.components.ClubButton
@@ -72,6 +98,8 @@ import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.postgrest.rpc
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -84,6 +112,9 @@ import java.util.Locale
 
 @Serializable
 private data class AgendaSettings(val timezone: String? = null)
+
+@Serializable
+private data class UnreadAgendaNotification(val id: String)
 
 @Serializable
 private data class BarberAppointment(
@@ -126,10 +157,11 @@ private data class UpdateAssignedAppointment(
 private data class SendAppointmentToCashier(
     @SerialName("target_appointment_id") val appointmentId: String,
     @SerialName("actual_service") val actualService: String?,
-    @SerialName("extra_service") val extraService: String?,
     @SerialName("suggested_product") val suggestedProduct: String?,
     @SerialName("suggested_quantity") val suggestedQuantity: Int,
     @SerialName("checkout_note") val checkoutNote: String?,
+    @SerialName("charge_amount") val extraChargeAmount: Double?,
+    @SerialName("charge_description") val extraChargeDescription: String?,
 )
 
 @Serializable
@@ -154,6 +186,8 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
     var loading by rememberSaveable(userId) { mutableStateOf(data == null) }
     var error by rememberSaveable { mutableStateOf("") }
     var refreshKey by rememberSaveable { mutableStateOf(0) }
+    var unreadNotificationCount by remember(userId) { mutableStateOf(0) }
+    var notificationRefreshKey by rememberSaveable(userId) { mutableStateOf(0) }
     var busyAppointment by rememberSaveable { mutableStateOf("") }
     var actionError by rememberSaveable { mutableStateOf("") }
     var noShowAppointment by remember { mutableStateOf<BarberAppointment?>(null) }
@@ -179,24 +213,33 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
             val zone = ZoneId.of(timezone)
             val start = LocalDate.now(zone).atStartOfDay(zone).toInstant()
             val end = LocalDate.now(zone).plusDays(7).atStartOfDay(zone).toInstant()
-            val appointments = supabase.from("appointments").select(columns = Columns.list(
-                "id", "service_id", "starts_at", "ends_at", "status", "service_name_snapshot", "client_name_snapshot", "notes", "reference_image_path",
-            )) {
-                filter { eq("barber_id", barber.id); gte("starts_at", start.toString()); lt("starts_at", end.toString()) }
-                order("starts_at", Order.ASCENDING)
-            }.decodeList<BarberAppointment>()
+            val (appointments, services, products) = coroutineScope {
+                val appointmentsRequest = async {
+                    supabase.from("appointments").select(columns = Columns.list(
+                        "id", "service_id", "starts_at", "ends_at", "status", "service_name_snapshot", "client_name_snapshot", "notes", "reference_image_path",
+                    )) {
+                        filter { eq("barber_id", barber.id); gte("starts_at", start.toString()); lt("starts_at", end.toString()) }
+                        order("starts_at", Order.ASCENDING)
+                    }.decodeList<BarberAppointment>()
+                }
+                val servicesRequest = async {
+                    supabase.from("services").select(columns = Columns.list("id", "name", "price")) {
+                        filter { eq("status", "active") }
+                        order("name", Order.ASCENDING)
+                    }.decodeList<AgendaService>()
+                }
+                val productsRequest = async {
+                    supabase.from("products").select(columns = Columns.list("id", "name", "price", "stock")) {
+                        filter { eq("status", "active"); gt("stock", 0) }
+                        order("name", Order.ASCENDING)
+                    }.decodeList<AgendaProduct>()
+                }
+                Triple(appointmentsRequest.await(), servicesRequest.await(), productsRequest.await())
+            }
             val clients = if (appointments.isEmpty()) emptyList() else supabase.postgrest.rpc(
                 "get_barber_appointment_clients",
                 AppointmentClientRequest(appointments.map { it.id }),
             ).decodeList<AgendaClient>()
-            val services = supabase.from("services").select(columns = Columns.list("id", "name", "price")) {
-                filter { eq("status", "active") }
-                order("name", Order.ASCENDING)
-            }.decodeList<AgendaService>()
-            val products = supabase.from("products").select(columns = Columns.list("id", "name", "price", "stock")) {
-                filter { eq("status", "active"); gt("stock", 0) }
-                order("name", Order.ASCENDING)
-            }.decodeList<AgendaProduct>()
             val fresh = BarberAgendaData(appointments, clients.associateBy { it.appointmentId }, services, products, timezone, barber.displayName)
             data = fresh
             runCatching { ScreenSnapshotCache.write(context, snapshotKey, fresh, BarberAgendaData.serializer()) }
@@ -212,12 +255,20 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
         ScreenSnapshotCache.invalidations(snapshotKey).collect { refreshKey++ }
     }
 
-    if (userId.isNotBlank()) {
-        SupabaseTableChangeListener(
-            channelName = "barber-agenda-$userId",
-            tables = setOf("appointments", "business_settings", "services", "products", "profiles"),
-            onChanged = { ScreenSnapshotCache.invalidate(snapshotKey) },
-        )
+    LaunchedEffect(userId, notificationRefreshKey) {
+        if (userId.isBlank()) return@LaunchedEffect
+        runCatching {
+            unreadNotificationCount = SupabaseClientProvider.client.from("notifications").select(columns = Columns.list("id")) {
+                filter { eq("user_id", userId); exact("read_at", null) }
+                limit(100)
+            }.decodeList<UnreadAgendaNotification>().size
+        }
+    }
+
+    LaunchedEffect(userId) {
+        ScreenSnapshotCache.tableChanges(userId).collect { table ->
+            if (table == null || table == "notifications") notificationRefreshKey++
+        }
     }
 
     val zone = remember(data?.timezone) { runCatching { ZoneId.of(data?.timezone ?: "America/La_Paz") }.getOrDefault(ZoneId.of("America/La_Paz")) }
@@ -227,7 +278,7 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
             val date = today.plusDays(offset.toLong())
             val key = date.toString()
             val appointments = data?.appointments.orEmpty().filter { appointment ->
-                runCatching { Instant.parse(appointment.startsAt).atZone(zone).toLocalDate() == date }.getOrDefault(false) &&
+                parseBusinessInstant(appointment.startsAt)?.atZone(zone)?.toLocalDate() == date &&
                     appointment.status !in setOf("canceled", "completed", "no_show", "needs_reschedule")
             }
             AgendaDay(
@@ -254,6 +305,13 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
                     Row(verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
                             PageHeading("TU ESTACIÓN", "Hola, ${data?.barberName ?: "peluquero"}", "Agenda, atenciones y el resumen de tu jornada.")
+                        }
+                        BadgedBox(badge = {
+                            if (unreadNotificationCount > 0) Badge { Text(unreadNotificationCount.coerceAtMost(99).let { if (it == 99) "99+" else it.toString() }) }
+                        }) {
+                            IconButton(onClick = { onNavigate("barber-notifications") }) {
+                                Icon(Icons.Default.Notifications, "Notificaciones", tint = colors.accent)
+                            }
                         }
                         IconButton(onClick = { onNavigate("barber-chat") }) { Icon(Icons.Default.ChatBubbleOutline, "Chat de soporte", tint = colors.accent) }
                     }
@@ -339,7 +397,7 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
     }
 
     noShowAppointment?.let { appointment ->
-        AlertDialog(
+        LiquidGlassAlertDialog(
             onDismissRequest = { noShowAppointment = null },
             title = { Text("Marcar inasistencia") },
             text = { Text("¿Confirmas que el cliente no asistió?") },
@@ -368,14 +426,22 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
             products = currentData.products,
             enabled = busyAppointment.isBlank(),
             onDismiss = { checkoutAppointment = null },
-            onSubmit = { actualService, extraService, product, quantity, note ->
+            onSubmit = { actualService, extraChargeAmount, extraChargeDescription, product, quantity, note ->
                 checkoutAppointment = null
                 busyAppointment = appointment.id
                 scope.launch {
                     try {
                         SupabaseClientProvider.client.postgrest.rpc(
-                            "send_appointment_to_cashier",
-                            SendAppointmentToCashier(appointment.id, actualService, extraService, product, quantity, note),
+                            "send_appointment_to_cashier_v2",
+                            SendAppointmentToCashier(
+                                appointment.id,
+                                actualService,
+                                product,
+                                quantity,
+                                note,
+                                extraChargeAmount,
+                                extraChargeDescription,
+                            ),
                         )
                         refreshKey++
                     } catch (reason: Exception) { actionError = reason.message ?: "No se pudo enviar la atención a caja." }
@@ -447,8 +513,8 @@ private fun BarberAppointmentCard(
         )
         if (canManage && appointment.status == "pending_payment") Text("En caja", color = colors.success, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
         if (canManage && appointment.status == "confirmed") ClubButton("Iniciar", loading = busy, onClick = onStart)
-        if (canManage && appointment.status in setOf("confirmed", "in_progress")) {
-            ClubButton("Enviar a caja", secondary = true, enabled = !busy, onClick = onSendToCashier)
+        if (canManage && appointment.status == "in_progress") {
+            ClubButton("Terminar servicio", secondary = true, enabled = !busy, onClick = onSendToCashier)
             ClubButton("No asistió", secondary = true, enabled = !busy, onClick = onNoShow)
         }
         Spacer(Modifier.height(1.dp))
@@ -462,38 +528,77 @@ private fun CheckoutAppointmentDialog(
     products: List<AgendaProduct>,
     enabled: Boolean,
     onDismiss: () -> Unit,
-    onSubmit: (String?, String?, String?, Int, String?) -> Unit,
+    onSubmit: (String?, Double?, String?, String?, Int, String?) -> Unit,
 ) {
     val colors = LocalClubColors.current
     var actualService by rememberSaveable(appointment.id) { mutableStateOf(appointment.serviceId) }
-    var extraService by rememberSaveable(appointment.id) { mutableStateOf("") }
+    var extraChargeEnabled by rememberSaveable(appointment.id) { mutableStateOf(false) }
+    var extraChargeAmount by rememberSaveable(appointment.id) { mutableStateOf("") }
+    var extraChargeDescription by rememberSaveable(appointment.id) { mutableStateOf("") }
     var product by rememberSaveable(appointment.id) { mutableStateOf("") }
     var quantity by rememberSaveable(appointment.id) { mutableStateOf("1") }
     var note by rememberSaveable(appointment.id) { mutableStateOf("") }
-    AlertDialog(
+    var productPickerOpen by rememberSaveable(appointment.id) { mutableStateOf(false) }
+    val selectedProduct = products.firstOrNull { it.id == product }
+    val parsedExtraCharge = extraChargeAmount.replace(',', '.').toDoubleOrNull()
+    val extraChargeValid = !extraChargeEnabled || (
+        parsedExtraCharge != null && parsedExtraCharge > 0 && parsedExtraCharge <= 10_000 &&
+            extraChargeDescription.trim().length in 3..160
+        )
+    LiquidGlassAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Enviar atención a caja") },
+        title = { Text("Terminar servicio") },
         text = {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
-                item { Text("Confirma el servicio, extras y productos aplicados.", color = colors.muted, fontSize = 12.sp) }
+                item { Text("Revisa la atención y envíala a caja para cobrar.", color = colors.muted, fontSize = 12.sp) }
                 item {
                     AgendaChoiceField("Servicio realizado", actualService, services.map { it.id to "${it.name} · Bs ${formatAgendaMoney(it.price)}" }, emptyLabel = null) { actualService = it }
                 }
                 item {
-                    AgendaChoiceField("Servicio extra", extraService, services.map { it.id to "${it.name} · Bs ${formatAgendaMoney(it.price)}" }, emptyLabel = "Sin servicio extra") { extraService = it }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = extraChargeEnabled, onCheckedChange = { extraChargeEnabled = it })
+                            Column(Modifier.weight(1f)) {
+                                Text("Cargo extra", color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text("Caja lo dividirá: 50% peluquero y 50% barbería.", color = colors.muted, fontSize = 11.sp)
+                            }
+                        }
+                        AnimatedVisibility(visible = extraChargeEnabled) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ClubTextField(
+                                    value = extraChargeAmount,
+                                    onValueChange = { value -> extraChargeAmount = value.filter { it.isDigit() || it == '.' || it == ',' }.take(10) },
+                                    label = "Monto (Bs)",
+                                    placeholder = "0.00",
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                )
+                                ClubTextField(
+                                    value = extraChargeDescription,
+                                    onValueChange = { extraChargeDescription = it.take(160) },
+                                    label = "Detalle del cargo",
+                                    placeholder = "Describe el trabajo adicional",
+                                    singleLine = false,
+                                    maxLines = 2,
+                                )
+                                if (!extraChargeValid) Text(
+                                    "Ingresa un detalle de 3 a 160 caracteres y un monto mayor a Bs 0.",
+                                    color = colors.danger,
+                                    fontSize = 11.sp,
+                                )
+                            }
+                        }
+                    }
                 }
                 item {
-                    AgendaChoiceField("Producto", product, products.map { it.id to "${it.name} · stock ${it.stock}" }, emptyLabel = "Sin producto") { product = it }
-                }
-                item {
-                    ClubTextField(
-                        value = quantity,
-                        onValueChange = { quantity = it.filter(Char::isDigit).take(2) },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = "Cantidad de producto",
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Producto recomendado", color = colors.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            selectedProduct?.let { "${it.name} · ${quantity.toIntOrNull() ?: 1} ud." } ?: "Sin producto recomendado",
+                            color = colors.text,
+                            fontSize = 12.sp,
+                        )
+                        ClubButton("Recomendar producto", secondary = true, enabled = products.isNotEmpty(), onClick = { productPickerOpen = true })
+                    }
                 }
                 item {
                     ClubTextField(
@@ -508,10 +613,11 @@ private fun CheckoutAppointmentDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = enabled, onClick = {
+            TextButton(enabled = enabled && extraChargeValid, onClick = {
                 onSubmit(
                     actualService.ifBlank { null },
-                    extraService.ifBlank { null },
+                    if (extraChargeEnabled) parsedExtraCharge else null,
+                    if (extraChargeEnabled) extraChargeDescription.trim().ifBlank { null } else null,
                     product.ifBlank { null },
                     quantity.toIntOrNull()?.coerceIn(1, 20) ?: 1,
                     note.trim().ifBlank { null },
@@ -519,9 +625,195 @@ private fun CheckoutAppointmentDialog(
             }) { Text("Confirmar y enviar") }
         },
         dismissButton = { TextButton(enabled = enabled, onClick = onDismiss) { Text("Volver") } },
+        containerColor = colors.glassSurface,
+        titleContentColor = colors.text,
+        textContentColor = colors.muted,
+    )
+    if (productPickerOpen) AgendaProductPickerDialog(
+        products = products,
+        selectedId = product,
+        quantity = quantity.toIntOrNull()?.coerceAtLeast(1) ?: 1,
+        enabled = enabled,
+        onDismiss = { productPickerOpen = false },
+        onConfirm = { chosen, chosenQuantity ->
+            product = chosen.orEmpty()
+            quantity = chosenQuantity.toString()
+            productPickerOpen = false
+        },
     )
 }
 
+@Composable
+private fun AgendaProductPickerDialog(
+    products: List<AgendaProduct>,
+    selectedId: String,
+    quantity: Int,
+    enabled: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (String?, Int) -> Unit,
+) {
+    val colors = LocalClubColors.current
+    var selected by remember(selectedId) { mutableStateOf(selectedId) }
+    var count by remember(selectedId, quantity) { mutableStateOf(quantity.coerceAtLeast(1)) }
+    val product = products.firstOrNull { it.id == selected }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        val dialogView = LocalView.current
+        SideEffect {
+            val window = (dialogView.parent as? DialogWindowProvider)?.window ?: return@SideEffect
+            window.setBackgroundDrawableResource(android.R.color.transparent)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                window.setBackgroundBlurRadius(28)
+            }
+        }
+        Surface(
+            modifier = Modifier.fillMaxSize().padding(8.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = colors.glassSurface.copy(alpha = 0.94f),
+            border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.32f)),
+            shadowElevation = 18.dp,
+        ) {
+            Box {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0f to Color.White.copy(alpha = 0.13f),
+                                0.24f to Color.White.copy(alpha = 0.035f),
+                                1f to colors.raised.copy(alpha = 0.12f),
+                            ),
+                        ),
+                )
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("PARA LA CAJA", color = colors.muted, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                            Text("Agregar producto", color = colors.text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                        IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Default.Close, contentDescription = "Cerrar cat\u00e1logo", tint = colors.text)
+                        }
+                    }
+                    Text("Elige un producto para a\u00f1adirlo a esta atenci\u00f3n.", color = colors.muted, fontSize = 12.sp)
+                    if (products.isEmpty()) {
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Text("No hay productos disponibles.", color = colors.muted, fontSize = 14.sp)
+                        }
+                    } else {
+                        LazyVerticalGrid(
+                            columns = if (products.size == 1) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 148.dp),
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            contentPadding = PaddingValues(vertical = 2.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            items(products, key = { it.id }) { item ->
+                                val isSelected = selected == item.id
+                                Surface(
+                                    onClick = {
+                                        selected = item.id
+                                        count = count.coerceAtMost(item.stock).coerceAtLeast(1)
+                                    },
+                                    modifier = Modifier
+                                        .heightIn(min = 112.dp)
+                                        .semantics { this.selected = isSelected },
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = if (isSelected) colors.accentSoft else colors.glassRaised,
+                                    border = BorderStroke(1.dp, if (isSelected) colors.accent else colors.glassBorder),
+                                ) {
+                                    Column(
+                                        Modifier.fillMaxWidth().padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(7.dp),
+                                    ) {
+                                        Text(
+                                            item.name,
+                                            color = colors.text,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text("Bs ${formatAgendaMoney(item.price)}", color = colors.text, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text(
+                                            if (isSelected) "Seleccionado \u00b7 ${item.stock} disponibles" else "${item.stock} disponibles",
+                                            color = if (isSelected) colors.accent else colors.muted,
+                                            fontSize = 10.sp,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (product != null) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = colors.glassRaised,
+                            border = BorderStroke(1.dp, colors.glassBorder),
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("Cantidad", color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Text("${product.stock} disponibles", color = colors.muted, fontSize = 10.sp)
+                                }
+                                TextButton(
+                                    enabled = enabled && count > 1,
+                                    onClick = { count-- },
+                                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                                ) { Text("\u2212", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                                Surface(shape = CircleShape, color = colors.accentSoft) {
+                                    Text(count.toString(), modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp), color = colors.text, fontWeight = FontWeight.ExtraBold)
+                                }
+                                TextButton(
+                                    enabled = enabled && count < product.stock,
+                                    onClick = { count++ },
+                                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                                ) { Text("+", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                            }
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        ClubButton(
+                            "Sin producto",
+                            modifier = Modifier.weight(1f),
+                            secondary = true,
+                            enabled = enabled,
+                            onClick = { onConfirm(null, 1) },
+                        )
+                        ClubButton(
+                            "Confirmar",
+                            modifier = Modifier.weight(1f),
+                            enabled = enabled && product != null,
+                            onClick = { onConfirm(product?.id, count) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
 @Composable
 private fun AgendaChoiceField(
     label: String,
@@ -537,7 +829,7 @@ private fun AgendaChoiceField(
         Surface(onClick = { expanded = true }, shape = RoundedCornerShape(10.dp), color = colors.glassRaised, border = BorderStroke(1.dp, colors.glassBorder)) {
             Text(options.firstOrNull { it.first == value }?.second ?: emptyLabel ?: "Selecciona", modifier = Modifier.fillMaxWidth().padding(11.dp), color = colors.text, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        if (expanded) AlertDialog(
+        if (expanded) LiquidGlassAlertDialog(
             onDismissRequest = { expanded = false },
             title = { Text(label) },
             text = {

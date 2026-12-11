@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.legendclub.barberia.data.ScreenSnapshotCache
 import com.legendclub.barberia.data.SupabaseClientProvider
 import com.legendclub.barberia.data.parseBusinessInstant
 import com.legendclub.barberia.ui.components.AppBackButton
@@ -104,6 +105,7 @@ fun ClientHistoryScreen(onNavigate: (String) -> Unit, onBack: () -> Unit) {
     val colors = LocalClubColors.current
     val supabase = SupabaseClientProvider.client
     val userId = supabase.auth.currentSessionOrNull()?.user?.id.orEmpty()
+    val snapshotKey = remember(userId) { ScreenSnapshotCache.key("client-history", userId) }
     var appointments by remember(userId) { mutableStateOf<List<AppointmentHistory>>(emptyList()) }
     var sales by remember(userId) { mutableStateOf<List<ServiceHistorySale>>(emptyList()) }
     var reservations by remember(userId) { mutableStateOf<List<ProductReservationHistory>>(emptyList()) }
@@ -112,6 +114,12 @@ fun ClientHistoryScreen(onNavigate: (String) -> Unit, onBack: () -> Unit) {
     var loading by rememberSaveable(userId) { mutableStateOf(true) }
     var error by rememberSaveable { mutableStateOf("") }
     var refreshKey by rememberSaveable { mutableStateOf(0) }
+
+    LaunchedEffect(userId) {
+        ScreenSnapshotCache.tableChanges(userId).collect { table ->
+            if (table == null || table in setOf("appointments", "business_settings", "product_reservations", "sales")) refreshKey++
+        }
+    }
 
     LaunchedEffect(userId, refreshKey) {
         loading = true
@@ -157,6 +165,7 @@ fun ClientHistoryScreen(onNavigate: (String) -> Unit, onBack: () -> Unit) {
             error = reason.message ?: "No se pudo cargar tu historial. Revisa tu conexión."
         } finally {
             loading = false
+            ScreenSnapshotCache.markRefreshed(snapshotKey)
         }
     }
 

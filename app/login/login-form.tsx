@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, Scissors,
 import { Brand } from "@/components/brand";
 import { googleSignInPath } from "@/lib/supabase/google-redirect";
 import { createClient } from "@/lib/supabase/client";
+import { LegalConsentGate } from "@/components/legal-consent-gate";
 
 type AuthMode = "options" | "sign-in" | "sign-up" | "reset";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -142,6 +143,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError: 
   const heading = isReset ? "Restablecer contraseña" : isSignUp ? "Únete a Legend Club" : mode === "sign-in" ? "Iniciar sesión" : "Entra a tu cuenta";
 
   return (
+    <LegalConsentGate>
     <main className="login-shell">
       <div className="login-content">
         <header className="login-header">
@@ -200,5 +202,6 @@ export function LoginForm({ next, initialError }: { next: string; initialError: 
         <p className="login-footer"><Check size={12} aria-hidden="true" /> CORTES · ESTILO · BUEN SERVICIO</p>
       </div>
     </main>
+    </LegalConsentGate>
   );
 }

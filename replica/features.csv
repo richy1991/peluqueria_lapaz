@@ -1,0 +1,29 @@
+feature,area,priority,original,clone,notes
+Email and Google sign-in,authentication,must,yes,yes,Existing web login supports both providers and shares the versioned legal consent gate.
+Per-user legal terms acceptance,legal,must,yes,yes,Web and Android use the same Spanish document; acceptance is checked per account and recorded in Supabase.
+Client home and next appointment,client,must,yes,yes,Existing web route; presentation aligned while preserving reservation and cancellation actions.
+Book with any active barber,booking,must,yes,yes,Active barbers remain bookable without a specialty requirement.
+Show occupied booking times as unavailable,booking,must,yes,yes,Uses get_booking_slots_for_services and disabled time buttons.
+Create appointment with selected services,booking,must,yes,yes,Existing RPC-backed four-step booking flow.
+Client profile and appearance,client,must,yes,yes,Account data and status; appearance selection; account logout.
+Client points and referral,client,must,yes,yes,Existing account points screen.
+Client product catalog and reservations,client,must,yes,yes,Existing catalog and reservation RPCs.
+Client appointment and sale history,client,must,yes,yes,Existing history route.
+Client notification inbox with individual deletion,notifications,must,yes,yes,Both roles can mark read and delete individual or all notices.
+Notification multi-select and delete selected,notifications,must,yes,yes,Long press or context click selects notices; bulk select/delete controls match native actions.
+Notification category settings,notifications,must,yes,yes,Client and barber routes share category preferences and browser device permission.
+Account-wide Realtime refresh,shared,must,yes,yes,One account channel refreshes client and barber surfaces on relevant backend table changes and reconnect.
+Audible live notice while panel is open,notifications,must,yes,partial,Realtime tone and browser notification while the account page is open; no background web-push sender is present in this repository.
+Support chat with live messages,shared,must,yes,yes,Existing floating chat with Supabase Realtime.
+Barber agenda and appointment status flow,barber,must,yes,yes,Start only from confirmed; complete, recommend, or mark no-show from in-progress.
+Recommend product before checkout,barber,must,yes,yes,Product picker with stock, quantity, clear, and confirmation; cashier receives the recommendation.
+Barber profile account details and preferences,barber,must,yes,yes,Profile details, appearance, notices, and logout are available.
+Barber own work image catalog,barber,must,yes,yes,Shows only this barber's uploaded image posts and provides the add form.
+Barber balance totals and recent daily summary,barber,must,yes,yes,Two lifetime commission totals and today's service/product counts; movements and discounts expand.
+Payout history in a table dialog,barber,must,yes,yes,History opens in a glass dialog with period, commission, reimbursement, deduction, total, and status.
+Barber bottom navigation matches Android,barber,must,yes,yes,Four destinations in Android order with a four-column bar, active tab feedback, and safe-area padding.
+Native role palette and surfaces,visual,must,yes,partial,Web color tokens match Kotlin and use the same salon image at 12 percent opacity; final live-device visual tuning remains unverified.
+Floating header image and collapse,visual,must,yes,partial,Same salon image, brand, typewriter title, and 160 dp collapse range are present; sticky behavior and insets need side-by-side runtime review.
+Cascade timing and route transitions,visual,should,yes,yes,Cards use the native 190 ms entrance and 0/44/79/109/136/158 ms stagger; route changes keep the background fixed and show only the top progress line.
+Startup animation,visual,should,yes,partial,Web loader now uses the native mark's 3D turn and per-letter gold reveal; Next only displays it while a route is suspended, not for the authenticated startup warm-up.
+Startup data warm-up,shared,must,yes,partial,Web prefetches all client or barber routes once per account session during idle time and keeps Next's 30-second route cache; it has no durable local screen snapshot cache like Android.

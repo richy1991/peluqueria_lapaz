@@ -1,15 +1,15 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { PanelExperience } from "@/modules/panel/panel-experience";
-import { PublicHomeLink } from "@/components/public-home-link";
 import { createClient } from "@/lib/supabase/server";
 import { getUserCapabilities } from "@/lib/user-capabilities";
+import { ClientFloatingHeader } from "./client-floating-header";
 
-export async function ClientSecondaryPage({ title, children, className, header }: {
+export async function ClientSecondaryPage({ title, children, className, eyebrow, description, header }: {
   title: string;
   children: React.ReactNode;
   className?: string;
+  eyebrow?: string;
+  description?: string;
   header?: React.ReactNode;
 }) {
   const supabase = await createClient();
@@ -20,12 +20,8 @@ export async function ClientSecondaryPage({ title, children, className, header }
   if (capabilities.isCashier) redirect("/caja");
   if (capabilities.barber) redirect("/barbero");
 
-  return <PanelExperience surface="client" hideFloatingTools><main className={`portal-shell panel-client-shell client-secondary-page ${className ?? ""}`}>
-    {header ?? <header className="client-secondary-hero" style={{ backgroundImage: "linear-gradient(90deg,rgba(9,10,12,.9),rgba(9,10,12,.54)),url('/brand/legend-club-salon-header.jpg')" }}>
-      <Link className="client-secondary-back" href="/mi-cuenta" aria-label="Volver al perfil"><ArrowLeft /></Link>
-      <h1>{title}</h1>
-      <PublicHomeLink />
-    </header>}
+  return <PanelExperience surface="client" accountUserId={user.id} accountRole="client" chatInHeader><main className={`portal-shell panel-client-shell client-secondary-page ${className ?? ""}`}>
+    {header ?? <ClientFloatingHeader eyebrow={eyebrow} title={title} description={description} />}
     <div className="client-secondary-content">{children}</div>
   </main></PanelExperience>;
 }

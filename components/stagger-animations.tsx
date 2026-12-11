@@ -8,23 +8,24 @@ import {
   type ReactNode,
 } from "react";
 
-type StaggerItemProps = { children: ReactNode; index: number };
-type StaggerContainerProps = { children: ReactNode; className: string };
+type StaggerItemProps = { children: ReactNode; index: number; delays: readonly number[] };
+type StaggerContainerProps = { children: ReactNode; className: string; delays?: readonly number[] };
 type AnimatedProps = { className?: string; style?: CSSProperties };
+const NATIVE_CASCADE_DELAYS = [0, 44, 79, 109, 136, 158] as const;
 
 /** Adds the stagger delay to the card itself, without inserting layout wrappers. */
-export function StaggerItem({ children, index }: StaggerItemProps) {
+export function StaggerItem({ children, index, delays }: StaggerItemProps) {
   if (!isValidElement<AnimatedProps>(children)) return children;
   const className = [children.props.className, "lc-stagger-item"].filter(Boolean).join(" ");
   const style = {
     ...children.props.style,
-    "--lc-stagger-delay": `${index * 85}ms`,
+    "--lc-stagger-delay": `${delays[Math.min(index, delays.length - 1)]}ms`,
   } as CSSProperties;
   return cloneElement(children as ReactElement<AnimatedProps>, { className, style });
 }
 
 /** Staggers direct cards in the container, including cards grouped in fragments. */
-export function StaggerContainer({ children, className }: StaggerContainerProps) {
+export function StaggerContainer({ children, className, delays = NATIVE_CASCADE_DELAYS }: StaggerContainerProps) {
   let index = 0;
 
   function addStagger(items: ReactNode): ReactNode {
@@ -34,7 +35,7 @@ export function StaggerContainer({ children, className }: StaggerContainerProps)
         const fragment = child as ReactElement<{ children?: ReactNode }>;
         return cloneElement(fragment, undefined, addStagger(fragment.props.children));
       }
-      return <StaggerItem index={index++}>{child}</StaggerItem>;
+      return <StaggerItem index={index++} delays={delays}>{child}</StaggerItem>;
     });
   }
 

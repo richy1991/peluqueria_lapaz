@@ -48,7 +48,6 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import com.legendclub.barberia.data.SupabaseClientProvider
 import com.legendclub.barberia.data.ScreenSnapshotCache
-import com.legendclub.barberia.data.SupabaseTableChangeListener
 import com.legendclub.barberia.ui.components.ClientNavigationBar
 import com.legendclub.barberia.ui.components.ClubBackdrop
 import com.legendclub.barberia.ui.components.ClubButton
@@ -188,14 +187,6 @@ fun ClientPointsScreen(onNavigate: (String) -> Unit) {
 
     LaunchedEffect(snapshotKey) {
         ScreenSnapshotCache.invalidations(snapshotKey).collect { refreshKey++ }
-    }
-
-    if (userId.isNotBlank()) {
-        SupabaseTableChangeListener(
-            channelName = "client-points-$userId",
-            tables = setOf("customer_barber_loyalty_accounts", "loyalty_transactions", "profiles"),
-            onChanged = { ScreenSnapshotCache.invalidate(snapshotKey) },
-        )
     }
 
     fun claimVisit() {

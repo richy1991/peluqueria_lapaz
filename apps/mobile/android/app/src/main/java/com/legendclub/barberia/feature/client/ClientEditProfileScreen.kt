@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.legendclub.barberia.data.SupabaseClientProvider
+import com.legendclub.barberia.data.ScreenSnapshotCache
 import com.legendclub.barberia.ui.components.AppBackButton
 import com.legendclub.barberia.ui.components.ClubBackdrop
 import com.legendclub.barberia.ui.components.ClubButton
@@ -65,6 +66,7 @@ fun ClientEditProfileScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val user = supabase.auth.currentSessionOrNull()?.user
     val userId = user?.id.orEmpty()
+    val snapshotKey = remember(userId) { ScreenSnapshotCache.key("client-edit-profile", userId) }
     var profile by remember(userId) { mutableStateOf<EditableProfile?>(null) }
     var fullName by rememberSaveable(userId) { mutableStateOf("") }
     var phone by rememberSaveable(userId) { mutableStateOf("") }
@@ -91,6 +93,7 @@ fun ClientEditProfileScreen(onBack: () -> Unit) {
             error = reason.message ?: "No se pudieron cargar tus datos. Revisa tu conexión."
         } finally {
             loading = false
+            ScreenSnapshotCache.markRefreshed(snapshotKey)
         }
     }
 

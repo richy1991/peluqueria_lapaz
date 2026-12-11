@@ -59,10 +59,10 @@ fun ClientNavigationBar(active: String, onNavigate: (String) -> Unit) {
 fun BarberNavigationBar(active: String, onNavigate: (String) -> Unit) {
     val colors = LocalClubColors.current
     val destinations = listOf(
-        Triple("agenda", "Agenda", Icons.Default.Home),
-        Triple("perfil", "Perfil", Icons.Default.Person),
+        Triple("agenda", "Inicio", Icons.Default.Home),
         Triple("trabajos", "Trabajos", Icons.Default.Image),
         Triple("balance", "Balance", Icons.Default.AccountBalanceWallet),
+        Triple("perfil", "Perfil", Icons.Default.Person),
     )
     ClubNavigationBarFrame(colors.glassSurface) {
         destinations.forEach { (key, label, icon) ->

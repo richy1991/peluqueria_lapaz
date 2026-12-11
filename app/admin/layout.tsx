@@ -5,7 +5,8 @@ import "@/modules/administration/styles/admin-workspace.css";
 import "@/modules/administration/styles/admin-agenda.css";
 import "@/modules/administration/styles/admin-clients.css";
 import "@/modules/administration/styles/admin-hours.css";
+import { LegalConsentGate } from "@/components/legal-consent-gate";
 
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <div data-ui-surface="admin">{children}</div>;
+  return <LegalConsentGate><div data-ui-surface="admin">{children}</div></LegalConsentGate>;
 }

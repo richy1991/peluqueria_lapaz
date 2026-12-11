@@ -1,3 +1,5 @@
+import { LegalConsentGate } from "@/components/legal-consent-gate";
+
 export default function BookingLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return children;
+  return <LegalConsentGate>{children}</LegalConsentGate>;
 }

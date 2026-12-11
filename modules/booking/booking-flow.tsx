@@ -100,10 +100,7 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
   const serviceName = selectedServices.map((item) => item.name).join(" + ");
   const serviceDuration = selectedServices.reduce((total, item) => total + item.duration, 0);
   const servicePrice = selectedServices.reduce((total, item) => total + item.price, 0);
-  const bookableBarbers = selectedServices.length
-    ? barbers.filter((item) => item.serviceSlugs === undefined || selectedServices.every((service) => item.serviceSlugs?.includes(service.id)))
-    : barbers;
-  const barber = bookableBarbers.find((item) => item.id === barberId);
+  const barber = barbers.find((item) => item.id === barberId);
   const selectedDay = days.find((item) => item.id === day);
   const selectedDatePage = Math.max(0, Math.floor(days.findIndex((item) => item.id === day) / daysPerPage));
   const firstShownDay = (datePage?.index ?? selectedDatePage) * daysPerPage;
@@ -144,8 +141,7 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
             const pendingServiceIds = Array.isArray(pending.serviceIds) ? pending.serviceIds : pending.serviceId ? [pending.serviceId] : [];
             if (pendingServiceIds.length && pendingServiceIds.every((id) => services.some((item) => item.id === id))) {
               setServiceIds(pendingServiceIds);
-              const savedBarber = barbers.find((item) => item.id === pending.barberId
-                && (item.serviceSlugs === undefined || pendingServiceIds.every((id) => item.serviceSlugs?.includes(id))));
+              const savedBarber = barbers.find((item) => item.id === pending.barberId);
               if (savedBarber) {
                 setBarberId(savedBarber.id);
                 if (days.some((item) => item.id === pending.day) && /^\d{2}:\d{2}$/.test(pending.time)) {
@@ -476,7 +472,7 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
             <Card className="booking-panel">
               <div className="panel-heading"><span><UserRound /></span><div><p>PASO 2 DE 4</p><h2 ref={stepTitle} tabIndex={-1}>Elige a tu barbero</h2></div></div>
               <div className="barber-choice-grid">
-                {bookableBarbers.map((item) => (
+                {barbers.map((item) => (
                   <Button variant="unstyled" aria-pressed={barberId === item.id} className={`barber-choice ${barberId === item.id ? "selected" : ""}`} onClick={() => chooseBarber(item.id)} key={item.id}>
                     <span className="barber-choice-photo" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(item.image)})` }} />
                     <span className="barber-choice-copy">
@@ -486,7 +482,7 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
                     <i aria-hidden="true">{barberId === item.id && <Check size={14} />}</i>
                   </Button>
                 ))}
-                {selectedServices.length > 0 && bookableBarbers.length === 0 && <p className="booking-error">Ningún peluquero tiene asignados todos los servicios seleccionados. Cambia tu selección.</p>}
+                {barbers.length === 0 && <p className="booking-error">No hay peluqueros activos disponibles en este momento.</p>}
               </div>
               <div className="panel-actions">
                 {backButton}

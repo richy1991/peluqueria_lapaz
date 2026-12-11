@@ -63,9 +63,6 @@ begin
     values (barber, 'Peluquero prueba de turnos', barber::text);
   insert into public.services (id, name, slug, price, duration_minutes)
     values (service, 'Servicio prueba de turnos', service::text, 50, 30);
-  insert into public.barber_services (barber_id, service_id) values (barber, service);
-  insert into public.schedules (barber_id, weekday, starts_at, ends_at)
-    values (barber, test_weekday, '08:00', '21:00');
   insert into public.business_settings (id, timezone, business_status)
     values (true, business_timezone, 'open')
     on conflict (id) do update set timezone = excluded.timezone, business_status = excluded.business_status;
@@ -112,10 +109,8 @@ begin
       and (offered.starts_at at time zone business_timezone)::time < time '14:00'
   ), 'No deben ofrecerse citas durante el almuerzo ni citas que invadan el descanso';
 
-  -- La disponibilidad sigue respetando el horario individual del peluquero.
-  update public.schedules set starts_at = '10:00', ends_at = '18:00' where barber_id = barber;
-  assert (select count(*) = 26 from public.get_available_slots(service::text, barber::text, test_date));
-  update public.schedules set starts_at = '08:00', ends_at = '21:00' where barber_id = barber;
+  -- La disponibilidad depende del horario de la barbería, sin asignaciones o turnos individuales.
+  assert (select count(*) = 38 from public.get_available_slots(service::text, barber::text, test_date));
 
   -- La pausa es configurable, incluyendo minutos distintos de la hora en punto.
   update public.business_hours set closes_at = '12:15', afternoon_opens_at = '13:45' where weekday = test_weekday;

@@ -1,10 +1,17 @@
 package com.legendclub.barberia.feature.client
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -17,6 +24,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import com.legendclub.barberia.ui.icons.filled.Schedule
@@ -32,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,8 +55,8 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.legendclub.barberia.data.SupabaseClientProvider
 import com.legendclub.barberia.data.ScreenSnapshotCache
-import com.legendclub.barberia.data.SupabaseTableChangeListener
 import com.legendclub.barberia.data.formatBusinessTime
+import com.legendclub.barberia.data.parseBusinessInstant
 import com.legendclub.barberia.ui.components.AppBackButton
 import com.legendclub.barberia.ui.components.ClubBackdrop
 import com.legendclub.barberia.ui.components.ClubButton
@@ -66,6 +75,8 @@ import io.github.jan.supabase.postgrest.rpc
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.Instant
@@ -85,22 +96,13 @@ private data class BookingService(
 )
 
 @Serializable
-private data class BarberServiceSlug(val slug: String? = null)
-
-@Serializable
-private data class BarberServiceLink(val services: BarberServiceSlug? = null)
-
-@Serializable
 private data class BookingBarber(
     val slug: String,
     @SerialName("display_name") val displayName: String,
     val bio: String? = null,
     @SerialName("photo_path") val photoPath: String? = null,
     val specialties: List<String>? = null,
-    @SerialName("barber_services") val services: List<BarberServiceLink> = emptyList(),
-) {
-    val serviceSlugs: Set<String> get() = services.mapNotNull { it.services?.slug }.toSet()
-}
+)
 
 @Serializable
 private data class BookingSettings(
@@ -123,6 +125,9 @@ private data class ClientPhone(val phone: String? = null)
 
 @Serializable
 private data class ReservedAppointment(@SerialName("starts_at") val startsAt: String)
+
+@Serializable
+private data class CreatedBookingId(val id: String)
 
 @Serializable
 private data class BookingSlot(
@@ -175,6 +180,7 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
     val context = LocalContext.current
     val supabase = SupabaseClientProvider.client
     val scope = rememberCoroutineScope()
+    val bookingListState = rememberLazyListState()
     val currentUser = supabase.auth.currentSessionOrNull()?.user
     val userId = currentUser?.id.orEmpty()
     val snapshotKey = remember(userId) { ScreenSnapshotCache.key("client-booking-reference", userId) }
@@ -200,6 +206,19 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
     var confirmed by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf("") }
     var availabilityVersion by rememberSaveable { mutableIntStateOf(0) }
+    var bookingActionVisible by remember { mutableStateOf(true) }
+
+    LaunchedEffect(bookingListState) {
+        snapshotFlow { bookingListState.isScrollInProgress }.collectLatest { scrolling ->
+            if (scrolling) bookingActionVisible = false
+            else {
+                delay(160)
+                bookingActionVisible = true
+            }
+        }
+    }
+
+    LaunchedEffect(step) { bookingListState.scrollToItem(0) }
 
     LaunchedEffect(userId, refreshKey) {
         error = ""
@@ -234,7 +253,7 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                 }
                 val barbersRequest = async {
                     supabase.from("barber_profiles").select(columns = Columns.raw(
-                        "slug,display_name,bio,photo_path,specialties,barber_services(services(slug))",
+                        "slug,display_name,bio,photo_path,specialties",
                     )) {
                         filter { eq("active", true) }
                         order("display_name", Order.ASCENDING)
@@ -272,7 +291,12 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                         gte("starts_at", start)
                         lt("starts_at", end)
                     }
-                }.decodeList<ReservedAppointment>().map { Instant.parse(it.startsAt).atZone(zone(timezone)).toLocalDate().toString() }.toSet()
+                }.decodeList<ReservedAppointment>().mapNotNull { appointment ->
+                    parseBusinessInstant(appointment.startsAt)
+                        ?.atZone(zone(timezone))
+                        ?.toLocalDate()
+                        ?.toString()
+                }.toSet()
                 if (phone.isBlank()) phone = phoneOnProfile
             }
             val snapshot = BookingReferenceSnapshot(services, barbers, hours, timezone, businessStatus, phoneOnProfile)
@@ -289,27 +313,24 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
         ScreenSnapshotCache.invalidations(snapshotKey).collect { refreshKey++ }
     }
 
-    if (userId.isNotBlank()) {
-        SupabaseTableChangeListener(
-            channelName = "client-booking-$userId",
-            tables = setOf("services", "barber_profiles", "barber_services", "business_settings", "business_hours", "profiles", "appointments"),
-            onChanged = {
-                ScreenSnapshotCache.invalidate(snapshotKey)
-                availabilityVersion++
-            },
-        )
+    LaunchedEffect(userId) {
+        ScreenSnapshotCache.tableChanges(userId).collect { table ->
+            if (table == null || table == "appointments") availabilityVersion++
+        }
     }
 
     val days = remember(timezone) { (0..13).map { BookingDay(LocalDate.now(zone(timezone)).plusDays(it.toLong())) } }
     val selectedServiceItems = services.filter { it.slug in selectedServices }
     val selectedDuration = selectedServiceItems.sumOf { it.durationMinutes }
     val selectedPrice = selectedServiceItems.sumOf { it.price }
-    val barberOptions = barbers.filter { barber -> selectedServices.isNotEmpty() && barber.serviceSlugs.containsAll(selectedServices) }
-    val selectedBarber = barberOptions.firstOrNull { it.slug == barberSlug }
+    val selectedBarber = barbers.firstOrNull { it.slug == barberSlug }
     val selectedDay = days.firstOrNull { it.key == dayKey }
     val selectedHours = hours.firstOrNull { it.weekday == selectedDay?.weekday }
     val selectedSlotItem = slots.firstOrNull { it.startsAt == selectedSlot && it.available }
     val bookingClosed = businessStatus == "closed" || businessStatus == "emergency_closed"
+    val contactPhone = phone.trim().ifBlank { phoneOnProfile.trim() }
+    val contactDigits = contactPhone.filter { it in '0'..'9' }
+    val validContactPhone = contactDigits.length in 7..15
 
     LaunchedEffect(availabilityVersion, userId, selectedServices, barberSlug, dayKey, selectedHours?.active, bookingClosed) {
         if (selectedServices.isEmpty() || barberSlug.isBlank() || dayKey.isBlank()) {
@@ -322,7 +343,6 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
             error = if (dayKey in reservedDays) "Ya tienes una cita para esta fecha. Solo puedes reservar una por día." else ""
         } else {
             slotsLoading = true
-            error = ""
             try {
                 val response = supabase.postgrest.rpc(
                     "get_booking_slots_for_services",
@@ -368,30 +388,63 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
     }
 
     fun submitBooking() {
-        val contact = phoneOnProfile.trim().ifBlank { phone.trim() }
+        val contact = phone.trim().ifBlank { phoneOnProfile.trim() }
+        if (userId.isBlank()) {
+            error = "Inicia sesión para confirmar tu cita."
+            return
+        }
         if (selectedServiceItems.isEmpty() || selectedBarber == null || selectedDay == null || selectedSlotItem == null) {
             error = "Vuelve a elegir un horario disponible para continuar."
             step = 3
             return
         }
-        if (contact.filter(Char::isDigit).length < 7) {
+        val digits = contact.filter { it in '0'..'9' }
+        if (digits.length !in 7..15) {
             error = "Escribe un número de teléfono válido para continuar."
             return
         }
         bookingLoading = true
         error = ""
+        val bookingServices = selectedServiceItems
+        val bookingBarber = selectedBarber
+        val bookingSlot = selectedSlotItem
         scope.launch {
             try {
-                supabase.postgrest.rpc(
+                val response = supabase.postgrest.rpc(
                     "create_appointment_with_services",
-                    CreateBookingRequest(selectedServiceItems.map { it.slug }, selectedBarber.slug, selectedSlotItem.startsAt, contact),
+                    CreateBookingRequest(bookingServices.map { it.slug }, bookingBarber.slug, bookingSlot.startsAt, contact),
                 )
+                val appointmentId = runCatching { response.decodeSingle<String>() }.getOrNull()
+                    ?: runCatching {
+                        supabase.from("appointments").select(columns = Columns.list("id")) {
+                            filter {
+                                eq("client_id", userId)
+                                eq("starts_at", bookingSlot.startsAt)
+                            }
+                            order("created_at", Order.DESCENDING)
+                            limit(1)
+                        }.decodeList<CreatedBookingId>().firstOrNull()?.id
+                    }.getOrNull()
+                if (appointmentId != null) {
+                    runCatching {
+                        cacheClientHomeAppointment(
+                            context = context,
+                            userId = userId,
+                            appointmentId = appointmentId,
+                            startsAt = bookingSlot.startsAt,
+                            price = bookingServices.sumOf { it.price },
+                            serviceName = bookingServices.joinToString(" + ") { it.name },
+                            barberName = bookingBarber.displayName,
+                        )
+                    }
+                } else {
+                    ScreenSnapshotCache.invalidate(ScreenSnapshotCache.key("client-home", userId))
+                }
                 confirmed = true
-                ScreenSnapshotCache.invalidate(ScreenSnapshotCache.key("client-home", userId))
                 ScreenSnapshotCache.invalidate(ScreenSnapshotCache.key("client-history", userId))
             } catch (reason: Exception) {
-                error = reason.message ?: "No pudimos guardar la cita. Revisa el horario e inténtalo nuevamente."
-                if (Regex("horario|disponible|reservas", RegexOption.IGNORE_CASE).containsMatchIn(error)) {
+                error = bookingFailureMessage(reason)
+                if (error.contains("Ese horario", ignoreCase = true)) {
                     selectedSlot = ""
                     step = 3
                     availabilityVersion++
@@ -404,9 +457,30 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
 
     val prompts = listOf("Elige tus servicios", "Elige tu peluquero", "Elige tu horario", "Confirma tu cita")
     val stepNames = listOf("Servicios", "Peluquero", "Horario", "Confirmar")
+    val footerSummary = when (step) {
+        1 -> if (selectedServiceItems.isEmpty()) "Selecciona un servicio" else "${selectedServiceItems.size} servicios · $selectedDuration min · ${money(selectedPrice)}"
+        3 -> "${selectedDay?.let(::displayDay) ?: "Elige día"} · ${selectedSlotItem?.label ?: "Elige hora"} · ${money(selectedPrice)}"
+        else -> if (!validContactPhone) "Escribe un teléfono válido" else "${selectedDay?.let(::displayDay).orEmpty()} · ${selectedSlotItem?.label.orEmpty()} · ${money(selectedPrice)}"
+    }
+    val footerButtonLabel = if (step == 4) "Confirmar cita" else "Confirmar"
+    val footerButtonEnabled = when (step) {
+        1 -> selectedServiceItems.isNotEmpty()
+        3 -> dayKey.isNotBlank() && selectedSlotItem != null && !slotsLoading
+        else -> selectedServiceItems.isNotEmpty() && selectedBarber != null && selectedDay != null && selectedSlotItem != null && validContactPhone && !bookingLoading
+    }
+    val showFooterAction = !loading && !confirmed && (step == 1 || step == 3 || step == 4)
+    val onFooterAction: () -> Unit = {
+        when (step) {
+            1 -> { error = ""; step = 2 }
+            3 -> { error = ""; step = 4 }
+            4 -> submitBooking()
+            else -> Unit
+        }
+    }
 
     ClubBackdrop {
-        Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize()) {
+          Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(start = 9.dp, end = 20.dp, top = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 AppBackButton(onClick = { if (step > 1 && !confirmed) step-- else onBackToHome() })
                 Column(Modifier.weight(1f)) {
@@ -415,8 +489,9 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                 }
             }
             androidx.compose.foundation.lazy.LazyColumn(
+                state = bookingListState,
                 modifier = Modifier.weight(1f),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 14.dp, end = 18.dp, bottom = 30.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 18.dp, top = 14.dp, end = 18.dp, bottom = 112.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item {
@@ -466,17 +541,14 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                             }
                         }
                     }
-                    if (selectedServiceItems.isNotEmpty()) item {
-                        SelectionSummary("${selectedServiceItems.size} servicio(s) · $selectedDuration min", money(selectedPrice))
-                    }
-                    item { ClubButton("Elegir peluquero", enabled = selectedServices.isNotEmpty(), onClick = { error = ""; step = 2 }) }
                 }
                 if (!loading && !confirmed && step == 2) {
-                    items(barberOptions.size) { index ->
-                        val barber = barberOptions[index]
+                    items(barbers.size) { index ->
+                        val barber = barbers[index]
                         val chosen = barber.slug == barberSlug
                         ClubTactileSurface(
                             selected = chosen,
+                            enabled = selectedServices.isNotEmpty(),
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
                                 barberSlug = barber.slug
@@ -501,19 +573,23 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                                 }
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(barber.displayName, color = colors.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                    Text(barber.specialties?.joinToString(", ").takeUnless { it.isNullOrBlank() } ?: barber.bio ?: "Barbero LEGEND CLUB", color = colors.muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                    Text(
+                                        barber.specialties?.joinToString(", ").takeUnless { it.isNullOrBlank() }
+                                            ?: barber.bio?.takeIf(String::isNotBlank)
+                                            ?: "Peluquero LEGEND CLUB",
+                                        color = colors.muted,
+                                        fontSize = 11.sp,
+                                        lineHeight = 16.sp,
+                                    )
                                 }
                                 if (chosen) Icon(Icons.Default.Check, null, tint = colors.success)
                             }
                         }
                     }
-                    if (barberOptions.isEmpty()) item {
-                        InlineNotice(if (barbers.isEmpty()) "No hay peluqueros disponibles." else "Ningún peluquero realiza todos los servicios elegidos.", success = true)
-                    }
+                    if (barbers.isEmpty()) item { InlineNotice("No hay peluqueros disponibles.", success = true) }
                     item { ClubButton("Continuar", enabled = barberSlug.isNotBlank(), onClick = { error = ""; step = 3 }) }
                 }
                 if (!loading && !confirmed && step == 3) {
-                    item { SelectionSummary(selectedServiceItems.joinToString(" + ") { it.name }, "$selectedDuration min · ${selectedBarber?.displayName.orEmpty()}") }
                     item {
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             days.forEachIndexed { index, day ->
@@ -563,14 +639,27 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                                 else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     slots.forEach { slot ->
                                         val chosen = selectedSlot == slot.startsAt
-                                        ClubTactileSurface(
+                                        if (slot.available) ClubTactileSurface(
                                             selected = chosen,
-                                            enabled = slot.available,
                                             modifier = Modifier.width(76.dp).heightIn(min = 44.dp),
-                                            onClick = { if (slot.available) { selectedSlot = slot.startsAt; error = "" } },
+                                            onClick = { selectedSlot = slot.startsAt; error = "" },
                                         ) {
                                             Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                                 Text(slot.label, color = if (chosen) colors.accent else colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                            }
+                                        } else {
+                                            Surface(
+                                                modifier = Modifier.width(76.dp).heightIn(min = 44.dp),
+                                                shape = RoundedCornerShape(15.dp),
+                                                color = colors.dangerSoft,
+                                                border = BorderStroke(1.dp, colors.danger.copy(alpha = 0.78f)),
+                                            ) {
+                                                Box(
+                                                    Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                                                    contentAlignment = Alignment.Center,
+                                                ) {
+                                                    Text(slot.label, color = colors.danger, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                                }
                                             }
                                         }
                                     }
@@ -578,7 +667,6 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                             }
                         }
                     }
-                    item { ClubButton("Continuar", enabled = dayKey.isNotBlank() && selectedSlotItem != null && !slotsLoading, onClick = { step = 4 }) }
                 }
                 if (!loading && !confirmed && step == 4) {
                     item {
@@ -590,10 +678,9 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                             BookingSummary("Precio total", money(selectedPrice))
                         }
                     }
-                    if (phoneOnProfile.isBlank()) item {
+                    if (phoneOnProfile.isBlank() || phoneOnProfile.filter { it in '0'..'9' }.length !in 7..15) item {
                         ClubTextField("Número de teléfono", phone, { phone = it; error = "" }, placeholder = "Ej. 720 12345", keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone))
                     }
-                    item { ClubButton("Confirmar cita", loading = bookingLoading, onClick = ::submitBooking) }
                 }
                 if (confirmed) {
                     item {
@@ -609,41 +696,61 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                     }
                 }
             }
+          }
+          AnimatedVisibility(
+              visible = showFooterAction && bookingActionVisible,
+              modifier = Modifier.align(Alignment.BottomCenter),
+              enter = fadeIn(tween(170)) + slideInVertically(tween(170)) { it },
+              exit = fadeOut(tween(130)) + slideOutVertically(tween(130)) { it },
+          ) {
+              BookingBottomAction(
+                  summary = footerSummary,
+                  buttonLabel = footerButtonLabel,
+                  buttonEnabled = footerButtonEnabled,
+                  buttonLoading = step == 4 && bookingLoading,
+                  onClick = onFooterAction,
+              )
+          }
         }
     }
 }
 
 @Composable
-private fun SelectionSummary(title: String, detail: String) {
+private fun BookingBottomAction(
+    summary: String,
+    buttonLabel: String,
+    buttonEnabled: Boolean,
+    buttonLoading: Boolean,
+    onClick: () -> Unit,
+) {
     val colors = LocalClubColors.current
     Surface(
-        shape = RoundedCornerShape(15.dp),
-        color = colors.accentSoft,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(18.dp),
+        color = colors.glassSurface.copy(alpha = 0.96f),
         border = BorderStroke(1.dp, colors.glassBorder),
+        tonalElevation = 0.dp,
+        shadowElevation = 12.dp,
     ) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+        Row(
+            Modifier.fillMaxWidth().padding(start = 12.dp, end = 7.dp, top = 7.dp, bottom = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.ContentCut, null, tint = colors.accent, modifier = Modifier.size(16.dp))
-                Text(
-                    title,
-                    modifier = Modifier.weight(1f),
-                    color = colors.text,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            Row(
+                Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Default.ContentCut, null, tint = colors.accent, modifier = Modifier.size(17.dp))
+                Text(summary, color = colors.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(
-                detail,
-                modifier = Modifier.fillMaxWidth().padding(start = 24.dp),
-                color = colors.muted,
-                fontSize = 11.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            ClubButton(
+                text = buttonLabel,
+                modifier = Modifier.weight(0.88f),
+                enabled = buttonEnabled,
+                loading = buttonLoading,
+                onClick = onClick,
             )
         }
     }
@@ -667,6 +774,27 @@ private fun displayDay(day: BookingDay): String = when {
 }.replace(".", "")
 
 private fun money(value: Double): String = "Bs ${"%.2f".format(Locale.US, value)}"
+
+private fun bookingFailureMessage(reason: Throwable): String {
+    val raw = reason.message?.takeIf(String::isNotBlank)
+        ?: reason.cause?.message?.takeIf(String::isNotBlank)
+        ?: "No pudimos guardar la cita. Revisa los datos y vuelve a intentarlo."
+    val serverMessage = Regex("\"message\"\\s*:\\s*\"([^\"]+)\"")
+        .find(raw)
+        ?.groupValues
+        ?.getOrNull(1)
+    val readableMessage = serverMessage
+        ?: raw.substringBefore("\nCode:")
+            .substringBefore("\nURL:")
+            .substringBefore("\nHeaders:")
+            .lineSequence()
+            .firstOrNull()
+            ?.trim()
+            ?.takeIf(String::isNotBlank)
+    return (readableMessage ?: "No pudimos guardar la cita. Revisa los datos y vuelve a intentarlo.")
+        .replace("\\n", " ")
+        .take(240)
+}
 
 private fun publicMediaUrl(path: String): String = if (path.startsWith("http://") || path.startsWith("https://")) path else
     "https://ggiajbauxczmqkylvjow.supabase.co/storage/v1/object/public/public-media/${path.split('/').joinToString("/") { java.net.URLEncoder.encode(it, Charsets.UTF_8.name()).replace("+", "%20") }}"

@@ -3,6 +3,7 @@ package com.legendclub.barberia.feature.client
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -28,7 +29,7 @@ import com.legendclub.barberia.ui.icons.filled.Remove
 import androidx.compose.material.icons.filled.ShoppingCart
 import com.legendclub.barberia.ui.icons.filled.Storefront
 import com.legendclub.barberia.ui.icons.filled.DeleteOutline
-import androidx.compose.material3.AlertDialog
+import com.legendclub.barberia.ui.components.LiquidGlassAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,6 +49,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -61,7 +64,6 @@ import androidx.datastore.preferences.preferencesDataStore
 import coil.compose.AsyncImage
 import com.legendclub.barberia.data.SupabaseClientProvider
 import com.legendclub.barberia.data.ScreenSnapshotCache
-import com.legendclub.barberia.data.SupabaseTableChangeListener
 import com.legendclub.barberia.ui.components.ClientNavigationBar
 import com.legendclub.barberia.ui.components.ClubBackdrop
 import com.legendclub.barberia.ui.components.ClubButton
@@ -251,17 +253,6 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
         ScreenSnapshotCache.invalidations(snapshotKey).collect { refreshKey++ }
     }
 
-    if (userId.isNotBlank()) {
-        SupabaseTableChangeListener(
-            channelName = "client-products-$userId",
-            tables = setOf("products", "product_reservations"),
-            onChanged = {
-                ScreenSnapshotCache.invalidate(snapshotKey)
-                ScreenSnapshotCache.invalidate(ScreenSnapshotCache.key("client-history", userId))
-            },
-        )
-    }
-
     LaunchedEffect(cart, cartLoaded, cartKey) {
         if (cartLoaded && userId.isNotBlank()) {
             context.productCartDataStore.edit { it[cartKey] = cartJson.encodeToString(cart) }
@@ -412,8 +403,20 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
         val images = product.imagePaths.ifEmpty { listOfNotNull(product.imagePath) }
         val activeImage = imageIndex.coerceIn(0, maxOf(0, images.lastIndex))
         val imageUrl = images.getOrNull(activeImage)?.let(::publicMediaUrl)
-        ModalBottomSheet(onDismissRequest = { selectedProduct = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = colors.surface) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+        val sheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+        ModalBottomSheet(
+            onDismissRequest = { selectedProduct = null },
+            modifier = Modifier.border(BorderStroke(0.8.dp, Color.White.copy(alpha = 0.3f)), sheetShape),
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = sheetShape,
+            containerColor = colors.glassSurface.copy(alpha = 0.92f),
+            scrimColor = Color.Black.copy(alpha = 0.54f),
+            tonalElevation = 0.dp,
+        ) {
+            Column(
+                Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.06f), Color.Transparent))).padding(horizontal = 18.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(11.dp),
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Storefront, null, tint = colors.accent)
                     Text("DETALLE DEL PRODUCTO", modifier = Modifier.weight(1f).padding(start = 8.dp), color = colors.accent, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
@@ -443,8 +446,17 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
     }
 
     if (cartVisible) {
-        ModalBottomSheet(onDismissRequest = { cartVisible = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = colors.surface) {
-            LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 17.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val sheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+        ModalBottomSheet(
+            onDismissRequest = { cartVisible = false },
+            modifier = Modifier.border(BorderStroke(0.8.dp, Color.White.copy(alpha = 0.3f)), sheetShape),
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = sheetShape,
+            containerColor = colors.glassSurface.copy(alpha = 0.92f),
+            scrimColor = Color.Black.copy(alpha = 0.54f),
+            tonalElevation = 0.dp,
+        ) {
+            LazyColumn(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.06f), Color.Transparent))), contentPadding = PaddingValues(horizontal = 17.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.ShoppingCart, null, tint = colors.accent)
@@ -503,7 +515,7 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
     }
 
     reservationToCancel?.let { reservation ->
-        AlertDialog(
+        LiquidGlassAlertDialog(
             onDismissRequest = { if (busyId.isBlank()) reservationToCancel = null },
             title = { Text("Cancelar apartado") },
             text = { Text("¿Cancelar el apartado de ${reservation.products?.name ?: "este producto"}?") },

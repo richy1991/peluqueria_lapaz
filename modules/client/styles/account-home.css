@@ -1,40 +1,64 @@
 [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .client-account-home {
-  --account-bg: var(--public-ink);
-  --account-card: var(--public-surface);
-  --account-inner: var(--public-ink);
-  --account-line: var(--public-line);
-  --account-text: var(--public-text);
-  --account-muted: var(--public-muted);
-  --account-accent: var(--public-accent);
-  --account-tint: #ff9b6615;
-  --account-success: #98e8be;
-  --account-danger: #ffafa9;
+  --account-bg: var(--lc-background);
+  --account-card: var(--lc-glass-surface);
+  --account-inner: var(--lc-glass-raised);
+  --account-line: var(--lc-glass-border);
+  --account-text: var(--lc-text);
+  --account-muted: var(--lc-muted);
+  --account-accent: var(--lc-accent);
+  --account-tint: var(--lc-accent-soft);
+  --account-success: var(--lc-success);
+  --account-danger: var(--lc-danger);
   --app-theme-color: var(--account-bg);
   min-height: 100svh;
-  padding-bottom: 46px;
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
   color: var(--account-text);
-  background: radial-gradient(ellipse at 78% 4%, #33445947, transparent 54%), var(--account-bg);
-}
-[data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme="light"] .client-account-home {
-  --account-bg: #f2efeb;
-  --account-card: #fffdf9;
-  --account-inner: #f6f2ed;
-  --account-line: #51484030;
-  --account-text: #232831;
-  --account-muted: #5d616a;
-  --account-accent: #a34520;
-  --account-tint: #cb5f2515;
-  --account-success: #166442;
-  --account-danger: #9b3033;
-  background: radial-gradient(ellipse at 78% 4%, #d78a5c20, transparent 54%), var(--account-bg);
+  background-color: var(--account-bg);
 }
 
 [data-ui-surface="client"] .client-account-width { width: min(1100px, calc(100% - 48px)); margin-inline: auto; }
-[data-ui-surface="client"] .client-account-bar { border-bottom: 1px solid var(--account-line); }
-[data-ui-surface="client"] .client-account-bar > .client-account-width { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 74px; }
-[data-ui-surface="client"] .client-account-bar .brand { color: var(--account-text); }
-[data-ui-surface="client"] .client-account-bar .brand strong { color: var(--account-text); font-size: 15px; }
-[data-ui-surface="client"] .client-account-bar .brand-mark { width: 38px; height: 38px; border-radius: 9px; box-shadow: 0 0 0 1px #f7f3e8; }
+[data-ui-surface="client"] .client-account-bar {
+  position: sticky;
+  z-index: 50;
+  top: 0;
+  height: var(--panel-header-height, 232px);
+  min-height: 108px;
+  overflow: hidden;
+  color: #F2F4F7;
+  border: 1px solid rgba(255,255,255,.22);
+  border-top: 0;
+  border-radius: 0 0 30px 30px;
+  background-color: #080A0D;
+  background-image: linear-gradient(rgba(8,10,13,.88),rgba(8,10,13,.88)),url("/brand/legend-club-salon-header.jpg");
+  background-position: center 46%;
+  background-size: cover;
+  box-shadow: 0 10px 26px rgba(0,0,0,.25);
+  transition: height 110ms linear;
+  will-change: height;
+}
+[data-ui-surface="client"] .client-account-bar > .client-account-header-content {
+  height: 100%;
+  padding: 0 20px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+}
+[data-ui-surface="client"] .client-account-brand-row { min-width: 0; display: flex; align-items: center; gap: 10px; padding-top: calc(max(env(safe-area-inset-top), 20px) + 8px); }
+[data-ui-surface="client"] .client-account-bar .brand { min-width: 0; display: flex; align-items: center; gap: 2px; color: #F2F4F7; }
+[data-ui-surface="client"] .client-account-bar .brand-mark { width: var(--panel-header-logo-size,44px); height: var(--panel-header-logo-size,44px); border-radius: 12px; box-shadow: none; }
+[data-ui-surface="client"] .client-account-bar .brand-copy { min-width: 0; display: grid; gap: 0; }
+[data-ui-surface="client"] .client-account-bar .brand strong { color: #F2F4F7; font-size: 12px; line-height: 13px; letter-spacing: .6px; }
+[data-ui-surface="client"] .client-account-bar .brand small { margin: 0; color: #C2C7CE; font-size: 8px; line-height: 9px; font-weight: 700; letter-spacing: .4px; }
+[data-ui-surface="client"] .client-account-greeting { min-width: 0; max-height: var(--panel-header-subtitle-height,64px); overflow: hidden; display: grid; justify-items: center; gap: 7px; padding-bottom: var(--panel-header-bottom-padding,14px); opacity: var(--panel-header-subtitle-opacity,1); transition: max-height 150ms ease, opacity 150ms ease, padding-bottom 110ms linear; }
+[data-ui-surface="client"] .client-account-greeting h1 { max-width: 100%; margin: 0; color: #F2F4F7; font-size: var(--panel-header-title-size,31px); line-height: 1.16; font-weight: 900; letter-spacing: -.035em; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui-surface="client"] .client-account-greeting .client-business-status { --business-status-color: var(--lc-success); min-height: 19px; padding: 3px 7px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; color: var(--business-status-color); border: 1px solid color-mix(in srgb,var(--business-status-color) 72%,transparent); border-radius: 999px; background: rgba(20,23,27,.83); font-size: 8px; line-height: 9px; }
+[data-ui-surface="client"] .client-account-greeting .client-business-status.closed-pill { --business-status-color: var(--lc-danger); }
+[data-ui-surface="client"] .client-account-greeting .client-business-status > span { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: currentColor; }
+[data-ui-surface="client"] .client-account-greeting .client-business-status > strong { color: inherit; font-size: inherit; font-weight: 800; }
+[data-ui-surface="client"] .client-account-home .client-header-actions { display: flex; align-items: center; margin-left: auto; }
+[data-ui-surface="client"] .client-account-home .client-notification-link { position: relative; width: 42px; height: 42px; display: grid; place-items: center; color: #F2F4F7; border: 0; border-radius: 50%; background: transparent; }
+[data-ui-surface="client"] .client-account-home .client-notification-link > span { position: absolute; top: -3px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; color: #fff; border: 2px solid #080A0D; border-radius: 999px; background: #B72D35; font-size: 9px; font-weight: 900; }
 [data-ui-surface="client"] .client-account-public, [data-ui-surface="client"] .client-account-appointment-footer > a {
   display: inline-flex;
   align-items: center;
@@ -54,11 +78,10 @@
 [data-ui-surface="client"] .client-account-home :is(a, button):focus-visible { outline: 2px solid var(--account-accent); outline-offset: 3px; }
 [data-ui-surface="client"] .client-account-public svg, [data-ui-surface="client"] .client-account-appointment-footer a svg { color: var(--account-accent); }
 [data-ui-surface="client"] .client-account-public:hover, [data-ui-surface="client"] .client-account-appointment-footer a:hover { border-color: var(--account-accent); }
-[data-ui-surface="client"] .client-account-content { padding-top: clamp(24px, 4vw, 43px); }
-[data-ui-surface="client"] .client-account-heading { margin: 0 0 18px; color: var(--account-text); font: 700 clamp(31px, 5vw, 51px)/1.05 var(--sans); letter-spacing: -.05em; text-shadow: none; }
+[data-ui-surface="client"] .client-account-content { padding-top: 16px; display: grid; gap: 13px; }
 
 [data-ui-surface="client"] .client-account-columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 16px; }
-[data-ui-surface="client"] .client-account-card { min-width: 0; padding: clamp(15px, 2.2vw, 24px); border: 1px solid var(--account-line); border-radius: 18px; background: var(--account-card); }
+[data-ui-surface="client"] .client-account-card { min-width: 0; padding: clamp(15px, 2.2vw, 24px); border: 1px solid var(--account-line); border-radius: 20px; background: var(--account-card); box-shadow: 0 10px 24px rgba(0,0,0,.16); }
 [data-ui-surface="client"] .client-account-card h2 { margin: 0; color: var(--account-text); font-size: 20px; font-weight: 700; letter-spacing: -.025em; }
 [data-ui-surface="client"] .client-account-appointment { background: radial-gradient(ellipse at 100% 0, var(--account-tint), transparent 55%), var(--account-card); }
 [data-ui-surface="client"] .client-account-card-title { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
@@ -87,28 +110,25 @@
 [data-ui-surface="client"] .client-account-appointment-actions .inline-action:first-child:not(:last-child) button { color: var(--account-accent); }
 [data-ui-surface="client"] .client-account-appointment-actions .inline-action small { color: var(--account-danger); }
 [data-ui-surface="client"] .client-account-appointment-actions .inline-action button:hover { background: var(--account-inner); }
-[data-ui-surface="client"] .client-account-empty { margin: 16px 0 0; padding: clamp(16px, 2vw, 22px); color: var(--account-muted); border: 1px dashed var(--account-line); border-radius: 12px; background: var(--account-inner); }
+[data-ui-surface="client"] .client-account-empty { margin: 16px 0 0; padding: clamp(16px, 2vw, 22px); display: grid; justify-items: start; gap: 12px; color: var(--account-muted); border: 1px dashed var(--account-line); border-radius: 12px; background: var(--account-inner); }
+[data-ui-surface="client"] .client-account-empty > p { margin: 0; }
+[data-ui-surface="client"] .client-account-empty > a { min-height: 42px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: var(--lc-accent-foreground); border: 1px solid var(--lc-accent); border-radius: 11px; background: var(--lc-accent); font-size: 13px; font-weight: 750; text-decoration: none; }
 
-[data-ui-surface="client"] .client-account-works { margin-top: 16px; }
+[data-ui-surface="client"] .client-account-works { margin-top: 0; }
 [data-ui-surface="client"] .client-account-works-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 [data-ui-surface="client"] .client-account-works-heading > div { display: grid; gap: 4px; }
 [data-ui-surface="client"] .client-account-works-heading p { margin: 0; color: var(--account-accent); font-size: 9px; font-weight: 900; letter-spacing: .14em; }
 [data-ui-surface="client"] .client-account-works-heading h2 { margin: 0; color: var(--account-text); font-size: 18px; line-height: 1.25; }
 [data-ui-surface="client"] .client-account-works-heading > a { min-height: 44px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; color: var(--account-accent); border: 1px solid var(--account-line); border-radius: 10px; background: var(--account-inner); font-size: 11px; font-weight: 750; text-decoration: none; }
 [data-ui-surface="client"] .client-account-works-heading > a:hover { border-color: var(--account-accent); }
-[data-ui-surface="client"] .client-account-works .work-carousel { gap: 8px; }
-[data-ui-surface="client"] .client-account-works .work-carousel-viewport { height: clamp(190px, 34vw, 285px); border: 1px solid var(--account-line); border-radius: 14px; background: var(--account-inner); }
+[data-ui-surface="client"] .client-account-works .work-carousel { gap: 0; }
+[data-ui-surface="client"] .client-account-works .work-carousel-viewport { position: relative; height: 240px; overflow: hidden; border: 1px solid var(--account-line); border-radius: 17px; background: var(--account-inner); }
 [data-ui-surface="client"] .client-account-works .work-carousel-slide { min-height: 44px; padding: clamp(15px, 3vw, 24px); background-position: center; background-size: cover; }
-[data-ui-surface="client"] .client-account-works .work-carousel-slide > span { font-size: clamp(16px, 2vw, 20px); }
-[data-ui-surface="client"] .client-account-works .work-carousel-slide > strong { color: var(--account-accent); }
-[data-ui-surface="client"] .client-account-works .work-carousel-controls { min-height: 44px; }
-[data-ui-surface="client"] .client-account-works .work-carousel-dots { gap: 2px; }
-[data-ui-surface="client"] .client-account-works .work-carousel-dots > button { position: relative; width: 44px; min-width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; }
-[data-ui-surface="client"] .client-account-works .work-carousel-dots > button::before { width: 8px; height: 8px; border-radius: 999px; background: var(--account-line); content: ""; transition: width .2s ease,background-color .2s ease; }
-[data-ui-surface="client"] .client-account-works .work-carousel-dots > button.active { width: 44px; background: transparent; }
-[data-ui-surface="client"] .client-account-works .work-carousel-dots > button.active::before { width: 24px; background: var(--account-accent); }
-[data-ui-surface="client"] .client-account-works .work-carousel-arrows > button { width: 44px; height: 44px; color: var(--account-text); border-color: var(--account-line); background: var(--account-inner); }
-[data-ui-surface="client"] .client-account-works .work-carousel-arrows > button:last-child { color: #171a1f; border-color: var(--account-accent); background: var(--account-accent); }
+[data-ui-surface="client"] .client-account-works .work-carousel-slide > span { font-size: 20px; }
+[data-ui-surface="client"] .client-account-works .work-carousel-slide > strong { color: #fff; }
+[data-ui-surface="client"] .client-account-works .work-carousel-arrows { position: absolute; z-index: 3; inset: 0 8px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+[data-ui-surface="client"] .client-account-works .work-carousel-arrows > button { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; color: #fff; border: 1px solid rgba(255,255,255,.34); border-radius: 50%; background: rgba(8,10,13,.55); pointer-events: auto; }
+[data-ui-surface="client"] .client-account-works .work-carousel-arrows > button svg { width: 18px; height: 18px; }
 [data-ui-surface="client"] .client-account-works .work-carousel-empty { color: var(--account-muted); }
 
 [data-ui-surface="client"] .client-account-shortcuts { display: grid; gap: 3px; margin-top: 10px; }
@@ -117,18 +137,15 @@
 [data-ui-surface="client"] .client-account-shortcuts > a > svg { margin-left: auto; color: var(--account-muted); }
 @media (max-width: 760px) {
   [data-ui-surface="client"] .client-account-width { width: calc(100% - 28px); }
-  [data-ui-surface="client"] .client-account-bar > .client-account-width { min-height: 64px; gap: 7px; padding-inline-end: 44px; }
-  [data-ui-surface="client"] .client-account-bar .brand { gap: 8px; }
-  [data-ui-surface="client"] .client-account-bar .brand strong { font-size: 12px; }
-  [data-ui-surface="client"] .client-account-public { padding-inline: 7px; font-size: 12px; }
+  [data-ui-surface="client"] .client-account-bar > .client-account-header-content { width: 100%; padding-right: 20px; padding-left: 20px; }
+  [data-ui-surface="client"] .client-account-home .client-notification-link { width:38px; height:38px; }
   [data-ui-surface="client"] .client-account-columns { grid-template-columns: minmax(0, 1fr); }
-  [data-ui-surface="client"] .client-account-works { margin-top: 12px; }
-  [data-ui-surface="client"] .client-account-works .work-carousel-viewport { height: min(62vw,270px); min-height: 205px; }
+  [data-ui-surface="client"] .client-account-works .work-carousel-viewport { height: 240px; }
   [data-ui-surface="client"] .client-account-works-heading > a { padding-inline: 8px; }
   [data-ui-surface="client"] .client-account-bar .client-header-actions { flex: none; }
-  [data-ui-surface="client"] .panel-theme.panel-theme[data-panel-theme] .client-account-home { padding-bottom: 104px; }
+  [data-ui-surface="client"] .client-account-home { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 389px) {
-  [data-ui-surface="client"] .client-account-bar .brand > span:last-child { display: none; }
+  [data-ui-surface="client"] .client-account-bar .brand small { font-size: 7px; }
 }

@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock3, UserRound } from "lucide-react";
+import { ArrowRight, Bell, CalendarDays, Clock3, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { Brand } from "@/components/brand";
-import { PublicHomeLink } from "@/components/public-home-link";
 import { CancelAppointmentButton, ConfirmReassignmentButton } from "./appointment-actions";
 import type { ClientProfile } from "./client-profile-view";
-import { ProfileCardMotion } from "./profile-card-motion";
 import { WorkCarousel } from "./work-carousel";
+import { StaggerContainer } from "@/components/stagger-animations";
 
 type Appointment = {
   id: string;
@@ -27,46 +26,39 @@ const labels: Record<string, string> = {
   needs_reschedule: "Por reprogramar",
 };
 
-export function ClientHomeView({ profile, accountEmail, appointment, timezone, businessStatus, works }: {
+export function ClientHomeView({ profile, accountEmail, appointment, timezone, businessStatus, works, unreadNotificationCount = 0 }: {
   profile: ClientProfile | null;
   accountEmail?: string;
   appointment?: Appointment;
   timezone: string;
   businessStatus: ReactNode;
   works: Array<{ id: string; title: string; image: string }>;
+  unreadNotificationCount?: number;
 }) {
   const name = profile?.full_name?.trim() || (profile?.email || accountEmail)?.split("@")[0] || "Cliente";
-  const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
 
   return (
     <main className="portal-shell panel-client-shell client-account-home">
       <header className="client-account-bar">
-        <div className="client-account-width">
-          <Brand linked={false} />
-          <div className="client-header-actions">
-            <Link className="client-booking-link" href="/reservar?return=%2Fmi-cuenta" aria-label="Reservar cita">
-              <CalendarDays size={15} aria-hidden="true" /> Reservar
-            </Link>
-            <PublicHomeLink className="client-account-public" />
+        <div className="client-account-width client-account-header-content">
+          <div className="client-account-brand-row">
+            <Brand linked={false} subtitle="BARBER-SHOP" />
+            <div className="client-header-actions">
+              <Link className="client-notification-link" href="/mi-cuenta/notificaciones" aria-label={unreadNotificationCount ? `Notificaciones, ${unreadNotificationCount} sin leer` : "Notificaciones"}>
+                <Bell size={17} aria-hidden="true" />
+                {unreadNotificationCount > 0 && <span>{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</span>}
+              </Link>
+            </div>
+          </div>
+          <div className="client-account-greeting">
+            <h1>Hola, {name}</h1>
+            {businessStatus}
           </div>
         </div>
       </header>
 
-      <ProfileCardMotion className="client-account-width client-account-content">
-        <h1 className="client-account-heading">Inicio</h1>
-        <section className="account-profile-identity" aria-labelledby="account-profile-name">
-          <div className="account-profile-avatar" aria-hidden="true">
-            {initials}
-            {profile?.avatar_url && <span style={{ backgroundImage: `url(${JSON.stringify(profile.avatar_url)})` }} />}
-          </div>
-          <div className="account-profile-identity-copy">
-            <h2 id="account-profile-name">Hola, {name}</h2>
-            {businessStatus}
-          </div>
-        </section>
-
-        <div className="client-account-columns client-account-home-columns">
-          <section className="client-account-card client-account-appointment" aria-labelledby="client-account-appointment-title" data-profile-card>
+      <StaggerContainer className="client-account-width client-account-content" delays={[80, 180]}>
+          <section className="client-account-card client-account-appointment" aria-labelledby="client-account-appointment-title">
             <div className="client-account-card-title">
               <span><CalendarDays size={20} aria-hidden="true" /></span>
               <h2 id="client-account-appointment-title">Próxima cita</h2>
@@ -74,9 +66,8 @@ export function ClientHomeView({ profile, accountEmail, appointment, timezone, b
             </div>
             {appointment
               ? <UpcomingAppointment appointment={appointment} timezone={timezone} />
-              : <p className="client-account-empty">Aún no tienes una cita próxima.</p>}
+              : <div className="client-account-empty"><p>Agenda tu próximo corte y lo verás aquí.</p><Link href="/reservar">Reservar cita <ArrowRight size={16} aria-hidden="true" /></Link></div>}
           </section>
-        </div>
 
         <section className="client-account-card client-account-works" aria-labelledby="client-account-works-title">
           <div className="client-account-works-heading">
@@ -86,7 +77,7 @@ export function ClientHomeView({ profile, accountEmail, appointment, timezone, b
           <WorkCarousel items={works} href="/mi-cuenta/galeria" />
         </section>
 
-      </ProfileCardMotion>
+      </StaggerContainer>
     </main>
   );
 }

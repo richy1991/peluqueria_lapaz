@@ -25,7 +25,6 @@ export type PublicBarber = {
   role: string;
   specialties: string;
   image: string;
-  serviceSlugs?: string[];
 };
 
 export type PublicGalleryItem = {
@@ -120,10 +119,9 @@ async function getPublicServices(supabase: SupabaseClient) {
 
 async function getPublicBarbers(supabase: SupabaseClient) {
   const { data, error } = await supabase.from("barber_profiles")
-    .select("slug,display_name,bio,photo_path,specialties,barber_services(services(slug))")
+    .select("slug,display_name,bio,photo_path,specialties")
     .eq("active", true).order("display_name");
   const barbers: PublicBarber[] = (data ?? []).map((item) => {
-    const assignments = item.barber_services as unknown as Array<{ services?: { slug?: string } | null }> | null;
     return {
       id: item.slug,
       name: item.display_name,
@@ -131,7 +129,6 @@ async function getPublicBarbers(supabase: SupabaseClient) {
       specialties: (item.specialties ?? []).join(", "),
       image: publicMediaUrl(item.photo_path) ??
         fallbackBarbers.find((barber) => barber.id === item.slug)?.image ?? fallbackBarbers[0].image,
-      serviceSlugs: (assignments ?? []).flatMap((assignment) => assignment.services?.slug ? [assignment.services.slug] : []),
     };
   });
   return { barbers, error };

@@ -433,15 +433,19 @@ function ServiceDashboard({ appointments, products, sales }: { appointments: Row
         <span className={`cashier-tool-art cashier-tool-art-product${featuredProductImage ? " has-photo" : ""}`} aria-hidden="true" style={featuredProductImage ? { backgroundImage: `url(${JSON.stringify(featuredProductImage)})` } : undefined}><span className="cashier-tool-art-mark"><ShoppingBag /></span></span><span className="cashier-tool-copy"><small>Punto de venta</small><strong>Vender productos</strong><span>{products.length} disponibles · {stockUnits} unidades</span></span><span className="cashier-tool-action" aria-hidden="true"><ArrowRight /></span>
       </Link>
     </section>
-    <details className="admin-panel cashier-queue"><summary className="dash-list-head"><div><small>ACTUALIZACIÓN AUTOMÁTICA</small><h2>Cobros pendientes</h2></div><span className="cashier-queue-count">{appointments.length}</span><ReceiptText /></summary><p className="admin-help">Atenciones finalizadas que esperan revisión y pago.</p><div className="admin-list">{appointments.length ? appointments.map(appointment => <QueueItem key={appointment.id} appointment={appointment} />) : <p className="admin-help">No hay cobros pendientes. Puedes iniciar un cobro directo desde las tarjetas de arriba.</p>}</div></details></>;
+    <details className="admin-panel cashier-queue"><summary className="dash-list-head"><div><small>ACTUALIZACIÓN AUTOMÁTICA</small><h2>Cobros pendientes</h2></div><span className="cashier-queue-count">{appointments.length}</span><ReceiptText /></summary><p className="admin-help">Atenciones finalizadas que esperan revisión y pago.</p><div className="admin-list">{appointments.length ? appointments.map(appointment => <QueueItem key={appointment.id} appointment={appointment} products={products} />) : <p className="admin-help">No hay cobros pendientes. Puedes iniciar un cobro directo desde las tarjetas de arriba.</p>}</div></details></>;
 }
 
-function QueueItem({ appointment }: { appointment: Row }) {
+function QueueItem({ appointment, products }: { appointment: Row; products: Row[] }) {
   const checkout = appointment.appointment_checkout_details as Row | Row[] | null;
   const details = Array.isArray(checkout) ? checkout[0] : checkout;
   const client = appointment.profiles as { full_name?: string } | null;
   const barber = appointment.barber_profiles as { display_name?: string } | null;
-  return <article><div><strong>{client?.full_name ?? "Cliente"} · {String(appointment.service_name_snapshot)}</strong><span>{barber?.display_name ?? "Peluquero"}{details?.notes ? ` · ${String(details.notes)}` : ""}</span></div><Link className="cashier-queue-charge" href={`/caja/cobrar-servicio/${appointment.id}`}><ReceiptText /> Revisar y cobrar</Link></article>;
+  const product = products.find(item => String(item.id) === String(details?.suggested_product_id));
+  const recommendation = product ? `Producto recomendado: ${String(product.name)} × ${Number(details?.product_quantity ?? 1)}` : null;
+  const chargeAmount = Number(details?.extra_charge_amount ?? 0);
+  const extraCharge = chargeAmount > 0 ? `Cargo extra: ${String(details?.extra_charge_description ?? "")} - Bs ${chargeAmount.toFixed(2)}` : null;
+  return <article><div><strong>{client?.full_name ?? "Cliente"} · {String(appointment.service_name_snapshot)}</strong><span>{barber?.display_name ?? "Peluquero"}{recommendation ? ` · ${recommendation}` : ""}{details?.notes ? ` · ${String(details.notes)}` : ""}</span>{extraCharge && <small>{extraCharge}</small>}</div><Link className="cashier-queue-charge" href={`/caja/cobrar-servicio/${appointment.id}`}><ReceiptText /> Revisar y cobrar</Link></article>;
 }
 
 function ClientFields({ clients, mode, onClientChange, onSelectedClientChange, guestName, onGuestNameChange, includeReferral = true }: { clients: Row[]; mode: "new" | "existing"; onClientChange: (id: string) => void; onSelectedClientChange?: (client: Row | null) => void; guestName: string; onGuestNameChange: (name: string) => void; includeReferral?: boolean }) {
@@ -841,12 +845,19 @@ function useCashierRedemptionQuote(code: string, clientId: string, serviceLines:
 
 function GroupedServiceSaleForm({ appointment, customerMode, onCustomerModeChange, clientId, onClientChange, guestName, onGuestNameChange, benefitMode, onBenefitModeChange, checkout, clients, visitHistory, services, barbers, products, busy, onSubmit }: { appointment?: Row; customerMode: "new" | "existing"; onCustomerModeChange: (mode: "new" | "existing") => void; clientId: string; onClientChange: (id: string) => void; guestName: string; onGuestNameChange: (name: string) => void; benefitMode: CashierBenefitMode; onBenefitModeChange: (mode: CashierBenefitMode) => void; checkout?: Row | null; clients: Row[]; visitHistory: Row[]; services: Row[]; barbers: Row[]; products: Row[]; busy: boolean; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
   const [serviceLines, setServiceLines] = useState<GroupedServiceLine[]>(() => {
+    const extraChargeAmount = Number(checkout?.extra_charge_amount ?? 0);
+    const extraChargeDescription = String(checkout?.extra_charge_description ?? "");
     const primary: GroupedServiceLine = {
       key: "primary",
       serviceId: String(checkout?.actual_service_id ?? appointment?.service_id ?? ""),
       barberId: String(appointment?.barber_id ?? ""),
       attendeeLabel: "Titular",
-      charges: [],
+      charges: extraChargeAmount > 0 && extraChargeDescription.trim().length >= 3 ? [{
+        key: "barber-extra-charge",
+        description: extraChargeDescription,
+        amount: String(extraChargeAmount),
+        unitPrice: extraChargeAmount,
+      }] : [],
       products: checkout?.suggested_product_id ? [{ key: "suggested-product", productId: String(checkout.suggested_product_id), quantity: Number(checkout.product_quantity ?? 1), unitPrice: 0 }] : [],
       unitPrice: 0,
     };
