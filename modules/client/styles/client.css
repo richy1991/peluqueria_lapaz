@@ -139,7 +139,14 @@
   background-color: var(--lc-background);
   font-family: Inter, Poppins, ui-sans-serif, system-ui, sans-serif;
 }
-[data-ui-surface="client"] .panel-theme .panel-client-shell .client-business-status { color: var(--lc-success); border: 1px solid color-mix(in srgb,var(--lc-success) 42%,transparent); border-radius: 999px; background: color-mix(in srgb,var(--lc-success) 12%,transparent); }
+[data-ui-surface="client"] .panel-theme .panel-client-shell .client-business-status {
+  --business-status-color: var(--lc-success);
+  color: var(--business-status-color);
+  border: 1px solid color-mix(in srgb,var(--business-status-color) 42%,transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb,var(--business-status-color) 12%,transparent);
+}
+[data-ui-surface="client"] .panel-theme .panel-client-shell .client-business-status.closed-pill { --business-status-color: var(--lc-danger); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-grid { width: min(1120px, calc(100% - 32px)); gap: 16px; }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-card {
   padding: 20px;

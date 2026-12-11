@@ -1,13 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Check, CalendarDays } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { PublicHomeLink } from "@/components/public-home-link";
-
-const confirmationDuration = 1600;
 
 const statusLabels: Record<string, string> = {
   requested: "Solicitada",
@@ -28,33 +24,6 @@ export type ConfirmedBooking = {
   dateAndTime: string;
   price: number;
 };
-
-export function BookingSuccess({ booking }: { booking: ConfirmedBooking }) {
-  const [showConfirmation, setShowConfirmation] = useState(true);
-  const router = useRouter();
-  const appointmentPath = booking.id ? `/mi-cuenta/citas/${encodeURIComponent(booking.id)}` : undefined;
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-    const timeout = window.setTimeout(() => {
-      setShowConfirmation(false);
-      if (appointmentPath) router.replace(appointmentPath);
-    }, confirmationDuration);
-    return () => window.clearTimeout(timeout);
-  }, [appointmentPath, router]);
-
-  if (!showConfirmation) return <BookingReceipt booking={booking} appointmentPath={appointmentPath} />;
-
-  return (
-    <main className="booking-shell success-shell">
-      <header className="booking-topbar"><Brand /></header>
-      <div className="booking-confirmation" role="status" style={{ animationDuration: `${confirmationDuration}ms` }}>
-        <span className="booking-confirmation-mark" aria-hidden="true"><Check strokeWidth={2.5} /></span>
-        <p>Reserva confirmada</p>
-      </div>
-    </main>
-  );
-}
 
 export function BookingReceipt({
   booking,

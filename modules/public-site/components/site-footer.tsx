@@ -19,7 +19,6 @@ export function SiteFooter({ business, onHomePage = false }: { business?: Busine
           <SectionLink href={publicSection("equipo")}>Nuestro equipo</SectionLink>
           <SectionLink href={publicSection("galeria")}>Trabajos</SectionLink>
           <SectionLink href={publicSection("productos")}>Productos</SectionLink>
-          <Link href="/reservar">Reservar</Link>
         </div>
         <div>
           <h3>Contacto</h3>

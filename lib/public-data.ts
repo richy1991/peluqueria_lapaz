@@ -1,7 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { createClient as createPublicClient, type SupabaseClient } from "@supabase/supabase-js";
-import { unstable_cache } from "next/cache";
-import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/config";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   barbers as fallbackBarbers,
   gallery as fallbackGallery,
@@ -132,38 +130,6 @@ async function getPublicBarbers(supabase: SupabaseClient) {
     };
   });
   return { barbers, error };
-}
-
-const loadBookingCatalog = unstable_cache(async () => {
-  const supabase = createPublicClient(supabaseUrl, supabasePublishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const [services, barbers, hours, settings] = await Promise.all([
-    getPublicServices(supabase),
-    getPublicBarbers(supabase),
-    supabase.from("business_hours").select("*").order("weekday"),
-    supabase.from("business_settings").select("business_status,timezone").eq("id", true).single(),
-  ]);
-
-  if (services.error || barbers.error || hours.error || settings.error) {
-    throw new Error("Booking catalog unavailable");
-  }
-
-  return {
-    services: services.services,
-    barbers: barbers.barbers,
-    businessHours: hours.data as BusinessHour[],
-    timezone: settings.data.timezone ?? DEFAULT_BUSINESS_TIMEZONE,
-    businessStatus: settings.data.business_status,
-  };
-}, ["booking-catalog", supabaseUrl], { revalidate: 30 });
-
-export async function getBookingData() {
-  try {
-    return await loadBookingCatalog();
-  } catch {
-    return null;
-  }
 }
 
 export async function getPublicData() {

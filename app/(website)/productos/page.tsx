@@ -1,12 +1,17 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ProductCatalog } from "@/components/product-catalog";
 import { SiteHeader, SiteFooter } from "@/modules/public-site";
 import { getPublicData } from "@/lib/public-data";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProductsPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) redirect("/panel");
   const { business, products } = await getPublicData();
   return (
     <div className="public-products">

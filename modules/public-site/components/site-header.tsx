@@ -1,7 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import { Brand } from "@/components/brand";
 import { AccountMenu } from "./account-menu";
-import { SiteNotificationMenu } from "./site-notification-menu";
 import { createClient } from "@/lib/supabase/server";
 import { SiteNavigation, type PublicSection } from "./site-navigation";
 
@@ -19,7 +18,6 @@ export async function SiteHeader({ homeUser, currentPage }: { homeUser?: User | 
       currentPage={currentPage}
       brand={<Brand href={onHome ? "#top" : "/#top"} />}
       account={user ? <div className="site-account-actions">
-        {onHome && <SiteNotificationMenu userId={user.id} />}
         <AccountMenu name={name} email={user.email ?? ""} />
       </div> : undefined}
     />

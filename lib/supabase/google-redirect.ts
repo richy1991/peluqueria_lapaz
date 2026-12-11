@@ -28,13 +28,11 @@ export function googleSignInPath(next: string) {
 
 export function googleErrorUrl(next: string, origin: string, message = "No pudimos completar el acceso con Google. Intenta otra vez.") {
   const destination = new URL(next, origin);
-  if (destination.pathname !== "/reservar" || destination.searchParams.get("auth") !== "complete") {
-    const adminEntry = destination.pathname === "/admin" || destination.pathname.startsWith("/admin/");
-    destination.pathname = adminEntry ? "/admin/login" : "/login";
-    destination.search = "";
-    destination.hash = "";
-    destination.searchParams.set("next", next);
-  }
+  const adminEntry = destination.pathname === "/admin" || destination.pathname.startsWith("/admin/");
+  destination.pathname = adminEntry ? "/admin/login" : "/login";
+  destination.search = "";
+  destination.hash = "";
+  destination.searchParams.set("next", next);
   destination.searchParams.set("auth_error", message);
   return destination;
 }

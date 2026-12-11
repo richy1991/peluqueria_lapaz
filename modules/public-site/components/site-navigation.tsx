@@ -45,9 +45,6 @@ export function SiteNavigation({ onHome, currentPage, brand, account }: {
 
     function updateHash() {
       scheduleUpdate();
-      if (window.location.hash === "#notificaciones") {
-        headerRef.current?.querySelector<HTMLDetailsElement>("details#notificaciones")?.setAttribute("open", "");
-      }
     }
 
     updateHash();
@@ -117,14 +114,12 @@ export function SiteNavigation({ onHome, currentPage, brand, account }: {
         {brand}
         <nav className="desktop-nav" aria-label="Navegación principal">
           {sectionLinks()}
-          <Link className="header-book" href="/reservar" prefetch>Reservar cita</Link>
         </nav>
         {account ?? <Link className="header-login" href="/login">Iniciar sesión</Link>}
         <details className="mobile-menu" ref={menuRef} name="legend-header-actions" suppressHydrationWarning>
           <summary aria-label="Abrir menú"><Menu size={22} /></summary>
           <nav aria-label="Navegación móvil">
             {sectionLinks(true)}
-            <Link href="/reservar" onClick={closeMenu}>Reservar cita</Link>
           </nav>
         </details>
       </div>

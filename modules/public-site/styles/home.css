@@ -115,11 +115,6 @@
   background: #ffffff0d;
 }
 
-[data-ui-surface="public"] .public-home .service-row > a:hover {
-  color: var(--home-black);
-  background: var(--home-action);
-}
-
 [data-ui-surface="public"] .public-home .barber-photo {
   filter: grayscale(.72) saturate(.82);
 }
@@ -144,11 +139,8 @@
 }
 
 [data-ui-surface="public"] .public-home :is(
-  .hero-actions > .button,
-  .services-section .center-action .button,
   .visit-actions .button-dark,
-  .closing-cta > .button,
-  .mobile-book-bar
+  .closing-cta > .button
 ) {
   color: var(--home-black);
   background: var(--home-action);
@@ -156,11 +148,8 @@
 }
 
 [data-ui-surface="public"] .public-home :is(
-  .hero-actions > .button,
-  .services-section .center-action .button,
   .visit-actions .button-dark,
-  .closing-cta > .button,
-  .mobile-book-bar
+  .closing-cta > .button
 ):hover {
   background: var(--home-action-hover);
   border-color: var(--home-action-hover);

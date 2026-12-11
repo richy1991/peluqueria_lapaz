@@ -195,7 +195,7 @@ export function PanelExperience({ children, surface = "admin", chatInHeader = fa
     "--panel-header-bottom-padding": `${14 - 6 * headerProgress}px`,
     "--panel-header-padding": `${40 - 20 * headerProgress}px`,
     "--panel-header-eyebrow-height": `${headerScrollY >= 154 ? 0 : 18}px`,
-    "--panel-header-subtitle-height": `${headerScrollY >= 154 ? 0 : 64}px`,
+    "--panel-header-subtitle-height": `${headerScrollY >= 154 ? 0 : 82}px`,
   } as CSSProperties;
 
   useEffect(() => {
@@ -208,7 +208,7 @@ export function PanelExperience({ children, surface = "admin", chatInHeader = fa
     }
 
     const routes = surface === "client"
-      ? ["/mi-cuenta", "/mi-cuenta/productos", "/mi-cuenta/puntos", "/mi-cuenta/perfil", "/mi-cuenta/historial", "/mi-cuenta/editar-perfil", "/mi-cuenta/galeria", "/mi-cuenta/notificaciones", "/mi-cuenta/configuracion-avisos", "/reservar"]
+      ? ["/mi-cuenta", "/mi-cuenta/productos", "/mi-cuenta/puntos", "/mi-cuenta/perfil", "/mi-cuenta/historial", "/mi-cuenta/editar-perfil", "/mi-cuenta/galeria", "/mi-cuenta/notificaciones", "/mi-cuenta/configuracion-avisos"]
       : ["/barbero", "/barbero/trabajos", "/barbero/balance", "/barbero/perfil", "/barbero/notificaciones", "/barbero/configuracion-avisos"];
     const idleWindow = window as Window & {
       requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;

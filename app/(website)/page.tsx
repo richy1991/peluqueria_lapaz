@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  CalendarDays,
   Clock3,
   MapPin,
   MessageCircle,
@@ -16,6 +15,7 @@ import { ProductCatalog } from "@/components/product-catalog";
 import { LegendCrownIcon, LegendDivider } from "@/components/legend-icons";
 import { getPublicData } from "@/lib/public-data";
 import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import { InstallAppButton } from "@/components/install-app-button";
 import { HomePriceDigits, HomeScrollEffects } from "@/components/home-scroll-effects";
 
@@ -33,10 +33,9 @@ function getIntroDescription(description: string, amenities: string[]) {
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const [{ data: { user } }, { services, barbers, gallery, products, business }] = await Promise.all([
-    supabase.auth.getUser(),
-    getPublicData(),
-  ]);
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) redirect("/panel");
+  const { services, barbers, gallery, products, business } = await getPublicData();
   return (
     <HomeScrollEffects>
       <SiteHeader homeUser={user} />
@@ -54,10 +53,7 @@ export default async function HomePage() {
             <h1>Respeto al estilo.<br /><em>Leyenda en cada corte.</em></h1>
             <p className="hero-copy">{business.slogan}</p>
             <div className="hero-actions">
-              <Link className="button" href="/reservar" prefetch>
-                Reservar una cita <ArrowRight size={18} />
-              </Link>
-              <InstallAppButton androidApk />
+              <div id="instalar"><InstallAppButton androidApk /></div>
               <a className="text-link light-link" href="#servicios">Ver servicios</a>
             </div>
           </div>
@@ -110,14 +106,8 @@ export default async function HomePage() {
                     <strong>Bs <HomePriceDigits value={service.price} /></strong>
                     <span>{service.duration} min</span>
                   </div>
-                  <Link aria-label={`Reservar ${service.name}`} href={`/reservar?servicio=${service.id}`}>
-                    <ArrowRight size={21} />
-                  </Link>
                 </article>
               ))}
-            </div>
-            <div className="center-action">
-              <Link className="button button-dark" href="/reservar">Elegir servicio y reservar</Link>
             </div>
           </div>
         </section>
@@ -129,16 +119,12 @@ export default async function HomePage() {
                 <p className="eyebrow light">EL EQUIPO</p>
                 <h2>Manos expertas.<br /><em>Respeto ganado.</em></h2>
               </div>
-              <p>Elige a tu profesional de confianza o déjanos asignarte el primer horario disponible.</p>
+              <p>Conoce al equipo y el estilo de cada profesional.</p>
             </div>
             <div className="team-grid">
               {barbers.map((barber) => (
                 <article className="barber-card" key={barber.id}>
-                  <div className="barber-photo" style={{ backgroundImage: `url(${barber.image})` }}>
-                    <Link href={`/reservar?peluquero=${barber.id}`} aria-label={`Reservar con ${barber.name}`}>
-                      <CalendarDays size={20} />
-                    </Link>
-                  </div>
+                  <div className="barber-photo" style={{ backgroundImage: `url(${barber.image})` }} />
                   <span>{barber.role}</span>
                   <h3>{barber.name}</h3>
                   <p>{barber.specialties}</p>
@@ -196,7 +182,7 @@ export default async function HomePage() {
               <div><MessageCircle /><p><strong>{business.phone}</strong><span>Escríbenos por WhatsApp</span></p></div>
             </div>
             <div className="visit-actions">
-              <Link className="button button-dark" href="/reservar">Reservar ahora</Link>
+              <a className="button button-dark" href="#instalar">Descargar la app</a>
               <a className="button button-outline" href={business.mapUrl} target="_blank" rel="noreferrer">Cómo llegar</a>
             </div>
           </div>
@@ -205,12 +191,11 @@ export default async function HomePage() {
         <section className="closing-cta">
           <Scissors size={38} strokeWidth={1.5} aria-hidden="true" />
           <h2>Entra al club.</h2>
-          <p>{business.slogan}</p>
-          <Link className="button" href="/reservar">Ver horarios disponibles</Link>
+          <p>Regístrate e instala la app para gestionar tu cuenta y tus visitas.</p>
+          <a className="button" href="#instalar">Descargar la app</a>
         </section>
       </main>
       <SiteFooter business={business} onHomePage />
-      <Link className="mobile-book-bar" href="/reservar">Reservar una cita <ArrowRight size={18} /></Link>
     </HomeScrollEffects>
   );
 }

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { resolveAuthDestination } from "@/lib/auth-routing";
 import { googleCallbackPath, googleErrorUrl, googleFlowCookie, googleRequestOrigin, googleReturnCookie, safeAuthPath } from "@/lib/supabase/google-redirect";
 
 const expiredMessage = "El intento de acceso venció o se abrió en otro navegador. Vuelve a continuar con Google desde esta pestaña.";
@@ -38,7 +39,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
 
     if (data.session) {
-      destination = new URL(next, origin);
+      destination = new URL(await resolveAuthDestination(data.session.user.id, next), origin);
     } else {
       failure = error?.code ?? error?.name ?? "missing_session";
       message = /^(AuthPKCECodeVerifierMissingError|bad_code_verifier|flow_state_not_found|flow_state_expired)$/.test(failure)

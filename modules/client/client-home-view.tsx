@@ -66,7 +66,7 @@ export function ClientHomeView({ profile, accountEmail, appointment, timezone, b
             </div>
             {appointment
               ? <UpcomingAppointment appointment={appointment} timezone={timezone} />
-              : <div className="client-account-empty"><p>Agenda tu próximo corte y lo verás aquí.</p><Link href="/reservar">Reservar cita <ArrowRight size={16} aria-hidden="true" /></Link></div>}
+              : <div className="client-account-empty"><p>Las nuevas reservas se realizan desde la app Android LEGEND CLUB.</p></div>}
           </section>
 
         <section className="client-account-card client-account-works" aria-labelledby="client-account-works-title">

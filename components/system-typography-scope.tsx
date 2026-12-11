@@ -13,7 +13,6 @@ const systemRouteRoots = [
   "/mensajes",
   "/mi-cuenta",
   "/panel",
-  "/reservar",
   "/vincular",
 ];
 

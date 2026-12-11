@@ -1,12 +1,17 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowLeft, Images } from "lucide-react";
 import { GalleryCatalog } from "@/components/gallery-catalog";
 import { SiteHeader, SiteFooter } from "@/modules/public-site";
 import { getPublicData, getPublicGallery } from "@/lib/public-data";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function GalleryPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) redirect("/panel");
   const [{ business }, gallery] = await Promise.all([getPublicData(), getPublicGallery()]);
   return <>
     <SiteHeader currentPage="galeria" />

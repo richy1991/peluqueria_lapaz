@@ -4,8 +4,8 @@ Las rutas viven en `app/` y delegan sus vistas a `modules/`. La web pública se 
 
 | Superficie | Rutas | Módulo dueño |
 | --- | --- | --- |
-| Sitio público | `/`, `/galeria`, `/productos`, `/reservar`, `/comprobante` | `public-site` |
-| Reserva | `/reservar`, detalle de cita del cliente | `booking` |
+| Sitio público | `/`, `/galeria`, `/productos`, `/comprobante` | `public-site` |
+| Reservas | App Android; detalle de cita del cliente en `/mi-cuenta/citas/[id]` | `booking` |
 | Administración | `/admin` | `administration` |
 | Caja | `/caja` | `cashier` |
 | Peluqueros | `/barbero` | `barber` |
@@ -22,3 +22,5 @@ Las rutas viven en `app/` y delegan sus vistas a `modules/`. La web pública se 
 ## App móvil
 
 `apps/mobile` es la app React Native. `modules/mobile/shared` conserva contratos compartibles; las vistas web de cliente y peluquero no se guardan allí.
+
+La ruta web antigua `/reservar` se conserva solo para redirigir a la portada. Las nuevas citas se crean desde la app Android.
