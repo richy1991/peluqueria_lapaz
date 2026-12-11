@@ -150,8 +150,8 @@ html:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barbe
 [data-ui-surface="barber"] .barber-portal .barber-native-header-top,
 [data-ui-surface="barber"] .barber-portal .barber-native-header-copy { position: relative; z-index: 1; }
 [data-ui-surface="barber"] .barber-portal .barber-native-header-top { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-[data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand { min-width: 0; display: inline-flex; flex-direction: row; align-items: center; gap: 9px; color: #F2F4F7; text-decoration: none; }
-[data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand-mark { width: var(--panel-header-logo-size,42px); height: var(--panel-header-logo-size,42px); flex: 0 0 var(--panel-header-logo-size,42px); overflow: hidden; border-radius: 12px; box-shadow: none; transition: width 110ms linear,height 110ms linear,flex-basis 110ms linear; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand { min-width: 0; display: inline-flex; flex-direction: row; align-items: center; gap: 10px; color: #F2F4F7; text-decoration: none; }
+[data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand-mark { width: var(--panel-header-logo-size,42px); height: var(--panel-header-logo-size,42px); flex: 0 0 var(--panel-header-logo-size,42px); overflow: hidden; border-radius: 16px; box-shadow: none; transition: width 110ms linear,height 110ms linear,flex-basis 110ms linear; }
 [data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand-mark img { width: 100%; height: 100%; object-fit: cover; }
 [data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand-copy { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 [data-ui-surface="barber"] .barber-portal .barber-native-header-brand .brand strong { color: #F2F4F7; font: 900 12px/13px Inter,Poppins,ui-sans-serif,system-ui,sans-serif; letter-spacing: 1.1px; }

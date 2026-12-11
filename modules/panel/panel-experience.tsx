@@ -186,7 +186,7 @@ export function PanelExperience({ children, surface = "admin", chatInHeader = fa
   const headerStyle = {
     "--panel-header-height": `${expandedHeaderHeight - (expandedHeaderHeight - collapsedHeaderHeight) * headerProgress}px`,
     "--panel-header-title-size": `${31 - 14 * headerProgress}px`,
-    "--panel-header-logo-size": `${44 - 8 * headerProgress}px`,
+    "--panel-header-logo-size": `${42 - 11 * headerProgress}px`,
     "--panel-header-subtitle-opacity": `${headerScrollY >= 154 ? 0 : 1}`,
     "--panel-header-radius": "22px",
     "--panel-header-content-gap": `${9 - 5 * headerProgress}px`,
