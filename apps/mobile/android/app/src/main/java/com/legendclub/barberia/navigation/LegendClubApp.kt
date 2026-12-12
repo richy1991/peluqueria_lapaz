@@ -134,7 +134,15 @@ fun LegendClubApp() {
     val sessionStatus by supabase.auth.sessionStatus.collectAsState()
     var legalCheckComplete by remember { mutableStateOf(false) }
     var legalAcceptedForAccount by remember { mutableStateOf(false) }
+    var startupAnimationFinished by remember { mutableStateOf(false) }
+    var startupCoverVisible by remember { mutableStateOf(true) }
+    var startupReadyUserId by remember { mutableStateOf("") }
+    val startupUserId = (sessionStatus as? SessionStatus.Authenticated)?.session?.user?.id.orEmpty()
     val darkTheme = appearance == "dark" || (appearance == "system" && isSystemInDarkTheme())
+
+    LaunchedEffect(startupUserId) {
+        startupReadyUserId = ""
+    }
 
     LaunchedEffect(sessionStatus, legalAcceptance) {
         legalCheckComplete = false
@@ -153,19 +161,22 @@ fun LegendClubApp() {
             return@LaunchedEffect
         }
 
+        if (legalAcceptance.version == CURRENT_LEGAL_TERMS_VERSION && legalAcceptance.userId.isBlank()) {
+            AppPreferences.acceptLegalTerms(
+                context,
+                CURRENT_LEGAL_TERMS_VERSION,
+                legalAcceptance.acceptedAt,
+                userId,
+            )
+            legalAcceptedForAccount = true
+            legalCheckComplete = true
+            return@LaunchedEffect
+        }
+
         val remoteAcceptedAt = LegalAcceptanceRepository.acceptedAt(userId, CURRENT_LEGAL_TERMS_VERSION)
         when {
             !remoteAcceptedAt.isNullOrBlank() -> {
                 AppPreferences.acceptLegalTerms(context, CURRENT_LEGAL_TERMS_VERSION, remoteAcceptedAt, userId)
-                legalAcceptedForAccount = true
-            }
-            legalAcceptance.version == CURRENT_LEGAL_TERMS_VERSION && legalAcceptance.userId.isBlank() -> {
-                AppPreferences.acceptLegalTerms(
-                    context,
-                    CURRENT_LEGAL_TERMS_VERSION,
-                    legalAcceptance.acceptedAt,
-                    userId,
-                )
                 legalAcceptedForAccount = true
             }
             else -> legalAcceptedForAccount = false
@@ -184,23 +195,41 @@ fun LegendClubApp() {
 
     LegendClubTheme(darkTheme = darkTheme) {
         val canEnter = legalCheckComplete && legalAcceptedForAccount
-        if (!legalCheckComplete) {
-            Box(Modifier.fillMaxSize().background(LocalClubColors.current.background))
-        } else if (!canEnter) {
-            val activeUserId = (sessionStatus as? SessionStatus.Authenticated)?.session?.user?.id.orEmpty()
-            LegalConsentScreen { acceptedAt ->
-                scope.launch {
-                    AppPreferences.acceptLegalTerms(
-                        context,
-                        CURRENT_LEGAL_TERMS_VERSION,
-                        acceptedAt,
-                        activeUserId,
-                    )
-                }
+        val accountStartupReady = startupUserId.isBlank() || startupReadyUserId == startupUserId
+        LaunchedEffect(startupAnimationFinished, legalCheckComplete, canEnter, accountStartupReady) {
+            if (startupAnimationFinished && legalCheckComplete && (!canEnter || accountStartupReady)) {
+                startupCoverVisible = false
             }
-        } else {
-            LegendClubAppContent(appearance, legalAcceptance) { selected ->
-                scope.launch { AppPreferences.setAppearance(context, selected) }
+        }
+
+        Box(Modifier.fillMaxSize()) {
+            when {
+                !legalCheckComplete -> Box(Modifier.fillMaxSize().background(LocalClubColors.current.background))
+                !canEnter -> {
+                    LegalConsentScreen { acceptedAt ->
+                        val activeUserId = startupUserId
+                        scope.launch {
+                            AppPreferences.acceptLegalTerms(
+                                context,
+                                CURRENT_LEGAL_TERMS_VERSION,
+                                acceptedAt,
+                                activeUserId,
+                            )
+                        }
+                    }
+                }
+                else -> LegendClubAppContent(
+                    appearance = appearance,
+                    legalAcceptance = legalAcceptance,
+                    onAppearanceChange = { selected ->
+                        scope.launch { AppPreferences.setAppearance(context, selected) }
+                    },
+                    onStartupReady = { readyUserId -> startupReadyUserId = readyUserId },
+                )
+            }
+
+            if (startupCoverVisible) {
+                StartupLoadingOverlay(onAnimationFinished = { startupAnimationFinished = true })
             }
         }
     }
@@ -211,6 +240,7 @@ private fun LegendClubAppContent(
     appearance: String,
     legalAcceptance: LegalAcceptance,
     onAppearanceChange: (String) -> Unit,
+    onStartupReady: (String) -> Unit,
 ) {
     val navController = rememberNavController()
     val colors = LocalClubColors.current
@@ -311,6 +341,7 @@ private fun LegendClubAppContent(
                             ScreenSnapshotCache.invalidateUser(userId)
                         } else {
                             startupReadyUserId = userId
+                            onStartupReady(userId)
                         }
                         routedUserId = userId
                         val target = if (pendingReset) Routes.RESET_PASSWORD else validatedDestination
@@ -322,6 +353,7 @@ private fun LegendClubAppContent(
                         throw cancelled
                     } catch (reason: Exception) {
                         startupReadyUserId = ""
+                        onStartupReady(userId)
                         roleError = reason.message ?: "No se pudo validar tu acceso. Revisa tu conexión e inténtalo de nuevo."
                         navController.navigate(Routes.ROLE_ERROR) { launchSingleTop = true }
                     }
@@ -371,7 +403,10 @@ private fun LegendClubAppContent(
             activeScreen = if (pendingReset) "" else if (barberAccount) "barber-home" else "client-home",
             onAppearanceChange = onAppearanceChange,
             onNavigate = navigateToScreen,
-            onReady = { startupReadyUserId = accountUserId },
+            onReady = {
+                startupReadyUserId = accountUserId
+                onStartupReady(accountUserId)
+            },
         )
     }
 
@@ -540,7 +575,7 @@ private fun EntryScreen() {
 }
 
 @Composable
-private fun StartupLoadingOverlay() {
+private fun StartupLoadingOverlay(onAnimationFinished: () -> Unit = {}) {
     val colors = LocalClubColors.current
     val darkTheme = colors.background.luminance() < 0.5f
     val introBackground = if (darkTheme) Color.Black else Color.White
@@ -556,6 +591,7 @@ private fun StartupLoadingOverlay() {
             revealStage = 4
             titleLettersVisible = "LEGEND".length
             clubLettersVisible = "CLUB".length
+            onAnimationFinished()
             return@LaunchedEffect
         }
         delay(120)
@@ -574,6 +610,7 @@ private fun StartupLoadingOverlay() {
         }
         delay(120)
         revealStage = 4
+        onAnimationFinished()
     }
     val logoScale by animateFloatAsState(
         targetValue = if (revealStage >= 1) 1f else 0.94f,

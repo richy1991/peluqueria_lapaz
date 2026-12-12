@@ -28,11 +28,6 @@
   backdrop-filter: blur(20px);
 }
 
-.legal-consent-card--checking {
-  width: min(420px, 100%);
-  grid-template-rows: auto auto;
-}
-
 .legal-consent-brand {
   display: flex;
   align-items: center;
@@ -138,14 +133,6 @@
 .legal-consent-document > small {
   color: #7f8995;
   font-size: 9px;
-}
-
-.legal-consent-checking {
-  padding: 8px 10px;
-  border: 1px solid #d4a85345;
-  border-radius: 10px;
-  color: #e8cf96 !important;
-  background: #d4a85312;
 }
 
 .legal-consent-check {

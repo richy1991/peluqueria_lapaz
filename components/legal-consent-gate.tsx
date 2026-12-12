@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { RouteLoading } from "@/components/route-loading";
 import legalDocument from "@/shared/legal/terms-es-BO.json";
 
 const acceptanceKey = `legend-club-legal-acceptance:${legalDocument.version}`;
@@ -51,6 +52,13 @@ export function LegalConsentGate({ children }: { children: ReactNode }) {
         return;
       }
 
+      if (local && !local.userId) {
+        const linkedAcceptance = { ...local, userId };
+        try { store(linkedAcceptance); } catch { /* the current acceptance stays usable for this session */ }
+        setState("accepted");
+        return;
+      }
+
       try {
         const { data, error } = await supabase
           .from("legal_acceptances")
@@ -72,13 +80,7 @@ export function LegalConsentGate({ children }: { children: ReactNode }) {
         if (disposed || currentEvaluation !== evaluation) return;
       }
 
-      if (local && !local.userId) {
-        const linkedAcceptance = { ...local, userId };
-        try { store(linkedAcceptance); } catch { /* the current acceptance stays usable for this session */ }
-        setState("accepted");
-      } else {
-        setState("required");
-      }
+      setState("required");
     };
 
     void supabase.auth.getSession().then(({ data }) => {
@@ -144,19 +146,7 @@ export function LegalConsentGate({ children }: { children: ReactNode }) {
 
   if (state === "accepted") return children;
 
-  if (state === "checking") {
-    return (
-      <main className="legal-consent-gate" aria-busy="true">
-        <section className="legal-consent-card legal-consent-card--checking">
-          <header className="legal-consent-brand" aria-label="LEGEND CLUB Barber-shop">
-            <span className="legal-consent-mark" aria-hidden="true">LC</span>
-            <span><strong>LEGEND CLUB</strong><small>BARBER-SHOP · LA PAZ</small></span>
-          </header>
-          <p className="legal-consent-checking" role="status">Verificando tu aceptación…</p>
-        </section>
-      </main>
-    );
-  }
+  if (state === "checking") return <RouteLoading />;
 
   return (
     <main className="legal-consent-gate" aria-labelledby="legal-consent-title">
