@@ -127,42 +127,26 @@
   filter: none;
 }
 
-[data-ui-surface="public"] .public-home .button:not(.button-outline) {
+[data-ui-surface="public"] .public-home .button:not(.button-outline):not(.pwa-version-trigger) {
   color: var(--home-text);
   background: var(--home-card);
   border-color: var(--line);
 }
 
-[data-ui-surface="public"] .public-home .button:not(.button-outline):hover {
+[data-ui-surface="public"] .public-home .button:not(.button-outline):not(.pwa-version-trigger):hover {
   background: var(--paper-deep);
   box-shadow: none;
 }
 
-[data-ui-surface="public"] .public-home :is(
-  .visit-actions .button-dark,
-  .closing-cta > .button
-) {
-  color: var(--home-black);
-  background: var(--home-action);
-  border-color: var(--home-action);
-}
-
-[data-ui-surface="public"] .public-home :is(
-  .visit-actions .button-dark,
-  .closing-cta > .button
-):hover {
-  background: var(--home-action-hover);
-  border-color: var(--home-action-hover);
-}
-
-[data-ui-surface="public"] .public-home .hero-actions .pwa-install > .button {
+[data-ui-surface="public"] .public-home .pwa-version-trigger {
+  --pwa-trigger-fill: var(--home-graphite);
   color: var(--home-text);
-  background: #10131b8c;
-  border-color: var(--line);
+  background: transparent;
+  border-color: transparent;
 }
 
-[data-ui-surface="public"] .public-home .hero-actions .pwa-install > .button:hover {
-  background: var(--home-graphite);
+[data-ui-surface="public"] .public-home .pwa-version-trigger:hover {
+  --pwa-trigger-fill: var(--home-black);
 }
 
 [data-ui-surface="public"] .public-home .button-outline {
@@ -287,7 +271,7 @@
     --home-reveal-offset: 0 18px;
   }
 
-  [data-ui-surface="public"] .public-home .closing-cta > .button {
+  [data-ui-surface="public"] .public-home .closing-cta > .pwa-install {
     --home-reveal-delay: .21s;
     --home-reveal-offset: 0 12px;
   }

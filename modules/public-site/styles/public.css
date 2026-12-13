@@ -109,7 +109,35 @@
 [data-ui-surface="public"] .hero-content > :nth-child(4) { animation-delay: .26s; }
 [data-ui-surface="public"] .hero-content > :nth-child(5) { animation-delay: .34s; }
 [data-ui-surface="public"] .hero-actions { display: flex; align-items: center; gap: 30px; }
-[data-ui-surface="public"] .pwa-install { position: relative; }[data-ui-surface="public"] .pwa-install > button { display: inline-flex; align-items: center; gap: 8px; }[data-ui-surface="public"] .pwa-install-help { position: absolute; z-index: 20; top: calc(100% + 10px); left: 0; width: min(320px, 85vw); display: grid; gap: 8px; padding: 14px; color: var(--ink); background: #fffaf0; border: 1px solid var(--copper); box-shadow: 0 10px 24px #0003; font-size: 12px; }[data-ui-surface="public"] .pwa-install-help button { display: inline-flex; align-items: center; gap: 5px; width: fit-content; border: 0; background: transparent; color: var(--ink); cursor: pointer; font-weight: 700; }[data-ui-surface="public"] .pwa-install-web { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 7px 0; color: #fff; border: 0; background: transparent; font-size: 11px; text-decoration: underline; cursor: pointer; }[data-ui-surface="public"] .pwa-install-help .pwa-install-web { color: var(--ink); }[data-ui-surface="public"] .pwa-installed { display: inline-flex; align-items: center; gap: 6px; color: currentColor; font-size: 12px; }[data-ui-surface="public"] .pwa-install-compact { margin-top: 16px; }
+[data-ui-surface="public"] .pwa-install { position: relative; }
+[data-ui-surface="public"] .pwa-version-picker { position: relative; display: inline-block; }
+[data-ui-surface="public"] .pwa-version-picker > summary { list-style: none; }
+[data-ui-surface="public"] .pwa-version-picker > summary::-webkit-details-marker { display: none; }
+[data-ui-surface="public"] .pwa-version-trigger > svg:last-of-type { transition: transform .18s ease; }
+[data-ui-surface="public"] .pwa-version-picker[open] > .pwa-version-trigger > svg:last-of-type { transform: rotate(180deg); }
+[data-ui-surface="public"] .pwa-version-trigger { --pwa-trigger-fill: var(--home-card, var(--ink)); position: relative; isolation: isolate; overflow: hidden; color: var(--home-text, #fff); background: transparent !important; border-color: transparent !important; box-shadow: 0 8px 22px rgba(0, 0, 0, .28); }
+[data-ui-surface="public"] .pwa-version-trigger::before { content: ""; position: absolute; z-index: -2; inset: -140%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 72%, var(--home-action, var(--public-action, #ff7938)) 78%, var(--home-accent, var(--public-accent, #ff9b66)) 84%, var(--home-action, var(--public-action, #ff7938)) 90%, transparent 96% 100%); pointer-events: none; }
+[data-ui-surface="public"] .pwa-version-trigger::after { content: ""; position: absolute; z-index: -1; inset: 2px; border-radius: 8px; background: var(--pwa-trigger-fill); pointer-events: none; }
+[data-ui-surface="public"] .pwa-version-trigger:hover { transform: none; background: transparent !important; border-color: transparent !important; }
+[data-ui-surface="public"] .pwa-version-options { position: absolute; z-index: 40; top: calc(100% + 10px); left: 0; width: min(340px, calc(100vw - 36px)); display: grid; gap: 4px; padding: 8px; color: var(--ink); background: #fffaf0; border: 1px solid var(--copper); border-radius: 14px; box-shadow: 0 16px 36px #0005; }
+[data-ui-surface="public"] .pwa-version-option { width: 100%; min-height: 64px; padding: 8px 10px; display: grid; grid-template-columns: 40px minmax(0, 1fr) 18px; align-items: center; gap: 10px; color: var(--ink); text-align: left; text-decoration: none; font: inherit; background: transparent; border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
+[data-ui-surface="public"] .pwa-version-option:hover { background: color-mix(in srgb, var(--home-action, var(--public-action, #ff7938)) 12%, white); }
+[data-ui-surface="public"] .pwa-version-option:focus-visible { outline: 2px solid var(--copper); outline-offset: 1px; }
+[data-ui-surface="public"] .pwa-version-icon { width: 38px; height: 38px; display: grid; place-items: center; color: var(--home-action, var(--public-action, #ff7938)); background: color-mix(in srgb, var(--home-action, var(--public-action, #ff7938)) 13%, white); border-radius: 10px; }
+[data-ui-surface="public"] .pwa-version-copy { min-width: 0; display: grid; gap: 3px; }
+[data-ui-surface="public"] .pwa-version-copy strong { color: var(--ink); font-size: 13px; }
+[data-ui-surface="public"] .pwa-version-copy small { color: var(--muted-ink); font-size: 11px; line-height: 1.35; }
+[data-ui-surface="public"] .pwa-version-action { justify-self: end; color: var(--copper); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-ui-surface="public"] .pwa-version-trigger::before { animation: pwaVersionBorderOrbit 3s linear infinite; }
+  [data-ui-surface="public"] .pwa-version-picker[open] > .pwa-version-trigger::before { animation-play-state: paused; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-ui-surface="public"] .pwa-version-trigger:hover { transform: translateY(-2px); }
+}
+
+@keyframes pwaVersionBorderOrbit { to { transform: rotate(1turn); } }
 [data-ui-surface="public"] .text-link { display: inline-flex; align-items: center; gap: 8px; border-bottom: 1px solid currentColor; padding-bottom: 4px; font-size: 13px; font-weight: 700; }
 [data-ui-surface="public"] .light-link { color: white; border-color: #ffffff66; }
 [data-ui-surface="public"] .hero-facts { position: absolute; z-index: 3; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 48px; }

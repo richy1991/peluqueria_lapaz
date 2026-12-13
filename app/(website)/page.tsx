@@ -53,7 +53,7 @@ export default async function HomePage() {
             <h1>Respeto al estilo.<br /><em>Leyenda en cada corte.</em></h1>
             <p className="hero-copy">{business.slogan}</p>
             <div className="hero-actions">
-              <div id="instalar"><InstallAppButton androidApk /></div>
+              <div id="instalar"><InstallAppButton /></div>
               <a className="text-link light-link" href="#servicios">Ver servicios</a>
             </div>
           </div>
@@ -182,7 +182,7 @@ export default async function HomePage() {
               <div><MessageCircle /><p><strong>{business.phone}</strong><span>Escríbenos por WhatsApp</span></p></div>
             </div>
             <div className="visit-actions">
-              <a className="button button-dark" href="#instalar">Descargar la app</a>
+              <InstallAppButton />
               <a className="button button-outline" href={business.mapUrl} target="_blank" rel="noreferrer">Cómo llegar</a>
             </div>
           </div>
@@ -192,7 +192,7 @@ export default async function HomePage() {
           <Scissors size={38} strokeWidth={1.5} aria-hidden="true" />
           <h2>Entra al club.</h2>
           <p>Regístrate e instala la app para gestionar tu cuenta y tus visitas.</p>
-          <a className="button" href="#instalar">Descargar la app</a>
+          <InstallAppButton />
         </section>
       </main>
       <SiteFooter business={business} onHomePage />
