@@ -3,7 +3,7 @@
 import { Download, ExternalLink, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-const ANDROID_APK_URL = "https://github.com/richy1991/peluqueria_lapaz/releases/latest/download/legend-club-android.apk";
+const ANDROID_APK_URL = "/downloads/legend-club-android.apk";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -95,7 +95,7 @@ export function InstallAppButton({ compact = false, androidApk = false }: { comp
   }
 
   if (androidApk && platform === "android") return <div className={`pwa-install ${compact ? "pwa-install-compact" : ""}`}>
-    <a className={compact ? "button button-small" : "button"} href={ANDROID_APK_URL}>
+    <a className={compact ? "button button-small" : "button"} href={ANDROID_APK_URL} download="legend-club-android.apk">
       <Download size={17} /> Descargar APK
     </a>
     <button type="button" className="pwa-install-web" onClick={() => void install()}>
