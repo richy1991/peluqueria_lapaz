@@ -15,14 +15,9 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.legendclub.barberia.ui.theme.LocalClubColors
@@ -36,7 +31,7 @@ fun ClientNavigationBar(active: String, onNavigate: (String) -> Unit) {
         Triple("puntos", "Puntos", Icons.Default.StarOutline),
         Triple("perfil", "Perfil", Icons.Default.PersonOutline),
     )
-    ClubNavigationBarFrame(colors.glassSurface) {
+    ClubNavigationBarFrame(colors.surface) {
         destinations.forEach { (key, label, icon) ->
             NavigationBarItem(
                 selected = active == key,
@@ -64,7 +59,7 @@ fun BarberNavigationBar(active: String, onNavigate: (String) -> Unit) {
         Triple("balance", "Balance", Icons.Default.AccountBalanceWallet),
         Triple("perfil", "Perfil", Icons.Default.Person),
     )
-    ClubNavigationBarFrame(colors.glassSurface) {
+    ClubNavigationBarFrame(colors.surface) {
         destinations.forEach { (key, label, icon) ->
             NavigationBarItem(
                 selected = active == key,
@@ -86,20 +81,12 @@ fun BarberNavigationBar(active: String, onNavigate: (String) -> Unit) {
 @Composable
 private fun ClubNavigationBarFrame(containerColor: Color, content: @Composable RowScope.() -> Unit) {
     val hidden = LocalClubNavBarHidden.current
-    val visibility by animateFloatAsState(
-        targetValue = if (hidden) 0f else 1f,
-        animationSpec = tween(210, easing = FastOutSlowInEasing),
-        label = "club-navigation-visibility",
-    )
-    NavigationBar(
-        modifier = Modifier
-            .shadow(10.dp)
-            .graphicsLayer {
-                alpha = visibility
-                translationY = size.height * (1f - visibility)
-            },
-        containerColor = containerColor,
-        tonalElevation = 0.dp,
-        content = content,
-    )
+    if (!hidden) {
+        NavigationBar(
+            modifier = Modifier.shadow(10.dp),
+            containerColor = containerColor,
+            tonalElevation = 0.dp,
+            content = content,
+        )
+    }
 }

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Minus, PackageCheck, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, LoaderCircle, Minus, PackageCheck, Plus, Search, ShoppingCart, Trash2, X } from "lucide-react";
 import type { PublicProduct } from "@/lib/public-data";
 import { createClient } from "@/lib/supabase/client";
 import { useNativeOverlay } from "@/components/use-native-overlay";
@@ -76,6 +76,7 @@ export function ProductCatalog({ products, variant = "catalog", expandable = fal
   const [cancelBusyId, setCancelBusyId] = useState("");
   const [cancelledReservationIds, setCancelledReservationIds] = useState<string[]>([]);
   const [reservationFeedback, setReservationFeedback] = useState("");
+  const [reservationFeedbackIsError, setReservationFeedbackIsError] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -89,48 +90,74 @@ export function ProductCatalog({ products, variant = "catalog", expandable = fal
   const overlayOpen = Boolean(selected || cartOpen);
   const closeOverlay = useNativeOverlay(overlayOpen, () => { setSelected(null); setCartOpen(false); }, "product");
 
+  useEffect(() => {
+    if (!message) return;
+    const timeout = window.setTimeout(() => setMessage(""), 2_000);
+    return () => window.clearTimeout(timeout);
+  }, [message]);
+  useEffect(() => {
+    if (!error) return;
+    const timeout = window.setTimeout(() => setError(""), 5_000);
+    return () => window.clearTimeout(timeout);
+  }, [error]);
+  useEffect(() => {
+    if (!reservationFeedback) return;
+    const timeout = window.setTimeout(() => setReservationFeedback(""), reservationFeedbackIsError ? 5_000 : 2_000);
+    return () => window.clearTimeout(timeout);
+  }, [reservationFeedback, reservationFeedbackIsError]);
+
   const reserveProduct = useCallback(async (productId: string, quantity = 1) => {
     setBusyId(productId);
     setMessage("");
     setError("");
     setReservationFeedback("");
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      window.sessionStorage.setItem(pendingProductKey, JSON.stringify({ productId, quantity }));
-      const returnPath = `${window.location.pathname}?product_auth=complete#productos`;
-      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(returnPath)}`;
-      const { data, error: authError } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo, skipBrowserRedirect: true } });
-      if (authError) { setError(authError.message); setBusyId(""); return; }
-      if (data.url) window.location.replace(data.url);
-      else { setError("No pudimos abrir el acceso con Google."); setBusyId(""); }
-      return;
+    try {
+      const supabase = createClient();
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!user) {
+        window.sessionStorage.setItem(pendingProductKey, JSON.stringify({ productId, quantity }));
+        const returnPath = `${window.location.pathname}?product_auth=complete#productos`;
+        const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(returnPath)}`;
+        const { data, error: authError } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo, skipBrowserRedirect: true } });
+        if (authError) throw authError;
+        if (data.url) window.location.replace(data.url);
+        else throw new Error("No pudimos abrir el acceso con Google.");
+        return;
+      }
+      const { error: reservationError } = await supabase.rpc("reserve_product", { p_product_id: productId, p_quantity: quantity });
+      if (reservationError) throw reservationError;
+      setCart((items) => items.filter((item) => item.productId !== productId));
+      setMessage("Producto apartado durante 24 horas. Preséntate en el local para recogerlo y pagar.");
+      router.refresh();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "No se pudo apartar el producto. Inténtalo nuevamente.");
+    } finally {
+      setBusyId("");
     }
-    const { error: reservationError } = await supabase.rpc("reserve_product", { p_product_id: productId, p_quantity: quantity });
-    setBusyId("");
-    if (reservationError) return setError(reservationError.message);
-    setCart((items) => items.filter((item) => item.productId !== productId));
-    setMessage("Producto apartado durante 24 horas. Preséntate en el local para recogerlo y pagar.");
-    router.refresh();
   }, [router]);
 
   async function cancelReservation(reservation: ProductReservationSummary) {
     if (!window.confirm(`¿Cancelar el apartado de ${reservation.productName}?`)) return;
     setCancelBusyId(reservation.id);
     setReservationFeedback("");
+    setReservationFeedbackIsError(false);
     setMessage("");
     setError("");
     try {
       const { error: cancellationError } = await createClient().rpc("cancel_my_product_reservation", { p_reservation_id: reservation.id });
       if (cancellationError) {
+        setReservationFeedbackIsError(true);
         setReservationFeedback(cancellationError.message);
         router.refresh();
         return;
       }
       setCancelledReservationIds((ids) => [...ids, reservation.id]);
+      setReservationFeedbackIsError(false);
       setReservationFeedback("Apartado cancelado. El producto ya no está reservado.");
       router.refresh();
     } catch {
+      setReservationFeedbackIsError(true);
       setReservationFeedback("No pudimos cancelar el apartado. Inténtalo otra vez.");
     } finally {
       setCancelBusyId("");
@@ -208,7 +235,7 @@ export function ProductCatalog({ products, variant = "catalog", expandable = fal
       <div><PackageCheck aria-hidden="true" /><h2>Mis productos apartados</h2></div>
       <b>{visibleReservations.length}</b>
     </div>
-    {reservationFeedback && <p className="catalog-reservation-feedback" role="status">{reservationFeedback}</p>}
+    {reservationFeedback && <p className="catalog-reservation-feedback" role={reservationFeedbackIsError ? "alert" : "status"}>{reservationFeedback}</p>}
     {reservationsError ? <p className="catalog-reservations-empty" role="alert">No pudimos cargar tus apartados. Intenta recargar la página.</p>
       : visibleReservations.length ? <div className="catalog-reservation-list">{visibleReservations.map((reservation) => <article key={reservation.id}>
         <div>
@@ -216,7 +243,7 @@ export function ProductCatalog({ products, variant = "catalog", expandable = fal
           <span>{reservation.quantity} {reservation.quantity === 1 ? "unidad" : "unidades"} · Bs {(reservation.unitPrice * reservation.quantity).toFixed(2)}</span>
           <small>Vence <time dateTime={reservation.expiresAt}>{reservation.expiresLabel}</time></small>
         </div>
-        <button type="button" disabled={Boolean(cancelBusyId)} onClick={() => void cancelReservation(reservation)} aria-label={`Cancelar apartado de ${reservation.productName}`}>{cancelBusyId === reservation.id ? "Cancelando…" : "Cancelar"}</button>
+        <button type="button" disabled={Boolean(cancelBusyId)} aria-busy={cancelBusyId === reservation.id} onClick={() => void cancelReservation(reservation)} aria-label={`Cancelar apartado de ${reservation.productName}`}>{cancelBusyId === reservation.id ? <><LoaderCircle className="dashboard-action-spinner" /> Cancelando…</> : "Cancelar"}</button>
       </article>)}</div>
       : <p className="catalog-reservations-empty">Todavía no tienes apartados activos.</p>}
   </section>;
@@ -265,7 +292,7 @@ export function ProductCatalog({ products, variant = "catalog", expandable = fal
           {feedback}
           <dl><div><dt>Marca</dt><dd>{selected.brand || "No especificada"}</dd></div><div><dt>Presentación</dt><dd>{selected.presentation || "No especificada"}</dd></div><div><dt>Cantidad disponible</dt><dd>{selected.stock}</dd></div><div><dt>Precio</dt><dd>Bs {selected.price}</dd></div></dl>
           {showCatalogActions && <div className="product-detail-actions"><button className="button button-cart-add" type="button" disabled={!selected.stock} onClick={() => addToCart(selected)}><ShoppingCart /> Agregar al carrito</button></div>}
-          <button className="button button-dark" type="button" disabled={!selected.stock || Boolean(busyId)} onClick={() => reserveProduct(selected.id)}>{busyId === selected.id ? "Procesando…" : "Apartar por 24 horas"}</button>
+          <button className="button button-dark" type="button" disabled={!selected.stock || Boolean(busyId)} aria-busy={busyId === selected.id} onClick={() => reserveProduct(selected.id)}>{busyId === selected.id ? <><LoaderCircle className="dashboard-action-spinner" /> Procesando…</> : "Apartar por 24 horas"}</button>
         </div>
       </article>
     </div>}
@@ -283,7 +310,7 @@ export function ProductCatalog({ products, variant = "catalog", expandable = fal
                 <button className="catalog-cart-remove" type="button" onClick={() => setCart((items) => items.filter((item) => item.productId !== product.id))} aria-label={`Quitar ${product.name} del carrito`}><Trash2 /> Quitar</button>
               </div></div>
               <strong className="catalog-cart-line-total">Bs {(product.price * quantity).toFixed(2)}</strong>
-              <button className="button catalog-cart-reserve" type="button" disabled={!product.stock || Boolean(busyId)} onClick={() => reserveProduct(product.id, quantity)}>{busyId === product.id ? "Procesando…" : product.stock ? "Apartar" : "Agotado"}</button>
+              <button className="button catalog-cart-reserve" type="button" disabled={!product.stock || Boolean(busyId)} aria-busy={busyId === product.id} onClick={() => reserveProduct(product.id, quantity)}>{busyId === product.id ? <><LoaderCircle className="dashboard-action-spinner" /> Procesando…</> : product.stock ? "Apartar" : "Agotado"}</button>
             </article>)}</div>
             <div className="catalog-cart-total"><span>Total de la selecci&#243;n</span><strong>Bs {cartTotal.toFixed(2)}</strong></div>
             <p className="catalog-cart-note">El apartado dura 24 horas. El pago se realiza al recoger el producto en el local.</p>

@@ -1,5 +1,7 @@
 package com.legendclub.barberia.feature.client
 
+import com.legendclub.barberia.ui.components.clubGlassContainerBorder
+import com.legendclub.barberia.ui.components.clubGlassContainerColor
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -320,7 +322,11 @@ fun ClientHomeScreen(onNavigate: (String) -> Unit) {
                 val procedure = if (action == "cancel") "cancel_own_appointment" else "confirm_reassigned_appointment"
                 val params = AppointmentAction(appointment.id)
                 SupabaseClientProvider.client.postgrest.rpc(procedure, params)
+                data = data?.copy(
+                    appointment = if (action == "cancel") null else appointment.copy(status = "confirmed"),
+                )
                 actionMessage = if (action == "cancel") "La cita fue cancelada." else "Confirmaste el nuevo horario."
+                data?.let { updated -> runCatching { ScreenSnapshotCache.write(context, snapshotKey, updated, ClientHomeData.serializer()) } }
                 refreshKey++
             } catch (reason: Exception) {
                 actionError = clientActionFailureMessage(reason)
@@ -400,7 +406,13 @@ fun ClientHomeScreen(onNavigate: (String) -> Unit) {
                             Text("Agenda tu próximo corte y lo verás aquí.", color = colors.muted, fontSize = 14.sp, lineHeight = 21.sp)
                             ClubButton("Reservar cita", onClick = { onNavigate("client-book-appointment") })
                         }
-                        if (actionMessage.isNotBlank()) InlineNotice(actionMessage, success = true)
+                        if (actionMessage.isNotBlank()) InlineNotice(
+                            actionMessage,
+                            success = true,
+                            glass = true,
+                            dismissAfterMillis = 2_000,
+                            onDismiss = { actionMessage = "" },
+                        )
                         if (actionError.isNotBlank()) InlineNotice(actionError)
                     }
                 }
@@ -437,7 +449,8 @@ fun ClientHomeScreen(onNavigate: (String) -> Unit) {
             text = { Text(if (isCancel) "¿Seguro que quieres cancelar esta cita?" else "¿Aceptas el nuevo horario de tu cita?") },
             confirmButton = {
                 TextButton(onClick = { runAppointmentAction(target, action) }, enabled = !actionBusy) {
-                    Text(if (isCancel) "Cancelar cita" else "Confirmar")
+                    if (actionBusy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    else Text(if (isCancel) "Cancelar cita" else "Confirmar")
                 }
             },
             dismissButton = { TextButton(onClick = { pendingAction = null }, enabled = !actionBusy) { Text("Volver") } },
@@ -602,7 +615,11 @@ private fun WorksCarousel(items: List<WorkItem>, onOpen: () -> Unit) {
         }
     }
     if (works.isEmpty()) {
-        Surface(shape = RoundedCornerShape(16.dp), color = colors.glassRaised, border = BorderStroke(1.dp, colors.glassBorder)) {
+        Surface(
+            shape = RoundedCornerShape(15.dp),
+            color = clubGlassContainerColor(colors.glassSurface),
+            border = clubGlassContainerBorder(BorderStroke(1.dp, colors.glassBorder)),
+        ) {
             Text("Pronto compartiremos nuevos trabajos del equipo.", Modifier.fillMaxWidth().padding(16.dp), color = colors.muted, fontSize = 13.sp)
         }
         return

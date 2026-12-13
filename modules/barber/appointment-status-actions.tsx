@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
-import { Check, CreditCard, PackageCheck, Play, Plus, UserX, X } from "lucide-react";
+import { Check, CreditCard, LoaderCircle, PackageCheck, Play, Plus, UserX, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DashboardModal } from "@/components/dashboard-modal";
 import { dispatchDashboardError, dispatchDashboardSuccess, reportFormError } from "@/lib/form-feedback";
@@ -85,12 +85,14 @@ export function AppointmentStatusActions({ id, status, defaultServiceId, service
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [extraChargeEnabled, setExtraChargeEnabled] = useState(false);
+  const [visibleStatus, setVisibleStatus] = useState(status);
 
   async function update(nextStatus: string) {
     setBusy(true); setError("");
     try {
       const { error: actionError } = await createClient().rpc("update_assigned_appointment", { target_appointment_id: id, next_status: nextStatus, note: null });
-      if (actionError) { setError(actionError.message); dispatchDashboardError(actionError.message); return; }
+      if (actionError) throw new Error(actionError.message);
+      setVisibleStatus(nextStatus);
       dispatchDashboardSuccess(nextStatus === "in_progress" ? "Atención iniciada." : "Estado actualizado.");
       router.refresh();
     } catch (reason) {
@@ -121,6 +123,7 @@ export function AppointmentStatusActions({ id, status, defaultServiceId, service
         const message = reportFormError(form, actionError);
         setError(message); dispatchDashboardError(message); return;
       }
+      setVisibleStatus("pending_payment");
       dispatchDashboardSuccess("Atención enviada a la cola de cobro.");
       router.refresh();
     } catch (reason) {
@@ -131,10 +134,10 @@ export function AppointmentStatusActions({ id, status, defaultServiceId, service
     }
   }
 
-  if (status === "pending_payment") return <span className="dash-status-pill online"><i /> En caja</span>;
+  if (visibleStatus === "pending_payment") return <span className="dash-status-pill online"><i /> En caja</span>;
   return <div className="status-actions">
-    {status === "confirmed" && <button type="button" disabled={busy} onClick={() => update("in_progress")}><Play /> Iniciar</button>}
-    {status === "in_progress" && <DashboardModal title="Terminar servicio" description="Revisa la atención y envíala a caja para cobrar." triggerLabel="Terminar servicio" triggerIcon={<CreditCard />} size="large">
+    {visibleStatus === "confirmed" && <button type="button" disabled={busy} aria-busy={busy} onClick={() => update("in_progress")}>{busy ? <LoaderCircle className="dashboard-action-spinner" /> : <Play />} {busy ? "Iniciando…" : "Iniciar"}</button>}
+    {visibleStatus === "in_progress" && <DashboardModal title="Terminar servicio" description="Revisa la atención y envíala a caja para cobrar." triggerLabel="Terminar servicio" triggerIcon={<CreditCard />} size="large">
       <form className="admin-form" onSubmit={sendToCashier}>
         <label>Servicio realizado<select name="actual_service" defaultValue={defaultServiceId} required>{services.map(service => <option key={service.id} value={service.id}>{service.name} · Bs {service.price}</option>)}</select></label>
         <label className="wide appointment-extra-charge-toggle"><input type="checkbox" name="extra_charge_enabled" checked={extraChargeEnabled} onChange={event => setExtraChargeEnabled(event.target.checked)} /><span><strong>Cargo extra</strong><small>Caja lo dividirá: 50% peluquero y 50% barbería.</small></span></label>
@@ -144,11 +147,11 @@ export function AppointmentStatusActions({ id, status, defaultServiceId, service
         </>}
         <div className="wide"><ProductRecommendationPicker products={products} /></div>
         <label className="wide">Nota para caja<textarea name="notes" rows={3} placeholder="Detalle del cambio, aplicación o producto adicional" /></label>
-        <button type="submit" className="button button-dark wide" disabled={busy}><CreditCard /> Confirmar y enviar a cobro</button>
+        <button type="submit" className="button button-dark wide" disabled={busy} aria-busy={busy}>{busy ? <LoaderCircle className="dashboard-action-spinner" /> : <CreditCard />} {busy ? "Enviando a caja…" : "Confirmar y enviar a cobro"}</button>
       </form>
     </DashboardModal>}
-    {status === "in_progress" && <DashboardModal title="Marcar inasistencia" description="Confirma que el cliente no llegó a su cita." triggerLabel="No asistió" triggerIcon={<UserX />} variant="secondary">
-      <div className="appointment-no-show-confirmation"><p>Esta acción se guardará en el historial del cliente.</p><button type="button" className="button button-dark" disabled={busy} onClick={() => void update("no_show")}>{busy ? "Guardando…" : "Confirmar inasistencia"}</button></div>
+    {visibleStatus === "in_progress" && <DashboardModal title="Marcar inasistencia" description="Confirma que el cliente no llegó a su cita." triggerLabel="No asistió" triggerIcon={<UserX />} variant="secondary">
+      <div className="appointment-no-show-confirmation"><p>Esta acción se guardará en el historial del cliente.</p><button type="button" className="button button-dark" disabled={busy} aria-busy={busy} onClick={() => void update("no_show")}>{busy && <LoaderCircle className="dashboard-action-spinner" />} {busy ? "Guardando…" : "Confirmar inasistencia"}</button></div>
     </DashboardModal>}
     {error && <small>{error}</small>}
   </div>;

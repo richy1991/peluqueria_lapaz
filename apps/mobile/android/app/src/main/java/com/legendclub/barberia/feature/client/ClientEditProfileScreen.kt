@@ -38,6 +38,7 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -73,6 +74,8 @@ fun ClientEditProfileScreen(onBack: () -> Unit) {
     var loading by rememberSaveable(userId) { mutableStateOf(true) }
     var busy by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf("") }
+    var successMessage by rememberSaveable { mutableStateOf("") }
+    var saved by rememberSaveable { mutableStateOf(false) }
     var refreshKey by rememberSaveable { mutableStateOf(0) }
 
     LaunchedEffect(userId, refreshKey) {
@@ -98,6 +101,7 @@ fun ClientEditProfileScreen(onBack: () -> Unit) {
     }
 
     fun save() {
+        if (busy || saved) return
         val name = fullName.trim().replace(Regex("\\s+"), " ")
         val cleanPhone = phone.trim()
         val normalizedPhone = cleanPhone.filter(Char::isDigit)
@@ -112,7 +116,9 @@ fun ClientEditProfileScreen(onBack: () -> Unit) {
         val original = profile ?: return
         busy = true
         error = ""
+        successMessage = ""
         scope.launch {
+            var shouldReturn = false
             try {
                 val currentPhone = original.phoneNormalized ?: original.phone.orEmpty().filter(Char::isDigit)
                 supabase.from("profiles").update(
@@ -124,11 +130,18 @@ fun ClientEditProfileScreen(onBack: () -> Unit) {
                         updatedAt = java.time.Instant.now().toString(),
                     ),
                 ) { filter { eq("id", userId) } }
-                onBack()
+                profile = original.copy(fullName = name, phone = cleanPhone.ifBlank { null }, phoneNormalized = normalizedPhone.ifBlank { null })
+                saved = true
+                successMessage = "Tus datos se guardaron correctamente."
+                shouldReturn = true
             } catch (reason: Exception) {
                 error = reason.message ?: "No se pudieron guardar los cambios. Revisa tu conexión."
             } finally {
                 busy = false
+            }
+            if (shouldReturn) {
+                delay(2_000)
+                onBack()
             }
         }
     }
@@ -142,6 +155,7 @@ fun ClientEditProfileScreen(onBack: () -> Unit) {
             item { AppBackButton(onBack) }
             item { PageHeading("CUENTA PERSONAL", "Editar perfil", "Actualiza el nombre y el teléfono de contacto de tu cuenta.") }
             if (error.isNotBlank()) item { InlineNotice(error) }
+            if (successMessage.isNotBlank()) item { InlineNotice(successMessage, success = true, glass = true, dismissAfterMillis = 2_000, onDismiss = { successMessage = "" }) }
             if (loading) item { InlineNotice("Cargando tus datos…", success = true) }
             profile?.let { row ->
                 item {
@@ -160,8 +174,8 @@ fun ClientEditProfileScreen(onBack: () -> Unit) {
                             Text("Correo electrónico", color = colors.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Text(row.email ?: user?.email ?: "No disponible", color = colors.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         }
-                        ClubButton("Guardar cambios", loading = busy, enabled = !loading, onClick = ::save)
-                        ClubButton("Cancelar", secondary = true, enabled = !busy, onClick = onBack)
+                        ClubButton(if (saved) "Guardado" else "Guardar cambios", loading = busy, enabled = !loading && !saved, onClick = ::save)
+                        ClubButton("Cancelar", secondary = true, enabled = !busy && !saved, onClick = onBack)
                     }
                 }
             }

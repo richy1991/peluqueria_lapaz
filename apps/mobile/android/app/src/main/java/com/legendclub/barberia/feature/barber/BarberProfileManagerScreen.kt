@@ -1,5 +1,6 @@
 package com.legendclub.barberia.feature.barber
 
+import com.legendclub.barberia.ui.components.clubGlassContainerColor
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -42,7 +43,6 @@ import androidx.compose.material.icons.filled.Phone
 import com.legendclub.barberia.ui.icons.filled.Badge
 import com.legendclub.barberia.ui.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import com.legendclub.barberia.ui.components.LiquidGlassAlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -58,6 +58,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -389,7 +390,15 @@ fun BarberProfileManagerScreen(
                     )
                 }
                 if (loading) item { InlineNotice("Cargando tu perfil...", success = true) }
-                if (message.isNotBlank()) item { InlineNotice(message, success = messageSuccess) }
+                if (message.isNotBlank()) item {
+                    InlineNotice(
+                        message,
+                        success = messageSuccess,
+                        glass = messageSuccess,
+                        dismissAfterMillis = if (messageSuccess) 2_000 else 5_000,
+                        onDismiss = { message = "" },
+                    )
+                }
 
                 if (!isGalleryView && profile != null) {
                     item {
@@ -402,8 +411,8 @@ fun BarberProfileManagerScreen(
                             Surface(
                                 modifier = Modifier.size(96.dp),
                                 shape = CircleShape,
-                                color = colors.glassRaised,
-                                border = BorderStroke(1.dp, colors.glassBorder),
+                                color = Color.Transparent,
+                                border = BorderStroke(1.dp, colors.border),
                                 shadowElevation = 0.dp,
                             ) {
                                 if (avatar != null) {
@@ -428,15 +437,22 @@ fun BarberProfileManagerScreen(
                                     Text("Tu cuenta", color = colors.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text("Datos de tu perfil", color = colors.muted, fontSize = 12.sp)
                                 }
-                                IconButton(onClick = { editProfileOpen = true }, enabled = !loading) {
-                                    Icon(Icons.Default.Edit, contentDescription = "Editar perfil profesional", tint = colors.accent)
-                                }
-                                IconButton(onClick = { onNavigate("barber-notifications") }) {
-                                    Icon(Icons.Default.Notifications, contentDescription = "Ver notificaciones", tint = colors.accent)
-                                }
-                                IconButton(onClick = { onNavigate("barber-notification-settings") }) {
-                                    Icon(Icons.Default.Settings, contentDescription = "Configurar notificaciones", tint = colors.accent)
-                                }
+                                ProfileActionButton(
+                                    icon = Icons.Default.Edit,
+                                    description = "Editar perfil profesional",
+                                    enabled = !loading,
+                                    onClick = { editProfileOpen = true },
+                                )
+                                ProfileActionButton(
+                                    icon = Icons.Default.Notifications,
+                                    description = "Ver notificaciones",
+                                    onClick = { onNavigate("barber-notifications") },
+                                )
+                                ProfileActionButton(
+                                    icon = Icons.Default.Settings,
+                                    description = "Configurar notificaciones",
+                                    onClick = { onNavigate("barber-notification-settings") },
+                                )
                             }
                             BarberProfileInfoRow(Icons.Default.MailOutline, "Correo", accountEmail)
                             BarberProfileInfoRow(Icons.Default.Phone, "Teléfono", accountProfile?.phone ?: "Pendiente de registrar")
@@ -470,20 +486,35 @@ fun BarberProfileManagerScreen(
 
                 if (isGalleryView) {
                     item {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("Catálogo de trabajos", color = colors.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                Text("Solo se muestran publicaciones tuyas.", color = colors.muted, fontSize = 11.sp)
+                        GlassCard {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("Catálogo de trabajos", color = colors.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                    Text("Solo se muestran publicaciones tuyas.", color = colors.text, fontSize = 11.sp)
+                                }
+                                Surface(
+                                    onClick = { message = ""; publishWorkOpen = true },
+                                    enabled = !loading && !busy,
+                                    shape = RoundedCornerShape(13.dp),
+                                    color = colors.accent,
+                                    border = BorderStroke(1.dp, colors.accent),
+                                ) {
+                                    Text(
+                                        "Agregar nuevo",
+                                        modifier = Modifier.heightIn(min = 46.dp).padding(horizontal = 13.dp, vertical = 12.dp),
+                                        color = colors.accentForeground,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                    )
+                                }
                             }
-                            TextButton(
-                                onClick = { message = ""; publishWorkOpen = true },
-                                enabled = !loading && !busy,
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) { Text("Agregar nuevo") }
                         }
                     }
                     if (gallery.isEmpty() && !loading) item {
-                        Text("Todavía no subiste trabajos. Usa Agregar nuevo para crear tu catálogo.", color = colors.muted, fontSize = 12.sp)
+                        GlassCard {
+                            Text("Todavía no subiste trabajos. Usa Agregar nuevo para crear tu catálogo.", color = colors.text, fontSize = 12.sp)
+                        }
                     }
                     items(gallery.chunked(2), key = { row -> row.joinToString("-") { it.id } }) { posts ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -521,7 +552,7 @@ fun BarberProfileManagerScreen(
         },
         confirmButton = { TextButton(enabled = !busy && !loading, onClick = ::saveProfile) { Text(if (busy) "Guardando…" else "Guardar perfil") } },
         dismissButton = { TextButton(enabled = !busy, onClick = { editProfileOpen = false }) { Text("Cancelar") } },
-        containerColor = colors.glassSurface,
+        containerColor = clubGlassContainerColor(colors.glassSurface),
         titleContentColor = colors.text,
         textContentColor = colors.muted,
     )
@@ -561,7 +592,7 @@ fun BarberProfileManagerScreen(
         },
         confirmButton = { TextButton(enabled = !busy && !loading, onClick = ::publishGallery) { Text(if (busy) "Publicando…" else "Compartir trabajo") } },
         dismissButton = { TextButton(enabled = !busy, onClick = { publishWorkOpen = false }) { Text("Cancelar") } },
-        containerColor = colors.glassSurface,
+        containerColor = clubGlassContainerColor(colors.glassSurface),
         titleContentColor = colors.text,
         textContentColor = colors.muted,
     )
@@ -572,10 +603,34 @@ fun BarberProfileManagerScreen(
         text = { Text("¿Quieres salir de tu cuenta en este dispositivo?") },
         confirmButton = { TextButton(enabled = !signOutBusy, onClick = ::signOut) { Text("Cerrar sesión") } },
         dismissButton = { TextButton(enabled = !signOutBusy, onClick = { showSignOutDialog = false }) { Text("Seguir aquí") } },
-        containerColor = colors.glassSurface,
+        containerColor = clubGlassContainerColor(colors.glassSurface),
         titleContentColor = colors.text,
         textContentColor = colors.muted,
     )
+}
+
+@Composable
+private fun ProfileActionButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    description: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val colors = LocalClubColors.current
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(42.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = colors.raised,
+        contentColor = colors.accent,
+        border = BorderStroke(1.dp, colors.border),
+        shadowElevation = 0.dp,
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = description, modifier = Modifier.size(19.dp), tint = colors.accent)
+        }
+    }
 }
 
 @Composable
@@ -611,7 +666,7 @@ private fun BarberWorkCatalogCard(post: BarberGalleryPost, modifier: Modifier = 
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = colors.glassSurface,
+        color = clubGlassContainerColor(colors.glassSurface),
         contentColor = colors.text,
         border = BorderStroke(1.dp, colors.glassBorder),
         tonalElevation = 0.dp,
@@ -627,7 +682,7 @@ private fun BarberWorkCatalogCard(post: BarberGalleryPost, modifier: Modifier = 
                 )
             } else {
                 Box(
-                    modifier = Modifier.fillMaxWidth().height(138.dp).clip(RoundedCornerShape(10.dp)).background(colors.glassRaised),
+                    modifier = Modifier.fillMaxWidth().height(138.dp).clip(RoundedCornerShape(10.dp)).background(Color.Transparent),
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Default.Image, contentDescription = null, tint = colors.muted, modifier = Modifier.size(30.dp)) }
             }
@@ -651,8 +706,8 @@ private fun ChoiceChip(label: String, selected: Boolean, modifier: Modifier = Mo
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
-        color = if (selected) colors.accentSoft else colors.glassRaised,
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) colors.accent else colors.glassBorder),
+        color = if (selected) colors.accentSoft else colors.raised,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) colors.accent else colors.border),
     ) {
         Text(label, modifier = Modifier.padding(vertical = 13.dp, horizontal = 10.dp), color = if (selected) colors.accent else colors.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }

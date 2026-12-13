@@ -1,5 +1,7 @@
 package com.legendclub.barberia.feature.client
 
+import com.legendclub.barberia.ui.components.clubGlassContainerBorder
+import com.legendclub.barberia.ui.components.clubGlassContainerColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -125,7 +127,7 @@ fun ClientNotificationsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA
 
     fun markRead(item: ClientNotification) {
         if (item.readAt != null || userId.isBlank() || busyId.isNotBlank()) return
-        busyId = item.id
+        busyId = "read:${item.id}"
         scope.launch {
             try {
                 supabase.from("notifications").update(MarkNotificationRead(Instant.now().toString())) {
@@ -165,7 +167,7 @@ fun ClientNotificationsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA
 
     fun deleteOne(item: ClientNotification) {
         if (userId.isBlank() || busyId.isNotBlank()) return
-        busyId = item.id
+        busyId = "delete:${item.id}"
         scope.launch {
             try {
                 supabase.from("notifications").delete {
@@ -188,7 +190,6 @@ fun ClientNotificationsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA
         if (userId.isBlank() || busyId.isNotBlank()) return
         val idsToDelete = selectedIds.toSet()
         val deletingEverything = deleteEverything
-        confirmDelete = false
         busyId = "delete"
         scope.launch {
             try {
@@ -200,14 +201,15 @@ fun ClientNotificationsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA
                 }
                 notifications = if (deletingEverything) emptyList() else notifications.filterNot { it.id in idsToDelete }
                 selectedIds = emptySet()
+                confirmDelete = false
                 message = if (deletingEverything) "Se eliminaron todas tus notificaciones." else "Se eliminaron ${idsToDelete.size} avisos."
                 isError = false
+                deleteEverything = false
             } catch (reason: Exception) {
                 message = reason.message ?: "No se pudieron eliminar las notificaciones."
                 isError = true
             } finally {
                 busyId = ""
-                deleteEverything = false
             }
         }
     }
@@ -219,13 +221,19 @@ fun ClientNotificationsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA
             verticalArrangement = Arrangement.spacedBy(13.dp),
         ) {
             item { AppBackButton(onBack) }
-            item { ClubCascadeItem { PageHeading("CENTRO DE AVISOS", "Notificaciones") } }
-            if (message.isNotBlank()) item { InlineNotice(message, success = !isError) }
+            item { PageHeading("CENTRO DE AVISOS", "Notificaciones") }
+            if (message.isNotBlank()) item {
+                InlineNotice(
+                    message,
+                    success = !isError,
+                    dismissAfterMillis = if (isError) 5_000 else 2_000,
+                    onDismiss = { message = "" },
+                )
+            }
             if (loading && notifications.isEmpty()) item { InlineNotice("Cargando tus avisos…", success = true) }
             if (!loading || notifications.isNotEmpty()) {
                 item {
-                    ClubCascadeItem {
-                        GlassCard {
+                    GlassCard {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                 Icon(Icons.Default.Notifications, null, tint = colors.accent)
                                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -256,7 +264,10 @@ fun ClientNotificationsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA
                                             enabled = busyId.isBlank(),
                                         ) { Text("Eliminar ${selectedIds.size}", color = colors.accent, fontSize = 10.sp, maxLines = 1) }
                                     } else {
-                                        TextButton(modifier = Modifier.weight(1f), onClick = ::markAllRead, enabled = busyId.isBlank()) { Text("Marcar leídas", fontSize = 10.sp, maxLines = 1) }
+                                        TextButton(modifier = Modifier.weight(1f), onClick = ::markAllRead, enabled = busyId.isBlank()) {
+                                            if (busyId == "mark-all") androidx.compose.material3.CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                                            else Text("Marcar leídas", fontSize = 10.sp, maxLines = 1)
+                                        }
                                         TextButton(
                                             modifier = Modifier.weight(1f),
                                             onClick = { selectedIds = notifications.mapTo(mutableSetOf()) { it.id } },
@@ -285,12 +296,14 @@ fun ClientNotificationsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA
                                                     selectedIds = if (selected) selectedIds - item.id else selectedIds + item.id
                                                 },
                                             ),
-                                            shape = RoundedCornerShape(14.dp),
-                                            color = if (selected || unread) colors.accentSoft else colors.glassRaised,
-                                            border = androidx.compose.foundation.BorderStroke(
+                                            shape = RoundedCornerShape(15.dp),
+                                            color = clubGlassContainerColor(colors.glassSurface),
+                                            border = clubGlassContainerBorder(androidx.compose.foundation.BorderStroke(
                                                 1.dp,
-                                                if (selected) colors.accent.copy(alpha = 0.78f) else colors.glassBorder,
-                                            ),
+                                                if (selected) colors.accent.copy(alpha = 0.78f)
+                                                else if (unread) colors.accent.copy(alpha = 0.48f)
+                                                else colors.glassBorder,
+                                            )),
                                         ) {
                                             Row(
                                                 Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
@@ -320,10 +333,12 @@ fun ClientNotificationsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA
                                                     }
                                                 } else {
                                                     if (unread) IconButton(enabled = busyId.isBlank(), onClick = { markRead(item) }) {
-                                                        Icon(Icons.Default.MarkEmailRead, contentDescription = "Marcar como leído", tint = colors.accent)
+                                                        if (busyId == "read:${item.id}") androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                                        else Icon(Icons.Default.MarkEmailRead, contentDescription = "Marcar como leído", tint = colors.accent)
                                                     }
                                                     IconButton(enabled = busyId.isBlank(), onClick = { deleteOne(item) }) {
-                                                        Icon(Icons.Default.DeleteOutline, contentDescription = "Eliminar aviso", tint = colors.muted)
+                                                        if (busyId == "delete:${item.id}") androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                                        else Icon(Icons.Default.DeleteOutline, contentDescription = "Eliminar aviso", tint = colors.muted)
                                                     }
                                                 }
                                             }
@@ -334,7 +349,6 @@ fun ClientNotificationsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA
                                 Text("No tienes avisos. Cuando haya novedades, aparecerán aquí.", color = colors.muted, fontSize = 12.sp)
                             }
                             if (isError) ClubButton("Reintentar", secondary = true, onClick = { refreshKey++ })
-                        }
                     }
                 }
             }
@@ -342,7 +356,7 @@ fun ClientNotificationsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA
     }
 
     if (confirmDelete) LiquidGlassAlertDialog(
-        onDismissRequest = { confirmDelete = false },
+        onDismissRequest = { if (busyId.isBlank()) confirmDelete = false },
         title = { Text(if (deleteEverything) "Eliminar todas" else "Eliminar avisos seleccionados") },
         text = {
             Text(
@@ -350,8 +364,13 @@ fun ClientNotificationsScreen(onBack: () -> Unit, accountLabel: String = "CUENTA
                 else "Se eliminarán ${selectedIds.size} avisos y no se podrán recuperar.",
             )
         },
-        confirmButton = { TextButton(onClick = ::deleteConfirmed) { Text("Eliminar") } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancelar") } },
+        confirmButton = {
+            TextButton(enabled = busyId.isBlank(), onClick = ::deleteConfirmed) {
+                if (busyId == "delete") androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                else Text("Eliminar")
+            }
+        },
+        dismissButton = { TextButton(enabled = busyId.isBlank(), onClick = { confirmDelete = false }) { Text("Cancelar") } },
     )
 }
 

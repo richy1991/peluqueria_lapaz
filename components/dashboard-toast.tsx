@@ -31,7 +31,7 @@ export function DashboardToastHost() {
 export function DashboardToast({ toast, onClose }: { toast: DashboardToastData | null; onClose: () => void }) {
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(onClose, toast.type === "error" ? 7000 : 4500);
+    const timer = window.setTimeout(onClose, toast.type === "error" ? 5000 : 2000);
     return () => window.clearTimeout(timer);
   }, [onClose, toast]);
 

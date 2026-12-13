@@ -203,7 +203,14 @@ fun ClientNotificationSettingsScreen(onBack: () -> Unit, accountLabel: String = 
         ) {
             item { AppBackButton(onBack) }
             item { PageHeading(accountLabel, "Configuración de avisos") }
-            if (message.isNotBlank()) item { InlineNotice(message, success = !messageIsError) }
+            if (message.isNotBlank()) item {
+                InlineNotice(
+                    message,
+                    success = !messageIsError,
+                    dismissAfterMillis = if (messageIsError) 5_000 else 2_000,
+                    onDismiss = { message = "" },
+                )
+            }
             if (loading) item { InlineNotice("Cargando tus preferencias…", success = true) }
             item {
                 GlassCard {

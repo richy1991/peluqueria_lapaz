@@ -1,5 +1,6 @@
 package com.legendclub.barberia.feature.support
 
+import com.legendclub.barberia.ui.components.clubGlassContainerColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -33,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -241,7 +244,7 @@ fun SupportChatScreen(role: String, onBack: () -> Unit, onNavigate: (String) -> 
                         LazyColumn(
                             state = messageListState,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 430.dp)
-                                .background(colors.raised, RoundedCornerShape(14.dp)).padding(10.dp),
+                                .background(clubGlassContainerColor(colors.raised), RoundedCornerShape(14.dp)).padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             items(messages, key = { it.id }) { message ->
@@ -250,7 +253,7 @@ fun SupportChatScreen(role: String, onBack: () -> Unit, onNavigate: (String) -> 
                                     Surface(
                                         modifier = Modifier.fillMaxWidth(0.88f),
                                         shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp, bottomEnd = if (mine) 4.dp else 14.dp, bottomStart = if (mine) 14.dp else 4.dp),
-                                        color = if (mine) colors.glassBorder else colors.glassRaised,
+                                        color = Color.Transparent,
                                     ) {
                                         Column(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                             Text(if (mine) "Tú" else "LEGEND CLUB", color = colors.accent, fontSize = 9.sp, fontWeight = FontWeight.Black)
@@ -287,7 +290,8 @@ fun SupportChatScreen(role: String, onBack: () -> Unit, onNavigate: (String) -> 
                                 keyboardActions = KeyboardActions(onSend = { send() }),
                             )
                             IconButton(enabled = draft.isNotBlank() && !busy, onClick = ::send) {
-                                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Enviar mensaje", tint = colors.accent)
+                                if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                else Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Enviar mensaje", tint = colors.accent)
                             }
                         }
                     }

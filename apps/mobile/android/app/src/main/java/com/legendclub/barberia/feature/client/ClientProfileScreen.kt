@@ -37,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -158,8 +159,8 @@ fun ClientProfileScreen(
                             androidx.compose.material3.Surface(
                                 modifier = Modifier.size(96.dp),
                                 shape = CircleShape,
-                                color = colors.glassRaised,
-                                border = BorderStroke(1.dp, colors.glassBorder),
+                                color = Color.Transparent,
+                                border = BorderStroke(1.dp, colors.border),
                                 shadowElevation = 0.dp,
                             ) {
                                 AsyncImage(
@@ -172,8 +173,8 @@ fun ClientProfileScreen(
                             androidx.compose.material3.Surface(
                                 modifier = Modifier.size(96.dp),
                                 shape = CircleShape,
-                                color = colors.glassRaised,
-                                border = BorderStroke(1.dp, colors.glassBorder),
+                                color = Color.Transparent,
+                                border = BorderStroke(1.dp, colors.border),
                                 shadowElevation = 0.dp,
                             ) {
                                 Text(initials, color = colors.text, fontSize = 28.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 27.dp))
@@ -270,8 +271,8 @@ private fun AppearancePreferenceControl(appearance: String, onAppearanceChange: 
                 onClick = { onAppearanceChange(value) },
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(11.dp),
-                color = if (appearance == value) colors.accentSoft else colors.glassRaised,
-                border = BorderStroke(1.dp, if (appearance == value) colors.accent else colors.glassBorder),
+                color = if (appearance == value) colors.accentSoft else colors.raised,
+                border = BorderStroke(1.dp, if (appearance == value) colors.accent else colors.border),
             ) { Text(label, Modifier.padding(vertical = 12.dp).fillMaxWidth(), color = if (appearance == value) colors.accent else colors.muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
         }
     }

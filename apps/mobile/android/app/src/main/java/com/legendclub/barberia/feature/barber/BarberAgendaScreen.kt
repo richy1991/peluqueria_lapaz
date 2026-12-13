@@ -1,5 +1,6 @@
 package com.legendclub.barberia.feature.barber
 
+import com.legendclub.barberia.ui.components.clubGlassContainerColor
 import android.os.Build
 import android.content.Intent
 import android.net.Uri
@@ -190,8 +191,19 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
     var notificationRefreshKey by rememberSaveable(userId) { mutableStateOf(0) }
     var busyAppointment by rememberSaveable { mutableStateOf("") }
     var actionError by rememberSaveable { mutableStateOf("") }
+    var actionMessage by rememberSaveable { mutableStateOf("") }
     var noShowAppointment by remember { mutableStateOf<BarberAppointment?>(null) }
     var checkoutAppointment by remember { mutableStateOf<BarberAppointment?>(null) }
+
+    fun setAppointmentStatusLocally(appointmentId: String, status: String) {
+        val updated = data?.copy(
+            appointments = data!!.appointments.map { appointment ->
+                if (appointment.id == appointmentId) appointment.copy(status = status) else appointment
+            },
+        ) ?: return
+        data = updated
+        scope.launch { runCatching { ScreenSnapshotCache.write(context, snapshotKey, updated, BarberAgendaData.serializer()) } }
+    }
 
     LaunchedEffect(userId, refreshKey) {
         error = ""
@@ -318,6 +330,9 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
                 }
                 if (error.isNotBlank()) item { InlineNotice(error) }
                 if (actionError.isNotBlank()) item { InlineNotice(actionError) }
+                if (actionMessage.isNotBlank()) item {
+                    InlineNotice(actionMessage, success = true, glass = true, dismissAfterMillis = 2_000, onDismiss = { actionMessage = "" })
+                }
                 if (loading && data == null) item { InlineNotice("Sincronizando tu agenda…", success = true) }
                 if (data != null) {
                     item {
@@ -338,12 +353,12 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
                                     modifier = Modifier.width(50.dp),
                                     shape = RoundedCornerShape(15.dp),
                                     color = if (selected) colors.accent else colors.surface,
-                                    border = BorderStroke(1.dp, if (selected) colors.accent else colors.glassBorder),
+                                    border = BorderStroke(1.dp, if (selected) colors.accent else colors.border),
                                 ) {
                                     Column(Modifier.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text(day.weekday.uppercase(), color = if (selected) colors.accentForeground else colors.muted, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
                                         Text(day.dayNumber, color = if (selected) colors.accentForeground else colors.text, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                                        Surface(shape = CircleShape, color = if (selected) colors.accentForeground else colors.glassRaised) {
+                                        Surface(shape = CircleShape, color = Color.Transparent) {
                                             Text(day.appointments.size.toString(), modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp), color = if (selected) colors.accent else colors.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
@@ -371,11 +386,16 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
                                     onStart = {
                                         busyAppointment = appointment.id
                                         actionError = ""
+                                        actionMessage = ""
                                         scope.launch {
                                             try {
                                                 SupabaseClientProvider.client.postgrest.rpc("update_assigned_appointment", UpdateAssignedAppointment(appointment.id, "in_progress"))
+                                                setAppointmentStatusLocally(appointment.id, "in_progress")
+                                                actionMessage = "Atención iniciada."
                                                 refreshKey++
-                                            } catch (reason: Exception) { actionError = reason.message ?: "No se pudo actualizar la cita." }
+                                            } catch (reason: Exception) {
+                                                actionError = reason.message ?: "No se pudo actualizar la cita."
+                                            }
                                             finally { busyAppointment = "" }
                                         }
                                     },
@@ -398,23 +418,32 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
 
     noShowAppointment?.let { appointment ->
         LiquidGlassAlertDialog(
-            onDismissRequest = { noShowAppointment = null },
+            onDismissRequest = { if (busyAppointment != appointment.id) noShowAppointment = null },
             title = { Text("Marcar inasistencia") },
             text = { Text("¿Confirmas que el cliente no asistió?") },
             confirmButton = {
                 TextButton(enabled = busyAppointment.isBlank(), onClick = {
-                    noShowAppointment = null
                     busyAppointment = appointment.id
+                    actionError = ""
+                    actionMessage = ""
                     scope.launch {
                         try {
                             SupabaseClientProvider.client.postgrest.rpc("update_assigned_appointment", UpdateAssignedAppointment(appointment.id, "no_show"))
+                            setAppointmentStatusLocally(appointment.id, "no_show")
+                            actionMessage = "Inasistencia registrada."
+                            noShowAppointment = null
                             refreshKey++
-                        } catch (reason: Exception) { actionError = reason.message ?: "No se pudo actualizar la cita." }
+                        } catch (reason: Exception) {
+                            actionError = reason.message ?: "No se pudo actualizar la cita."
+                        }
                         finally { busyAppointment = "" }
                     }
-                }) { Text("Confirmar") }
+                }) {
+                    if (busyAppointment == appointment.id) androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    else Text("Confirmar inasistencia")
+                }
             },
-            dismissButton = { TextButton(onClick = { noShowAppointment = null }) { Text("Volver") } },
+            dismissButton = { TextButton(enabled = busyAppointment != appointment.id, onClick = { noShowAppointment = null }) { Text("Volver") } },
         )
     }
 
@@ -425,10 +454,11 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
             services = currentData.services,
             products = currentData.products,
             enabled = busyAppointment.isBlank(),
-            onDismiss = { checkoutAppointment = null },
+            onDismiss = { if (busyAppointment != appointment.id) checkoutAppointment = null },
             onSubmit = { actualService, extraChargeAmount, extraChargeDescription, product, quantity, note ->
-                checkoutAppointment = null
                 busyAppointment = appointment.id
+                actionError = ""
+                actionMessage = ""
                 scope.launch {
                     try {
                         SupabaseClientProvider.client.postgrest.rpc(
@@ -443,8 +473,13 @@ fun BarberAgendaScreen(onNavigate: (String) -> Unit) {
                                 extraChargeDescription,
                             ),
                         )
+                        setAppointmentStatusLocally(appointment.id, "pending_payment")
+                        actionMessage = "Atención enviada a caja."
+                        checkoutAppointment = null
                         refreshKey++
-                    } catch (reason: Exception) { actionError = reason.message ?: "No se pudo enviar la atención a caja." }
+                    } catch (reason: Exception) {
+                        actionError = reason.message ?: "No se pudo enviar la atención a caja."
+                    }
                     finally { busyAppointment = "" }
                 }
             },
@@ -478,7 +513,7 @@ private fun BarberAppointmentCard(
     val start = formatBusinessTime(appointment.startsAt, timezone)
     val end = formatBusinessTime(appointment.endsAt, timezone)
     Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Surface(shape = RoundedCornerShape(9.dp), color = colors.glassRaised) {
+        Surface(shape = RoundedCornerShape(9.dp), color = Color.Transparent) {
             Text("$start – $end", modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = colors.accent, fontSize = 11.sp, fontWeight = FontWeight.Black)
         }
         Text(
@@ -622,10 +657,13 @@ private fun CheckoutAppointmentDialog(
                     quantity.toIntOrNull()?.coerceIn(1, 20) ?: 1,
                     note.trim().ifBlank { null },
                 )
-            }) { Text("Confirmar y enviar") }
+            }) {
+                if (!enabled) androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                else Text("Confirmar y enviar")
+            }
         },
         dismissButton = { TextButton(enabled = enabled, onClick = onDismiss) { Text("Volver") } },
-        containerColor = colors.glassSurface,
+        containerColor = clubGlassContainerColor(colors.glassSurface),
         titleContentColor = colors.text,
         textContentColor = colors.muted,
     )
@@ -672,7 +710,7 @@ private fun AgendaProductPickerDialog(
         Surface(
             modifier = Modifier.fillMaxSize().padding(8.dp),
             shape = RoundedCornerShape(24.dp),
-            color = colors.glassSurface.copy(alpha = 0.94f),
+            color = clubGlassContainerColor(colors.glassSurface),
             border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.32f)),
             shadowElevation = 18.dp,
         ) {
@@ -733,8 +771,8 @@ private fun AgendaProductPickerDialog(
                                         .heightIn(min = 112.dp)
                                         .semantics { this.selected = isSelected },
                                     shape = RoundedCornerShape(16.dp),
-                                    color = if (isSelected) colors.accentSoft else colors.glassRaised,
-                                    border = BorderStroke(1.dp, if (isSelected) colors.accent else colors.glassBorder),
+                                    color = if (isSelected) colors.accentSoft else colors.raised,
+                                    border = BorderStroke(1.dp, if (isSelected) colors.accent else colors.border),
                                 ) {
                                     Column(
                                         Modifier.fillMaxWidth().padding(14.dp),
@@ -763,7 +801,7 @@ private fun AgendaProductPickerDialog(
                     if (product != null) {
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = colors.glassRaised,
+                            color = Color.Transparent,
                             border = BorderStroke(1.dp, colors.glassBorder),
                         ) {
                             Row(
@@ -826,7 +864,7 @@ private fun AgendaChoiceField(
     var expanded by remember(label) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(label, color = colors.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        Surface(onClick = { expanded = true }, shape = RoundedCornerShape(10.dp), color = colors.glassRaised, border = BorderStroke(1.dp, colors.glassBorder)) {
+        Surface(onClick = { expanded = true }, shape = RoundedCornerShape(10.dp), color = colors.raised, border = BorderStroke(1.dp, colors.border)) {
             Text(options.firstOrNull { it.first == value }?.second ?: emptyLabel ?: "Selecciona", modifier = Modifier.fillMaxWidth().padding(11.dp), color = colors.text, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (expanded) LiquidGlassAlertDialog(

@@ -54,12 +54,12 @@
   height: 36px;
   color: var(--account-accent);
   border-radius: 9px;
-  background: var(--account-tint);
+  background: transparent;
 }
-[data-ui-surface="client"] .client-account-status { margin-left: auto; padding: 5px 8px; color: var(--account-accent); border: 1px solid var(--account-line); border-radius: 999px; background: var(--account-inner); font-size: 11px; font-weight: 700; }
+[data-ui-surface="client"] .client-account-status { margin-left: auto; padding: 5px 8px; color: var(--account-accent); border: 1px solid var(--account-line); border-radius: 999px; background: transparent; font-size: 11px; font-weight: 700; }
 [data-ui-surface="client"] .client-account-status[data-status="confirmed"] { color: var(--account-success); border-color: color-mix(in srgb, var(--account-success) 36%, transparent); }
 [data-ui-surface="client"] .client-account-appointment-info { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; margin-top: 19px; }
-[data-ui-surface="client"] .client-account-date { width: 65px; min-height: 69px; display: grid; place-content: center; justify-items: center; gap: 1px; color: var(--account-accent); border: 1px solid var(--account-line); border-radius: 12px; background: var(--account-inner); }
+[data-ui-surface="client"] .client-account-date { width: 65px; min-height: 69px; display: grid; place-content: center; justify-items: center; gap: 1px; color: var(--account-accent); border: 1px solid var(--account-line); border-radius: 12px; background: transparent; }
 [data-ui-surface="client"] .client-account-date > strong { color: var(--account-text); font: 750 30px/1 var(--sans); }
 [data-ui-surface="client"] .client-account-date > span { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
 [data-ui-surface="client"] .client-account-appointment-info h3 { margin: 0 0 6px; color: var(--account-text); font-size: clamp(18px, 2.4vw, 25px); line-height: 1.1; overflow-wrap: anywhere; }

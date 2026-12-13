@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,7 +62,7 @@ fun LiquidGlassAlertDialog(
         Surface(
             modifier = modifier.fillMaxWidth(),
             shape = shape,
-            color = containerColor.copy(alpha = 0.92f),
+            color = containerColor,
             contentColor = textContentColor,
             border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.32f)),
             tonalElevation = tonalElevation,
@@ -79,39 +80,41 @@ fun LiquidGlassAlertDialog(
                             ),
                         ),
                 )
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    if (icon != null || title != null) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (icon != null) androidx.compose.runtime.CompositionLocalProvider(
-                                androidx.compose.material3.LocalContentColor provides iconContentColor,
-                            ) { icon() }
-                            if (title != null) androidx.compose.runtime.CompositionLocalProvider(
-                                androidx.compose.material3.LocalContentColor provides titleContentColor,
+                CompositionLocalProvider(LocalClubGlassDepth provides 1) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        if (icon != null || title != null) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Box(Modifier.weight(1f)) { title() }
+                                if (icon != null) androidx.compose.runtime.CompositionLocalProvider(
+                                    androidx.compose.material3.LocalContentColor provides iconContentColor,
+                                ) { icon() }
+                                if (title != null) androidx.compose.runtime.CompositionLocalProvider(
+                                    androidx.compose.material3.LocalContentColor provides titleContentColor,
+                                ) {
+                                    Box(Modifier.weight(1f)) { title() }
+                                }
                             }
                         }
-                    }
-                    if (text != null) androidx.compose.runtime.CompositionLocalProvider(
-                        androidx.compose.material3.LocalContentColor provides textContentColor,
-                    ) { text() }
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (dismissButton != null) {
-                            dismissButton()
-                            Spacer(Modifier.width(8.dp))
+                        if (text != null) androidx.compose.runtime.CompositionLocalProvider(
+                            androidx.compose.material3.LocalContentColor provides textContentColor,
+                        ) { text() }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (dismissButton != null) {
+                                dismissButton()
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            confirmButton()
                         }
-                        confirmButton()
                     }
                 }
             }

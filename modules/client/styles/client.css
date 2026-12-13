@@ -152,7 +152,7 @@
 [data-ui-surface="client"] .panel-theme .panel-client-shell .client-work-card { border-radius: 16px; }
 
 [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-list article { border-color: var(--lc-border); }
-[data-ui-surface="client"] .panel-theme .panel-client-shell :is(input, select, textarea) { color: var(--lc-text); border-color: var(--lc-border); border-radius: 8px; background: var(--lc-glass-raised); }
+[data-ui-surface="client"] .panel-theme .panel-client-shell :is(input, select, textarea) { color: var(--lc-text); border-color: var(--lc-border); border-radius: 8px; background: transparent; }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .points-positive { color: var(--lc-success); }
 [data-ui-surface="client"] .panel-theme .panel-client-shell .points-negative, [data-ui-surface="client"] .panel-theme .panel-client-shell .portal-error { color: var(--lc-danger); }
 

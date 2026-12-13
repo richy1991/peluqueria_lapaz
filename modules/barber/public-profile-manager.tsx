@@ -2,13 +2,14 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import Image from "next/image";
-import { Camera, ImagePlus, Link2, UserRoundPen } from "lucide-react";
+import { Camera, ImagePlus, Link2, LoaderCircle, UserRoundPen } from "lucide-react";
 import { DashboardModal } from "@/components/dashboard-modal";
 import { clearFormErrors, reportFormError } from "@/lib/form-feedback";
 import { dispatchDashboardError, dispatchDashboardSuccess } from "@/lib/form-feedback";
 import { IMAGE_INPUT_ACCEPT, uploadOptimizedImage } from "@/lib/image-upload";
 import { publicMediaUrl } from "@/lib/public-media";
 import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
 
 type BarberProfile = {
   id: string;
@@ -36,6 +37,7 @@ async function uploadBarberImage(file: File, userId: string, folder: "profile" |
 }
 
 export function PublicProfileManager({ userId, profile, gallery, view, timezone }: { userId: string; profile: BarberProfile; gallery: GalleryItem[]; view: "profile" | "gallery"; timezone: string }) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const photoUrl = useMemo(() => publicMediaUrl(profile.photo_path), [profile.photo_path]);
 
@@ -64,6 +66,7 @@ export function PublicProfileManager({ userId, profile, gallery, view, timezone 
       });
       if (error) throw error;
       dispatchDashboardSuccess("Tu perfil público se actualizó correctamente.");
+      router.refresh();
     } catch (reason) {
       if (uploadedPath) await createClient().storage.from("public-media").remove([uploadedPath]).catch(() => undefined);
       fail(form, reason);
@@ -95,6 +98,7 @@ export function PublicProfileManager({ userId, profile, gallery, view, timezone 
       if (error) throw error;
       form.reset();
       dispatchDashboardSuccess("La imagen se publicó en la galería.");
+      router.refresh();
     } catch (reason) {
       if (uploadedPaths.length) await createClient().storage.from("public-media").remove(uploadedPaths).catch(() => undefined);
       fail(form, reason, reason instanceof Error && reason.message.includes("imagen") ? "images" : undefined);
@@ -113,7 +117,7 @@ export function PublicProfileManager({ userId, profile, gallery, view, timezone 
           <label>Fotografía<input name="image" type="file" accept={IMAGE_INPUT_ACCEPT} /></label>
           <label className="wide">Especialidades separadas por coma<input name="specialties" defaultValue={profile.specialties?.join(", ") ?? ""} /></label>
           <label className="wide">Presentación<textarea name="biography" defaultValue={profile.bio ?? ""} maxLength={500} /></label>
-          <button type="submit" className="button button-dark wide" disabled={busy}>{busy ? "Guardando…" : "Guardar perfil"}</button>
+          <button type="submit" className="button button-dark wide" disabled={busy} aria-busy={busy}>{busy && <LoaderCircle className="dashboard-action-spinner" />} {busy ? "Guardando…" : "Guardar perfil"}</button>
         </form>
       </DashboardModal>
     </div>}
@@ -128,7 +132,7 @@ export function PublicProfileManager({ userId, profile, gallery, view, timezone 
           <label>Enlace de la fuente <span aria-hidden="true"><Link2 size={12} /></span><input name="source_url" type="url" placeholder="https://…" /></label>
           <label className="wide">Descripción<textarea name="description" maxLength={500} /></label>
           <label className="check-label wide"><input type="checkbox" name="client_consent" /> Tengo autorización del cliente si es un trabajo propio.</label>
-          <button type="submit" className="button button-dark wide" disabled={busy}>{busy ? "Publicando…" : "Publicar imagen"}</button>
+          <button type="submit" className="button button-dark wide" disabled={busy} aria-busy={busy}>{busy && <LoaderCircle className="dashboard-action-spinner" />} {busy ? "Publicando…" : "Publicar imagen"}</button>
         </form>
       </DashboardModal>
       <div className="barber-gallery-list">{gallery.length ? gallery.map((item) => {

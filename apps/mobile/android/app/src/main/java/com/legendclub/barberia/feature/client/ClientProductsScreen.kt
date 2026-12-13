@@ -1,5 +1,6 @@
 package com.legendclub.barberia.feature.client
 
+import com.legendclub.barberia.ui.components.clubGlassContainerColor
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -321,7 +322,7 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item { PageHeading("CATÁLOGO", "Productos", "Revisa fotos, presentación, existencias y precios. Aparta artículos durante 24 horas.") }
-                if (message.isNotBlank()) item { InlineNotice(message, success = true) }
+                if (message.isNotBlank()) item { InlineNotice(message, success = true, glass = true, dismissAfterMillis = 2_000, onDismiss = { message = "" }) }
                 else if (error.isNotBlank()) item { InlineNotice(error) }
                 else if (loading && !queryLoaded) item { InlineNotice("Cargando catálogo…", success = true) }
                 item {
@@ -329,11 +330,11 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
                         onClick = { cartVisible = true; selectedProduct = null },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        color = colors.surface,
-                        border = BorderStroke(1.dp, colors.glassBorder),
+                        color = colors.raised,
+                        border = BorderStroke(1.dp, colors.border),
                     ) {
                         Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                            Surface(Modifier.size(42.dp), shape = RoundedCornerShape(13.dp), color = colors.glassRaised) {
+                            Surface(Modifier.size(42.dp), shape = RoundedCornerShape(13.dp), color = Color.Transparent) {
                                 Icon(Icons.Default.ShoppingCart, null, tint = colors.accent, modifier = Modifier.padding(10.dp))
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -363,8 +364,8 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
                             Surface(
                                 onClick = { category = item },
                                 shape = RoundedCornerShape(20.dp),
-                                color = if (selected) colors.accentSoft else colors.glassRaised,
-                                border = BorderStroke(1.dp, if (selected) colors.accent else colors.glassBorder),
+                                color = if (selected) colors.accentSoft else colors.raised,
+                                border = BorderStroke(1.dp, if (selected) colors.accent else colors.border),
                             ) { Text(item, Modifier.padding(horizontal = 13.dp, vertical = 9.dp), color = if (selected) colors.accent else colors.muted, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
                         }
                     }
@@ -409,7 +410,7 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
             modifier = Modifier.border(BorderStroke(0.8.dp, Color.White.copy(alpha = 0.3f)), sheetShape),
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             shape = sheetShape,
-            containerColor = colors.glassSurface.copy(alpha = 0.92f),
+            containerColor = clubGlassContainerColor(colors.glassSurface),
             scrimColor = Color.Black.copy(alpha = 0.54f),
             tonalElevation = 0.dp,
         ) {
@@ -425,7 +426,7 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
                 BoxWithProductImage(imageUrl, product.name, colors.raised)
                 if (images.size > 1) {
                     Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                        IconButton(onClick = { imageIndex = (imageIndex - 1 + images.size) % images.size }) { Icon(Icons.Default.ChevronRight, "Foto anterior", tint = colors.text, modifier = Modifier.background(colors.glassRaised).size(34.dp)) }
+                        IconButton(onClick = { imageIndex = (imageIndex - 1 + images.size) % images.size }) { Icon(Icons.Default.ChevronRight, "Foto anterior", tint = colors.text, modifier = Modifier.background(colors.raised, RoundedCornerShape(8.dp)).size(34.dp)) }
                         Text("${activeImage + 1}/${images.size}", modifier = Modifier.padding(horizontal = 13.dp, vertical = 12.dp), color = colors.muted, fontSize = 10.sp)
                         IconButton(onClick = { imageIndex = (imageIndex + 1) % images.size }) { Icon(Icons.Default.ChevronRight, "Foto siguiente", tint = colors.text) }
                     }
@@ -452,7 +453,7 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
             modifier = Modifier.border(BorderStroke(0.8.dp, Color.White.copy(alpha = 0.3f)), sheetShape),
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             shape = sheetShape,
-            containerColor = colors.glassSurface.copy(alpha = 0.92f),
+            containerColor = clubGlassContainerColor(colors.glassSurface),
             scrimColor = Color.Black.copy(alpha = 0.54f),
             tonalElevation = 0.dp,
         ) {
@@ -467,7 +468,7 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
                         IconButton(onClick = { cartVisible = false }) { Icon(Icons.Default.Close, "Cerrar carrito", tint = colors.text) }
                     }
                 }
-                if (message.isNotBlank()) item { InlineNotice(message, success = true) }
+                if (message.isNotBlank()) item { InlineNotice(message, success = true, glass = true, dismissAfterMillis = 2_000, onDismiss = { message = "" }) }
                 if (error.isNotBlank()) item { InlineNotice(error) }
                 if (cartItems.isEmpty()) item {
                     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -519,8 +520,13 @@ fun ClientProductsScreen(onNavigate: (String) -> Unit) {
             onDismissRequest = { if (busyId.isBlank()) reservationToCancel = null },
             title = { Text("Cancelar apartado") },
             text = { Text("¿Cancelar el apartado de ${reservation.products?.name ?: "este producto"}?") },
-            confirmButton = { TextButton(enabled = busyId.isBlank(), onClick = { cancelReservation(reservation) }) { Text("Cancelar apartado") } },
-            dismissButton = { TextButton(onClick = { reservationToCancel = null }) { Text("Volver") } },
+            confirmButton = {
+                TextButton(enabled = busyId.isBlank(), onClick = { cancelReservation(reservation) }) {
+                    if (busyId == reservation.id) androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    else Text("Cancelar apartado")
+                }
+            },
+            dismissButton = { TextButton(enabled = busyId.isBlank(), onClick = { reservationToCancel = null }) { Text("Volver") } },
         )
     }
 }
@@ -533,7 +539,7 @@ private fun ProductTile(product: CatalogProduct, modifier: Modifier = Modifier, 
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(15.dp),
-        color = colors.surface,
+        color = clubGlassContainerColor(colors.glassSurface),
         border = BorderStroke(1.dp, colors.glassBorder),
     ) {
         Column(Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -587,7 +593,7 @@ private fun CartProductLine(
             Text(product.name, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text("${money(product.price)} · ${product.stock} disponibles", color = colors.muted, fontSize = 10.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = RoundedCornerShape(10.dp), color = colors.glassRaised, border = BorderStroke(1.dp, colors.glassBorder)) {
+                Surface(shape = RoundedCornerShape(10.dp), color = colors.raised, border = BorderStroke(1.dp, colors.border)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { onChange(quantity - 1) }, enabled = quantity > 1) { Icon(Icons.Default.Remove, "Restar una unidad", modifier = Modifier.size(16.dp), tint = colors.text) }
                         Text(quantity.toString(), color = colors.text, fontSize = 12.sp, fontWeight = FontWeight.Black)
@@ -599,7 +605,7 @@ private fun CartProductLine(
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = onRemove) { Icon(Icons.Default.DeleteOutline, null, modifier = Modifier.size(16.dp), tint = colors.muted); Text("Quitar", color = colors.muted, fontSize = 10.sp) }
-                ClubButton("${if (busy) "Procesando…" else "Apartar"}", enabled = !busy, onClick = onReserve)
+                ClubButton("Apartar", loading = busy, onClick = onReserve)
             }
         }
     }
@@ -614,7 +620,10 @@ private fun ReservationLine(reservation: ProductReservation, busy: Boolean, onCa
             Text("${reservation.quantity} unidad(es) · ${money(reservation.priceSnapshot * reservation.quantity)}", color = colors.muted, fontSize = 10.sp)
             Text("Vence ${formatExpiration(reservation.expiresAt)}", color = colors.muted, fontSize = 10.sp)
         }
-        TextButton(enabled = !busy, onClick = onCancel) { Text(if (busy) "Cancelando…" else "Cancelar", color = colors.danger, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+        TextButton(enabled = !busy, onClick = onCancel) {
+            if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+            else Text("Cancelar", color = colors.danger, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }
 

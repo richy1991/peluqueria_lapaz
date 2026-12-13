@@ -36,6 +36,7 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -67,6 +68,8 @@ fun CompleteProfileScreen(onSaved: () -> Unit) {
     var loading by rememberSaveable { mutableStateOf(true) }
     var busy by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf("") }
+    var successMessage by rememberSaveable { mutableStateOf("") }
+    var saved by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(userId) {
         if (userId.isBlank()) {
@@ -88,6 +91,7 @@ fun CompleteProfileScreen(onSaved: () -> Unit) {
     }
 
     fun save() {
+        if (busy || saved) return
         val normalizedName = fullName.trim().replace(Regex("\\s+"), " ")
         val normalizedPhone = phone.filter(Char::isDigit)
         if (normalizedName.split(' ').filter(String::isNotBlank).size < 2) {
@@ -105,6 +109,7 @@ fun CompleteProfileScreen(onSaved: () -> Unit) {
         busy = true
         error = ""
         scope.launch {
+            var shouldContinue = false
             try {
                 client.from("profiles").update(
                     ContactProfileUpdate(
@@ -116,11 +121,17 @@ fun CompleteProfileScreen(onSaved: () -> Unit) {
                 ) {
                     filter { eq("id", userId) }
                 }
-                onSaved()
+                saved = true
+                successMessage = "Tu perfil se guardó correctamente."
+                shouldContinue = true
             } catch (reason: Exception) {
                 error = reason.message ?: "No pudimos guardar tu perfil. Inténtalo de nuevo."
             } finally {
                 busy = false
+            }
+            if (shouldContinue) {
+                delay(2_000)
+                onSaved()
             }
         }
     }
@@ -151,9 +162,10 @@ fun CompleteProfileScreen(onSaved: () -> Unit) {
                 )
                 Text("Solo lo usaremos para coordinar tus reservas.", color = colors.muted, fontSize = 11.sp)
                 if (error.isNotBlank()) InlineNotice(error)
+                if (successMessage.isNotBlank()) InlineNotice(successMessage, success = true, glass = true, dismissAfterMillis = 2_000, onDismiss = { successMessage = "" })
                 ClubButton(
-                    text = if (loading) "Cargando perfil" else "Guardar y continuar",
-                    enabled = !loading,
+                    text = when { loading -> "Cargando perfil"; saved -> "Guardado"; else -> "Guardar y continuar" },
+                    enabled = !loading && !saved,
                     loading = busy,
                     onClick = ::save,
                 )

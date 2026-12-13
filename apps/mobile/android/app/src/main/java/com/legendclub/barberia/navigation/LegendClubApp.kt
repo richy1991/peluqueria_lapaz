@@ -1,9 +1,13 @@
 package com.legendclub.barberia.navigation
 
+import android.Manifest
 import android.app.Activity
 import android.animation.ValueAnimator
+import android.content.pm.PackageManager
 import android.os.Build
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -44,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -88,6 +93,7 @@ import com.legendclub.barberia.feature.client.ClientHistoryScreen
 import com.legendclub.barberia.feature.client.ClientGalleryScreen
 import com.legendclub.barberia.feature.client.ClientNotificationsScreen
 import com.legendclub.barberia.feature.client.ClientNotificationSettingsScreen
+import com.legendclub.barberia.feature.client.createAccountNotificationChannel
 import com.legendclub.barberia.feature.client.AccountRealtimeListener
 import com.legendclub.barberia.feature.support.SupportChatScreen
 import com.legendclub.barberia.feature.barber.BarberAgendaScreen
@@ -242,6 +248,7 @@ private fun LegendClubAppContent(
     onAppearanceChange: (String) -> Unit,
     onStartupReady: (String) -> Unit,
 ) {
+    val context = LocalContext.current.applicationContext
     val navController = rememberNavController()
     val colors = LocalClubColors.current
     val currentEntry by navController.currentBackStackEntryAsState()
@@ -365,6 +372,25 @@ private fun LegendClubAppContent(
 
     val notificationUserId = (sessionStatus as? SessionStatus.Authenticated)?.session?.user?.id
     val accountUserId = notificationUserId.orEmpty()
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { /* The OS setting is reflected in the notification settings screen. */ }
+    LaunchedEffect(accountUserId, listenForAccountNotifications, startupReadyUserId) {
+        if (accountUserId.isBlank() || !listenForAccountNotifications || startupReadyUserId != accountUserId) return@LaunchedEffect
+
+        createAccountNotificationChannel(context)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@LaunchedEffect
+        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            AppPreferences.markNotificationPermissionPrompted(context)
+            return@LaunchedEffect
+        }
+        if (AppPreferences.hasPromptedNotificationPermission(context)) return@LaunchedEffect
+
+        // Save before opening Android's dialog so recomposition or returning from the
+        // permission sheet cannot ask again on every app start.
+        AppPreferences.markNotificationPermissionPrompted(context)
+        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
     LaunchedEffect(accountUserId, legalAcceptance.version, legalAcceptance.acceptedAt, legalAcceptance.userId) {
         if (accountUserId.isNotBlank() &&
             legalAcceptance.version == CURRENT_LEGAL_TERMS_VERSION &&
@@ -414,9 +440,11 @@ private fun LegendClubAppContent(
         Image(
             painter = painterResource(R.drawable.salon_header),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().blur(10.dp),
             contentScale = ContentScale.Crop,
-            alpha = 0.12f,
+        )
+        Box(
+            Modifier.fillMaxSize().background(colors.backdropOverlay),
         )
         CompositionLocalProvider(LocalClubCardCascadeController provides cascadeController) {
             NavHost(

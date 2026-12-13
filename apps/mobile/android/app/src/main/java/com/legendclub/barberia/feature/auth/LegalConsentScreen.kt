@@ -1,5 +1,6 @@
 package com.legendclub.barberia.feature.auth
 
+import com.legendclub.barberia.ui.components.clubGlassContainerColor
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -33,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -131,7 +133,7 @@ fun LegalConsentScreen(onContinue: (acceptedAt: String) -> Unit) {
                     .weight(1f)
                     .border(1.dp, colors.glassBorder, RoundedCornerShape(20.dp)),
                 shape = RoundedCornerShape(20.dp),
-                color = colors.glassSurface,
+                color = clubGlassContainerColor(colors.glassSurface),
             ) {
                 Column(
                     modifier = Modifier
@@ -158,8 +160,8 @@ fun LegalConsentScreen(onContinue: (acceptedAt: String) -> Unit) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(colors.glassSurface, RoundedCornerShape(14.dp))
-                    .border(1.dp, colors.glassBorder, RoundedCornerShape(14.dp))
+                        .background(Color.Transparent, RoundedCornerShape(14.dp))
+                    .border(1.dp, colors.border, RoundedCornerShape(14.dp))
                     .padding(horizontal = 9.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

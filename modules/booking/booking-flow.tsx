@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  LoaderCircle,
   Scissors,
   ShieldCheck,
   UserRound,
@@ -652,7 +653,7 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
                   {bookingError && <p className="booking-error">{bookingError}</p>}
                   {!clientMode && <div className="panel-actions booking-confirm-actions">
                     {backButton}
-                    <Button disabled={!selectedServices.length || !barber || !day || !time || phone.trim().replace(/\D/g, "").length < 7 || bookingLoading} className="button button-dark confirm-button" onClick={confirmAppointment}>{bookingLoading ? "Confirmando…" : "Confirmar reserva"} <CalendarCheck size={17} /></Button>
+                    <Button disabled={!selectedServices.length || !barber || !day || !time || phone.trim().replace(/\D/g, "").length < 7 || bookingLoading} aria-busy={bookingLoading} className="button button-dark confirm-button" onClick={confirmAppointment}>{bookingLoading ? <><LoaderCircle className="dashboard-action-spinner" /> Confirmando…</> : <>Confirmar reserva <CalendarCheck size={17} /></>}</Button>
                   </div>}
                 </div>
               )}
@@ -666,7 +667,7 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
           if (step === 1) { setBookingError(""); setStep(2); }
           else if (step === 3) nextFromSchedule();
           else void confirmAppointment();
-        }}>{bookingLoading ? "Confirmando…" : step === 4 ? "Confirmar cita" : "Confirmar"}</Button>
+        }} aria-busy={bookingLoading}>{bookingLoading ? <><LoaderCircle className="dashboard-action-spinner" /> Confirmando…</> : step === 4 ? "Confirmar cita" : "Confirmar"}</Button>
       </div>}
     </main>
   );

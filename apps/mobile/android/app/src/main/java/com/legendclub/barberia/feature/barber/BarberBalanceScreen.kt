@@ -1,8 +1,10 @@
 package com.legendclub.barberia.feature.barber
 
+import com.legendclub.barberia.ui.components.clubGlassContainerColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -226,10 +228,11 @@ fun BarberBalanceScreen(onNavigate: (String) -> Unit) {
                         ClubCascadeItem {
                             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             BalanceHeading(Icons.Default.History, "Movimientos recientes", "$servicesToday servicios · $productsToday productos hoy")
-                            TextButton(
+                            BalanceActionButton(
+                                text = if (expandedHistory == "movements") "Ocultar movimientos" else "Ver movimientos",
                                 onClick = { expandedHistory = if (expandedHistory == "movements") "" else "movements" },
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Text(if (expandedHistory == "movements") "Ocultar movimientos" else "Ver movimientos") }
+                            )
                             AnimatedVisibility(visible = expandedHistory == "movements") {
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     HorizontalDivider(color = colors.glassBorder)
@@ -244,9 +247,11 @@ fun BarberBalanceScreen(onNavigate: (String) -> Unit) {
                                             colors = colors,
                                         )
                                     }
-                                    if (data!!.earnings.size > 5) TextButton(
+                                    if (data!!.earnings.size > 5) BalanceActionButton(
+                                        text = if (showAllEarnings) "Mostrar menos" else "Ver todos los movimientos",
                                         onClick = { showAllEarnings = !showAllEarnings },
-                                    ) { Text(if (showAllEarnings) "Mostrar menos" else "Ver todos los movimientos") }
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
                                 }
                             }
                             }
@@ -259,9 +264,10 @@ fun BarberBalanceScreen(onNavigate: (String) -> Unit) {
                                     Text("Liquidaciones", color = colors.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                     Text("Historial de pagos", color = colors.muted, fontSize = 11.sp)
                                 }
-                                TextButton(
+                                BalanceActionButton(
+                                    text = "Ver tabla",
                                     onClick = { expandedHistory = ""; showPayoutDialog = true },
-                                ) { Text("Ver tabla") }
+                                )
                             }
                         }
                     }
@@ -281,10 +287,11 @@ fun BarberBalanceScreen(onNavigate: (String) -> Unit) {
                                     }
                                 }
                             }
-                            TextButton(
+                            BalanceActionButton(
+                                text = if (expandedHistory == "discounts") "Ocultar descuentos" else "Ver descuentos",
                                 onClick = { expandedHistory = if (expandedHistory == "discounts") "" else "discounts" },
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Text(if (expandedHistory == "discounts") "Ocultar descuentos" else "Ver descuentos") }
+                            )
                         }
                     }
                     if (error.isNotBlank()) item { ClubButton("Reintentar", secondary = true, onClick = { refreshKey++ }) }
@@ -320,7 +327,7 @@ fun BarberBalanceScreen(onNavigate: (String) -> Unit) {
                 Text("Cerrar")
             }
         },
-        containerColor = colors.glassSurface,
+        containerColor = clubGlassContainerColor(colors.glassSurface),
         titleContentColor = colors.text,
         textContentColor = colors.muted,
     )
@@ -336,11 +343,36 @@ private data class BarberBalanceData(
 )
 
 @Composable
+private fun BalanceActionButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalClubColors.current
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = colors.raised,
+        contentColor = colors.text,
+        border = BorderStroke(1.dp, colors.border),
+        shadowElevation = 0.dp,
+    ) {
+        Box(
+            Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp),
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            Text(text, color = colors.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
 private fun CommissionAmountCard(label: String, value: String, modifier: Modifier, colors: ClubColors) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        color = colors.glassSurface,
+        shape = RoundedCornerShape(15.dp),
+        color = clubGlassContainerColor(colors.glassSurface),
         contentColor = colors.text,
         border = BorderStroke(1.dp, colors.glassBorder),
         tonalElevation = 0.dp,
@@ -384,8 +416,8 @@ private fun BalanceMovementCard(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(13.dp),
-        color = colors.glassRaised,
+        shape = RoundedCornerShape(15.dp),
+        color = clubGlassContainerColor(colors.glassSurface),
         border = BorderStroke(1.dp, colors.glassBorder),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
@@ -409,8 +441,8 @@ private fun BalanceMovementCard(
 private fun PayoutSummaryCard(payout: BarberPayout, timezone: String, colors: ClubColors) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = colors.glassRaised,
+        shape = RoundedCornerShape(15.dp),
+        color = clubGlassContainerColor(colors.glassSurface),
         border = BorderStroke(1.dp, colors.glassBorder),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,

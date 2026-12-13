@@ -1,5 +1,6 @@
 package com.legendclub.barberia.feature.client
 
+import com.legendclub.barberia.ui.components.clubGlassContainerColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -44,6 +45,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -332,7 +334,14 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
     val contactDigits = contactPhone.filter { it in '0'..'9' }
     val validContactPhone = contactDigits.length in 7..15
 
-    LaunchedEffect(availabilityVersion, userId, selectedServices, barberSlug, dayKey, selectedHours?.active, bookingClosed) {
+    LaunchedEffect(availabilityVersion, userId, selectedServices, barberSlug, dayKey, selectedHours?.active, bookingClosed, bookingLoading, confirmed) {
+        // Realtime can deliver our own newly inserted appointment before the RPC response.
+        // Keep the selected slot stable until that request finishes, and do not revalidate
+        // a booking after its confirmation screen has been shown.
+        if (bookingLoading || confirmed) {
+            slotsLoading = false
+            return@LaunchedEffect
+        }
         if (selectedServices.isEmpty() || barberSlug.isBlank() || dayKey.isBlank()) {
             slots = emptyList()
             slotsLoading = false
@@ -440,6 +449,7 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                 } else {
                     ScreenSnapshotCache.invalidate(ScreenSnapshotCache.key("client-home", userId))
                 }
+                error = ""
                 confirmed = true
                 ScreenSnapshotCache.invalidate(ScreenSnapshotCache.key("client-history", userId))
             } catch (reason: Exception) {
@@ -502,7 +512,7 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                             Surface(
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(11.dp),
-                                color = when { active -> colors.accentSoft; else -> colors.surface },
+                                color = if (active) colors.accentSoft else colors.surface,
                                 border = BorderStroke(1.dp, when { active -> colors.accent; done -> colors.success; else -> colors.border }),
                             ) {
                                 Row(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -567,7 +577,7 @@ fun ClientBookingScreen(onBackToHome: () -> Unit) {
                                         contentScale = ContentScale.Crop,
                                     )
                                 } else {
-                                    Surface(Modifier.size(48.dp), shape = RoundedCornerShape(12.dp), color = colors.raised) {
+                                    Surface(Modifier.size(48.dp), shape = RoundedCornerShape(12.dp), color = Color.Transparent) {
                                     Icon(Icons.Default.ContentCut, contentDescription = null, tint = colors.accent, modifier = Modifier.padding(13.dp))
                                     }
                                 }
@@ -727,7 +737,7 @@ private fun BookingBottomAction(
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
         shape = RoundedCornerShape(18.dp),
-        color = colors.glassSurface.copy(alpha = 0.96f),
+        color = clubGlassContainerColor(colors.glassSurface),
         border = BorderStroke(1.dp, colors.glassBorder),
         tonalElevation = 0.dp,
         shadowElevation = 12.dp,

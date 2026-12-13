@@ -7,13 +7,13 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,6 +70,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -94,12 +95,21 @@ import com.legendclub.barberia.ui.theme.LocalClubColors
 import kotlinx.coroutines.delay
 
 val LocalClubNavBarHidden = compositionLocalOf { false }
+internal val LocalClubGlassDepth = compositionLocalOf { 0 }
 const val ClubBrandSubtitle = "BARBER-SHOP"
+
+@Composable
+fun clubGlassContainerColor(color: Color, alpha: Float = color.alpha): Color =
+    if (LocalClubGlassDepth.current > 0) Color.Transparent else color.copy(alpha = alpha.coerceIn(0f, 1f))
+
+@Composable
+fun clubGlassContainerBorder(border: BorderStroke): BorderStroke? =
+    if (LocalClubGlassDepth.current > 0) null else border
 
 class ClubCardCascadeController {
     private var nextCardIndex = 0
 
-    private val staggerDelays = intArrayOf(0, 44, 79, 109, 136, 158)
+    private val staggerDelays = intArrayOf(0, 85, 155, 215, 265, 305)
 
     fun nextDelayMillis(): Int {
         val index = nextCardIndex++
@@ -211,6 +221,20 @@ private fun FloatingClubPageHeader(
             contentScale = ContentScale.Crop,
             alpha = 0.20f,
         )
+        Box(
+            Modifier.fillMaxSize().drawBehind {
+                drawRect(
+                    Brush.radialGradient(
+                        colorStops = arrayOf(
+                            0f to Color(0xFFD9E1EB).copy(alpha = 0.18f),
+                            1f to Color.Transparent,
+                        ),
+                        center = Offset(size.width * 0.94f, size.height * 0.08f),
+                        radius = size.width * 1.05f,
+                    ),
+                )
+            },
+        )
         val headerText = Color(0xFFF3F4F6)
         val headerMuted = Color(0xFFC2C7CE)
         Column(
@@ -317,28 +341,38 @@ fun GlassCard(
     content: @Composable () -> Unit,
 ) {
     val colors = LocalClubColors.current
+    val glassDepth = LocalClubGlassDepth.current
+    val nested = glassDepth > 0
     val cascadeController = LocalClubCardCascadeController.current
-    val automaticDelay = remember(cascadeController) { cascadeController?.nextDelayMillis() ?: 0 }
+    val automaticDelay = remember(cascadeController, nested) {
+        if (nested) 0 else cascadeController?.nextDelayMillis() ?: 0
+    }
     val delayMillis = enteringDelayMillis ?: automaticDelay
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(15.dp)
     val visible = remember(cascadeController) { MutableTransitionState(false).apply { targetState = true } }
     AnimatedVisibility(
         visibleState = visible,
         modifier = modifier.fillMaxWidth(),
-        enter = fadeIn(tween(190, delayMillis, LinearOutSlowInEasing)) +
-            slideInVertically(tween(190, delayMillis, LinearOutSlowInEasing)) { -it / 24 },
-        exit = fadeOut(tween(110)),
+        enter = if (nested) androidx.compose.animation.EnterTransition.None else
+            fadeIn(initialAlpha = 0.76f, animationSpec = tween(420, delayMillis, FastOutSlowInEasing)) +
+                slideInVertically(tween(420, delayMillis, FastOutSlowInEasing)) { -it / 32 },
+        exit = fadeOut(tween(90)),
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = shape,
-            color = colors.glassSurface,
+            color = clubGlassContainerColor(colors.glassSurface),
             contentColor = colors.text,
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
-            border = BorderStroke(1.dp, colors.glassBorder),
+            border = if (!nested) BorderStroke(1.dp, colors.glassBorder) else null,
         ) {
-            Column(Modifier.padding(contentPadding), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
+            CompositionLocalProvider(LocalClubGlassDepth provides glassDepth + 1) {
+                Column(
+                    Modifier.padding(contentPadding),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) { content() }
+            }
         }
     }
 }
@@ -349,14 +383,18 @@ fun ClubCascadeItem(
     content: @Composable () -> Unit,
 ) {
     val cascadeController = LocalClubCardCascadeController.current
-    val delayMillis = remember(cascadeController) { cascadeController?.nextDelayMillis() ?: 0 }
+    val nested = LocalClubGlassDepth.current > 0
+    val delayMillis = remember(cascadeController, nested) {
+        if (nested) 0 else cascadeController?.nextDelayMillis() ?: 0
+    }
     val visible = remember(cascadeController) { MutableTransitionState(false).apply { targetState = true } }
     AnimatedVisibility(
         visibleState = visible,
         modifier = modifier,
-        enter = fadeIn(tween(190, delayMillis, LinearOutSlowInEasing)) +
-            slideInVertically(tween(190, delayMillis, LinearOutSlowInEasing)) { it / 24 },
-        exit = fadeOut(tween(110)),
+        enter = if (nested) androidx.compose.animation.EnterTransition.None else
+            fadeIn(initialAlpha = 0.76f, animationSpec = tween(420, delayMillis, FastOutSlowInEasing)) +
+                slideInVertically(tween(420, delayMillis, FastOutSlowInEasing)) { it / 32 },
+        exit = fadeOut(tween(90)),
     ) { content() }
 }
 
@@ -378,7 +416,11 @@ fun ClubButton(
         label = "club-button-press",
     )
     val buttonShape = RoundedCornerShape(15.dp)
-    val buttonFace = if (secondary || !enabled || loading) colors.glassRaised else colors.accent
+    val buttonFace = when {
+        secondary -> colors.raised
+        !enabled || loading -> colors.raised
+        else -> colors.accent
+    }
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
@@ -388,7 +430,7 @@ fun ClubButton(
         },
         interactionSource = interactionSource,
         shape = buttonShape,
-        border = if (secondary) BorderStroke(1.dp, colors.glassBorder) else null,
+        border = if (secondary) BorderStroke(1.dp, colors.border) else null,
         colors = ButtonDefaults.buttonColors(
             containerColor = buttonFace,
             contentColor = if (secondary) colors.text else colors.accentForeground,
@@ -432,8 +474,8 @@ fun ClubTactileSurface(
         label = "club-surface-press",
     )
     val shape = RoundedCornerShape(15.dp)
-    val edge = if (selected) colors.accent else colors.glassBorder
-    val face = if (selected) colors.accentSoft else colors.surface
+    val edge = if (selected) colors.accent else colors.border
+    val face = if (selected) colors.accentSoft else colors.raised
     Surface(
         onClick = onClick,
         enabled = enabled,
@@ -498,19 +540,26 @@ fun ClubTextField(
             focusedLabelColor = colors.accent,
             unfocusedLabelColor = colors.muted,
             cursorColor = colors.accent,
-            focusedContainerColor = colors.glassRaised,
-            unfocusedContainerColor = colors.glassRaised,
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
         ),
     )
 }
 @Composable
-fun InlineNotice(text: String, success: Boolean = false) {
+fun InlineNotice(
+    text: String,
+    success: Boolean = false,
+    glass: Boolean = false,
+    dismissAfterMillis: Long? = if (success) null else 5_000,
+    onDismiss: (() -> Unit)? = null,
+) {
     var visible by rememberSaveable(text, success) { mutableStateOf(text.isNotBlank()) }
     LaunchedEffect(text, success) {
         visible = text.isNotBlank()
-        if (visible && !success) {
-            delay(5_000)
+        if (visible && dismissAfterMillis != null) {
+            delay(dismissAfterMillis)
             visible = false
+            onDismiss?.invoke()
         }
     }
     val colors = LocalClubColors.current
@@ -525,7 +574,7 @@ fun InlineNotice(text: String, success: Boolean = false) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(13.dp),
-            color = tone.copy(alpha = if (success) 0.12f else 0.13f),
+            color = if (glass) tone.copy(alpha = 0.12f) else colors.raised,
             border = BorderStroke(1.dp, tone.copy(alpha = 0.35f)),
         ) {
             Text(text, color = tone, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(13.dp))
@@ -543,13 +592,7 @@ fun PageHeading(eyebrow: String? = null, title: String, description: String? = n
         }
         Spacer(Modifier.height(floatingController.expandedHeight))
     } else {
-        val visible = remember { MutableTransitionState(false).apply { targetState = true } }
-        AnimatedVisibility(
-            visibleState = visible,
-            enter = fadeIn(tween(320, easing = FastOutSlowInEasing)) +
-                slideInVertically(tween(320, easing = FastOutSlowInEasing)) { it / 20 },
-            exit = fadeOut(tween(130)),
-        ) {
+        ClubCascadeItem {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (eyebrow != null) Text(eyebrow.uppercase(), color = colors.accent, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
                 Text(title, color = colors.text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)

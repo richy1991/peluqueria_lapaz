@@ -11,7 +11,7 @@ import {
 type StaggerItemProps = { children: ReactNode; index: number; delays: readonly number[] };
 type StaggerContainerProps = { children: ReactNode; className: string; delays?: readonly number[] };
 type AnimatedProps = { className?: string; style?: CSSProperties };
-const NATIVE_CASCADE_DELAYS = [0, 44, 79, 109, 136, 158] as const;
+const NATIVE_CASCADE_DELAYS = [0, 60, 108, 148, 184, 215] as const;
 
 /** Adds the stagger delay to the card itself, without inserting layout wrappers. */
 export function StaggerItem({ children, index, delays }: StaggerItemProps) {

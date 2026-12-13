@@ -86,7 +86,7 @@
   padding: 12px;
   border: 1px solid color-mix(in srgb,var(--lc-glass-border) 62%,transparent);
   border-radius: 14px;
-  background: color-mix(in srgb,var(--lc-glass-raised) 62%,transparent);
+  background: transparent;
 }
 
 [data-ui-surface="client"] .client-points-balances-list h3 {
@@ -126,7 +126,7 @@
   color: var(--lc-muted);
   border: 1px solid var(--lc-glass-border);
   border-radius: 9px;
-  background: color-mix(in srgb,var(--lc-glass-raised) 68%,transparent);
+  background: transparent;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }

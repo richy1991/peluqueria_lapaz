@@ -8,6 +8,7 @@ import {
   Check,
   CheckCheck,
   Headphones,
+  LoaderCircle,
   MessageCircle,
   MessagesSquare,
   Paperclip,
@@ -355,6 +356,7 @@ export function FloatingSupportChat() {
         setError(sendError.message);
         return;
       }
+      await loadMessages(target);
       setDraft("");
       void typingChannelRef.current?.send({
         type: "broadcast",
@@ -773,7 +775,7 @@ export function FloatingSupportChat() {
                         aria-label="Mensaje"
                         required
                       />
-                      <button type="submit" className="support-send" disabled={busy || !draft.trim()} aria-label="Enviar mensaje"><Send /></button>
+                      <button type="submit" className="support-send" disabled={busy || !draft.trim()} aria-busy={busy} aria-label={busy ? "Enviando mensaje" : "Enviar mensaje"}>{busy ? <LoaderCircle className="dashboard-action-spinner" /> : <Send />}</button>
                     </form>
                     {error && <small className="support-error">{error}</small>}
                   </>

@@ -39,7 +39,7 @@
 [data-ui-surface="barber"] .panel-theme .barber-portal .dash-portal-grid { gap: 16px; }
 [data-ui-surface="barber"] .panel-theme .barber-portal .portal-card {
   color: var(--lc-text); border: 1px solid var(--lc-border); border-radius: 16px;
-  background: var(--lc-card); box-shadow: 0 2px 12px rgba(0,0,0,.08); animation: none;
+  background: color-mix(in srgb,var(--lc-glass-surface) 68%,transparent); box-shadow: 0 2px 12px rgba(0,0,0,.08); animation: none;
 }
 [data-ui-surface="barber"] .panel-theme .barber-portal .portal-title h2, [data-ui-surface="barber"] .panel-theme .barber-portal .portal-card :is(strong,b) { color: var(--lc-text); }
 [data-ui-surface="barber"] .panel-theme .barber-portal .portal-title svg, [data-ui-surface="barber"] .panel-theme .barber-portal .agenda-time, [data-ui-surface="barber"] .panel-theme .barber-portal .daily-appointment-count { color: var(--lc-accent-dark) !important; text-shadow: none; }
@@ -49,17 +49,17 @@
   color: var(--lc-text); border: 1px solid var(--lc-border); border-radius: 8px; background: var(--lc-surface);
 }
 [data-ui-surface="barber"] .panel-theme .barber-portal .status-actions button:first-child { border-color: var(--lc-accent); background: var(--lc-accent); }
-[data-ui-surface="barber"] .panel-theme .barber-portal :is(input,select,textarea) { color: var(--lc-text); border-color: var(--lc-border); border-radius: 8px; background: var(--lc-card); }
+[data-ui-surface="barber"] .panel-theme .barber-portal :is(input,select,textarea) { color: var(--lc-text); border-color: var(--lc-border); border-radius: 8px; background: transparent; }
 [data-ui-surface="barber"] .panel-theme .barber-portal .catalog-modal > article { color: var(--lc-text); background: var(--lc-card); }
 [data-ui-surface="barber"] .panel-theme .barber-portal .catalog-modal-copy > p, [data-ui-surface="barber"] .panel-theme .barber-portal .catalog-modal-copy dt { color: var(--lc-muted); }
 [data-ui-surface="barber"] .panel-theme .barber-portal .catalog-modal-copy dd { color: var(--lc-text); }
 [data-ui-surface="barber"] .panel-theme .barber-portal .catalog-modal-copy dl > div { border-color: var(--lc-border); }
 [data-ui-surface="barber"] .panel-theme .barber-portal .catalog-modal-copy > .button { color: var(--lc-primary); border-color: var(--lc-accent); background: var(--lc-accent); }
 [data-ui-surface="barber"] .panel-theme .barber-portal .agenda-week { display: grid; gap: 18px; }
-[data-ui-surface="barber"] .panel-theme .barber-portal .agenda-day-group { overflow: hidden; border: 1px solid var(--lc-border); border-radius: 14px; background: var(--lc-card); }
+[data-ui-surface="barber"] .panel-theme .barber-portal .agenda-day-group { overflow: hidden; border: 1px solid transparent; border-radius: 14px; background: transparent; }
 [data-ui-surface="barber"] .panel-theme .barber-portal .agenda-day-heading {
   min-height: 48px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  border-bottom: 1px solid var(--lc-border); background: var(--lc-surface);
+  border-bottom: 1px solid color-mix(in srgb,var(--lc-border) 55%,transparent); background: transparent;
 }
 [data-ui-surface="barber"] .panel-theme .barber-portal .agenda-day-heading h3 { margin: 0; color: var(--lc-text); font: 700 13px/1.3 Inter,Poppins,ui-sans-serif,system-ui,sans-serif; text-transform: capitalize; }
 [data-ui-surface="barber"] .panel-theme .barber-portal .agenda-day-heading span { color: var(--lc-muted); font-size: 10px; font-weight: 650; white-space: nowrap; }
@@ -78,7 +78,7 @@
 [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .portal-card {
   color: var(--lc-text);
   border-color: var(--lc-border);
-  background: var(--lc-card);
+  background: color-mix(in srgb,var(--lc-glass-surface) 68%,transparent);
   box-shadow: 0 2px 12px rgba(0,0,0,.08);
 }
 [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal .portal-card :is(h2,strong,b,dd) { color: var(--lc-text); }
@@ -87,7 +87,7 @@
 [data-ui-surface="barber"] .panel-theme.panel-theme[data-panel-theme] .barber-portal :is(input,select,textarea) {
   color: var(--lc-text);
   border-color: var(--lc-border);
-  background: var(--lc-card);
+  background: transparent;
   color-scheme: inherit;
 }
 @media (max-width: 760px) {
@@ -113,7 +113,7 @@ html:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barbe
 
 /* Give the stagger animation precedence over the dashboard's legacy card entrance. */
 [data-ui-surface="barber"] .panel-theme .barber-portal .lc-stagger-container > .lc-stagger-item {
-  animation: lcStaggerEnter 190ms cubic-bezier(.4,0,.2,1) both;
+  animation: lcStaggerEnter 320ms cubic-bezier(.22,1,.36,1) both;
   animation-delay: var(--lc-stagger-delay,0ms);
 }
 
@@ -240,7 +240,7 @@ html:has([data-ui-surface="barber"] .panel-theme[data-panel-theme="dark"] .barbe
 [data-ui-surface="barber"] .barber-balance-disclosure-icon { width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:12px; color:var(--lc-accent); background:color-mix(in srgb,var(--lc-accent) 10%,var(--lc-card)); }
 [data-ui-surface="barber"] .barber-balance-disclosure-icon svg { width:18px; height:18px; }
 [data-ui-surface="barber"] .barber-balance-list { padding:0 12px 12px; display:grid; gap:8px; }
-[data-ui-surface="barber"] .barber-balance-movement { min-width:0; padding:10px; display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid var(--lc-border); border-radius:12px; background:color-mix(in srgb,var(--lc-surface) 66%,var(--lc-card)); }
+[data-ui-surface="barber"] .barber-balance-movement { min-width:0; padding:10px 0; display:flex; align-items:center; justify-content:space-between; gap:12px; border:0; border-bottom:1px solid color-mix(in srgb,var(--lc-border) 55%,transparent); border-radius:0; background:transparent; }
 [data-ui-surface="barber"] .barber-balance-movement>div { min-width:0; display:grid; gap:4px; }
 [data-ui-surface="barber"] .barber-balance-movement strong { color:var(--lc-text); font-size:12px; overflow-wrap:anywhere; }
 [data-ui-surface="barber"] .barber-balance-movement small { color:var(--lc-muted); font-size:10px; line-height:1.45; }

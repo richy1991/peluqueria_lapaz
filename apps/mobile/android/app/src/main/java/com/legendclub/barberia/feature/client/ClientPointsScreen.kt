@@ -1,5 +1,7 @@
 package com.legendclub.barberia.feature.client
 
+import com.legendclub.barberia.ui.components.clubGlassContainerBorder
+import com.legendclub.barberia.ui.components.clubGlassContainerColor
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
@@ -235,7 +237,15 @@ fun ClientPointsScreen(onNavigate: (String) -> Unit) {
                         IconButton(onClick = { refreshKey++ }, enabled = !loading) { Icon(Icons.Default.Refresh, "Actualizar", tint = colors.accent) }
                     }
                 }
-                if (message.isNotBlank()) item { InlineNotice(message, success = message.contains("vinculada")) }
+                if (message.isNotBlank()) item {
+                    val succeeded = message.contains("vinculada")
+                    InlineNotice(
+                        message,
+                        success = succeeded,
+                        dismissAfterMillis = if (succeeded) 2_000 else 5_000,
+                        onDismiss = { message = "" },
+                    )
+                }
                 if (error.isNotBlank()) item { InlineNotice(error) }
                 if (loading) item { InlineNotice("Cargando puntos…", success = true) }
                 item {
@@ -250,9 +260,9 @@ fun ClientPointsScreen(onNavigate: (String) -> Unit) {
                                 row.forEach { account ->
                                     Surface(
                                         modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = colors.glassRaised,
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.glassBorder),
+                                        shape = RoundedCornerShape(15.dp),
+                                        color = clubGlassContainerColor(colors.glassRaised),
+                                        border = clubGlassContainerBorder(androidx.compose.foundation.BorderStroke(1.dp, colors.glassBorder)),
                                     ) {
                                         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                             Text(account.barber?.displayName ?: "Peluquero", color = colors.text, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
