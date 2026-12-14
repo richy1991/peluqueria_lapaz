@@ -16,8 +16,8 @@ android {
         applicationId 'com.legendclub.barberia'
         minSdk 24
         targetSdk 36
-        versionCode 3
-        versionName '1.0.4'
+        versionCode 4
+        versionName '1.0.5'
         buildConfigField 'String', 'SUPABASE_URL', '"https://ggiajbauxczmqkylvjow.supabase.co"'
         buildConfigField 'String', 'SUPABASE_PUBLISHABLE_KEY', '"sb_publishable_BBEh7BgfmlXr0-_3Ex6k4A__qD3XKP9"'
         buildConfigField 'String', 'GOOGLE_WEB_CLIENT_ID', '"416009427003-d5kqiqj8hne5kodtn46ahqrrcgn282dl.apps.googleusercontent.com"'
