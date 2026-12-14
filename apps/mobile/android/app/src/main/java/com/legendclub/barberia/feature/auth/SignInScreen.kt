@@ -367,7 +367,7 @@ private fun friendlyAuthError(reason: Exception): String {
 private fun friendlyGoogleError(reason: Exception): String {
     val detail = reason.message.orEmpty().lowercase()
     return when {
-        reason is NoCredentialException -> "No encontramos una cuenta de Google disponible en este dispositivo."
+        reason is NoCredentialException -> "Google no pudo mostrar tus cuentas en este momento. Revisa sus servicios e inténtalo de nuevo."
         "developer_error" in detail || "invalid_client" in detail || "unauthorized_client" in detail || "id token" in detail ->
             "Google rechazó la configuración de esta instalación. Comprueba el SHA-1 y los clientes OAuth de Android."
         "network" in detail || "timeout" in detail || "unknownhost" in detail ->
