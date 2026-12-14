@@ -202,7 +202,7 @@ begin
     select count(*) from public.appointments
     where client_id = v_client_id and created_at >= date_trunc('day', now())
   ) >= 3 then
-    raise exception 'Alcanzaste el lÃƒÂ­mite diario de reservas.' using errcode = 'P0001';
+    raise exception 'Alcanzaste el límite diario de reservas.' using errcode = 'P0001';
   end if;
 
   if exists (

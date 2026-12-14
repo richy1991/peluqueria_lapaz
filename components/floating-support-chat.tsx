@@ -660,6 +660,7 @@ export function FloatingSupportChat() {
       )}
 
       {open && typeof document !== "undefined" && createPortal((
+        <div data-ui-surface={support ? "admin" : "client"}>
         <div className="panel-theme support-chat-modal-root" data-panel-theme={document.body.dataset.panelTheme ?? "light"}>
         <section
           ref={panelRef}
@@ -786,6 +787,7 @@ export function FloatingSupportChat() {
             </div>
           )}
         </section>
+        </div>
         </div>
       ), document.body)}
     </>

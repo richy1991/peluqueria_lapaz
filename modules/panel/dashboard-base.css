@@ -1426,7 +1426,7 @@
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-viewport-layer{position:fixed;z-index:240;inset:0;min-height:0;pointer-events:none;background:transparent}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .panel-theme.panel-viewport-layer>.panel-floating-tools{position:absolute;z-index:260;pointer-events:auto}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .support-chat-modal-root{
-  position:fixed;z-index:10000;inset:0;isolation:isolate;pointer-events:none
+  position:fixed;z-index:2147483647;inset:0;isolation:isolate;pointer-events:none
 }
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .support-chat-modal-root>.support-window{pointer-events:auto}
 :where([data-ui-surface="admin"], [data-ui-surface="cashier"], [data-ui-surface="barber"], [data-ui-surface="client"]) .dash-modal-backdrop{z-index:300}

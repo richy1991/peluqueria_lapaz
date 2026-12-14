@@ -363,7 +363,10 @@ export function BookingFlow({ services, barbers, timezone, businessHours, busine
       });
 
       if (error) {
-        const errorMessage = error.message || "No pudimos guardar la cita. Revisa el horario e inténtalo nuevamente.";
+        const serverErrorMessage = error.message || "No pudimos guardar la cita. Revisa el horario e inténtalo nuevamente.";
+        const errorMessage = /alcan[cz]aste.*diario de reservas/i.test(serverErrorMessage)
+          ? "Alcanzaste el límite diario de reservas."
+          : serverErrorMessage;
         setBookingError(errorMessage);
         if (/horario|negocio no está recibiendo/i.test(errorMessage)) {
           setTime("");

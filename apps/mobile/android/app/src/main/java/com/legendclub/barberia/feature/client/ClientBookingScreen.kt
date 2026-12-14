@@ -801,6 +801,9 @@ private fun bookingFailureMessage(reason: Throwable): String {
             .firstOrNull()
             ?.trim()
             ?.takeIf(String::isNotBlank)
+    if (readableMessage?.contains("diario de reservas", ignoreCase = true) == true) {
+        return "Alcanzaste el límite diario de reservas."
+    }
     return (readableMessage ?: "No pudimos guardar la cita. Revisa los datos y vuelve a intentarlo.")
         .replace("\\n", " ")
         .take(240)
