@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.legendclub.barberia.data.SupabaseClientProvider
 import com.legendclub.barberia.data.ScreenSnapshotCache
+import com.legendclub.barberia.data.PushTokenRepository
 import com.legendclub.barberia.ui.components.ClientNavigationBar
 import com.legendclub.barberia.ui.components.ClubBackdrop
 import com.legendclub.barberia.ui.components.ClubButton
@@ -133,7 +134,7 @@ fun ClientProfileScreen(
         error = ""
         scope.launch {
             try {
-                supabase.auth.signOut()
+                PushTokenRepository.signOut(context)
             } catch (reason: Exception) {
                 error = reason.message ?: "No se pudo cerrar sesión."
             } finally {

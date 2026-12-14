@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1071893801157",
+    "project_id": "legend-club-771bd",
+    "storage_bucket": "legend-club-771bd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1071893801157:android:602474b471b5304335e8ac",
+        "android_client_info": {
+          "package_name": "com.legendclub.barberia"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCF774IDYqmMcAapqN3w9_wegbYVlS37G4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

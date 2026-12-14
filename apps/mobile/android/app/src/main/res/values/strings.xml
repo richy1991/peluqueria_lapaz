@@ -1,3 +1,4 @@
 <resources>
+    <string name="fcm_default_notification_channel_id">account-updates-v3</string>
     <string name="app_name">LEGEND CLUB</string>
 </resources>

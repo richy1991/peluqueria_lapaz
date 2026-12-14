@@ -18,8 +18,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.legendclub.barberia.data.PushTokenRepository
 import com.legendclub.barberia.data.SupabaseClientProvider
 import com.legendclub.barberia.ui.components.ClubBackdrop
 import com.legendclub.barberia.ui.components.ClubButton
@@ -33,6 +35,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ResetPasswordScreen(onDone: () -> Unit) {
     val client = SupabaseClientProvider.client
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var password by rememberSaveable { mutableStateOf("") }
     var busy by rememberSaveable { mutableStateOf(false) }
@@ -51,7 +54,7 @@ fun ResetPasswordScreen(onDone: () -> Unit) {
                 client.auth.updateUser { this.password = password }
                 message = "Tu contraseña se actualizó correctamente."
                 password = ""
-                client.auth.signOut()
+                PushTokenRepository.signOut(context)
             } catch (reason: Exception) {
                 error = reason.message ?: "No pudimos cambiar tu contraseña. Solicita un enlace nuevo."
             } finally {

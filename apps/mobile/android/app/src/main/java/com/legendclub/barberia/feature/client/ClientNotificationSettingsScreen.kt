@@ -59,7 +59,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-internal const val AccountNotificationChannelId = "account-updates-v2"
+internal const val AccountNotificationChannelId = "account-updates-v3"
 
 @Serializable
 private data class NotificationPreferences(
@@ -291,12 +291,16 @@ internal fun notificationPermissionEnabled(context: Context): Boolean {
 internal fun createAccountNotificationChannel(context: Context) {
     if (Build.VERSION.SDK_INT < 26) return
     val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    val channel = NotificationChannel(AccountNotificationChannelId, "Avisos de LEGEND CLUB", NotificationManager.IMPORTANCE_HIGH).apply {
-        description = "Promociones, reservas, mensajes, puntos y liquidaciones."
+    val audioAttributes = android.media.AudioAttributes.Builder()
+        .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+    val channel = NotificationChannel(AccountNotificationChannelId, "Avisos de LEGEND CLUB", NotificationManager.IMPORTANCE_DEFAULT).apply {
+        description = "Reservas, mensajes, puntos y novedades con un tono breve y suave."
         enableVibration(true)
-        vibrationPattern = longArrayOf(0, 220, 120, 220)
-        setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, android.media.AudioAttributes.Builder()
-            .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build())
+        vibrationPattern = longArrayOf(0, 90)
+        setLockscreenVisibility(android.app.Notification.VISIBILITY_PRIVATE)
+        setSound(android.net.Uri.parse("android.resource://${context.packageName}/raw/legend_notification"), audioAttributes)
     }
     manager.createNotificationChannel(channel)
 }

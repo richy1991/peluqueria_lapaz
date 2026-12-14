@@ -26,3 +26,7 @@ Para crear la variante release ejecuta `.\gradlew.bat assembleRelease`. La confi
 El inicio de Google usa Credential Manager nativo y envia el ID token a Supabase Auth. No depende de un navegador ni de Expo. La URL y la clave publicable de Supabase, y el Web Client ID de Google, estan en `android/app/build.gradle` como valores publicos del cliente. Nunca incluyas una clave `service_role` o `sb_secret` en la app.
 
 Para enlaces de autenticacion Supabase permite `legendclub://auth/callback` y `legendclub://auth/reset-password`. Consulta `AUTH_SETUP.md` para configurar los clientes OAuth y las huellas SHA-1.
+
+## Notificaciones push
+
+La APK usa Firebase Cloud Messaging para avisos en segundo plano y Supabase como fuente de datos. Consulta `FIREBASE_PUSH_SETUP.md` para configurar las credenciales de servicio y activar el envío desde `public.notifications`.

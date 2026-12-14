@@ -71,6 +71,7 @@ import coil.compose.AsyncImage
 import com.legendclub.barberia.BuildConfig
 import com.legendclub.barberia.data.RoleRepository
 import com.legendclub.barberia.data.ScreenSnapshotCache
+import com.legendclub.barberia.data.PushTokenRepository
 import com.legendclub.barberia.data.SupabaseClientProvider
 import com.legendclub.barberia.ui.components.BarberNavigationBar
 import com.legendclub.barberia.ui.components.ClubBackdrop
@@ -274,7 +275,7 @@ fun BarberProfileManagerScreen(
         signOutBusy = true
         scope.launch {
             try {
-                SupabaseClientProvider.client.auth.signOut()
+                PushTokenRepository.signOut(context)
             } catch (reason: Exception) {
                 message = reason.message ?: "No se pudo cerrar sesiÃ³n."
                 messageSuccess = false

@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.legendclub.barberia.MainActivity
 import com.legendclub.barberia.R
 import com.legendclub.barberia.data.ScreenSnapshotCache
+import com.legendclub.barberia.data.PushTokenRepository
 import com.legendclub.barberia.data.SupabaseClientProvider
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
@@ -151,6 +152,7 @@ fun AccountRealtimeListener(userId: String, barberAccount: Boolean) {
         suspend fun showNewNotification(item: IncomingAccountNotification) {
             val isNew = notificationMutex.withLock { markNotificationSeen(item) }
             if (!isNew || !notificationPermissionEnabled(context)) return
+            if (PushTokenRepository.isRegisteredForUser(context, userId)) return
 
             val preferences = try {
                 supabase.from("notification_preferences").select(columns = Columns.list(
@@ -316,14 +318,33 @@ private fun notificationCategoryEnabled(type: String?, preferences: Notification
 }
 
 private fun displayAccountNotification(context: Context, item: IncomingAccountNotification, barberAccount: Boolean) {
-    val notificationId = item.id.hashCode()
+    displayNotification(
+        context = context,
+        title = item.title?.takeIf(String::isNotBlank)
+            ?: if (barberAccount) "Avisos de peluquero" else "Novedades de LEGEND CLUB",
+        body = item.body?.takeIf(String::isNotBlank) ?: "Tienes un nuevo aviso.",
+        notificationId = item.id,
+    )
+}
+
+internal fun displayPushNotification(context: Context, title: String, body: String, notificationId: String) {
+    displayNotification(
+        context = context,
+        title = title.ifBlank { "Novedades de LEGEND CLUB" },
+        body = body.ifBlank { "Tienes un nuevo aviso." },
+        notificationId = notificationId,
+    )
+}
+
+private fun displayNotification(context: Context, title: String, body: String, notificationId: String) {
+    val androidNotificationId = notificationId.hashCode()
     val openInbox = Intent(context, MainActivity::class.java).apply {
-        putExtra(SupabaseClientProvider.EXTRA_NOTIFICATION_ID, item.id)
+        if (notificationId.isNotBlank()) putExtra(SupabaseClientProvider.EXTRA_NOTIFICATION_ID, notificationId)
         addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
     val pendingIntent = PendingIntent.getActivity(
         context,
-        notificationId,
+        androidNotificationId,
         openInbox,
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
@@ -335,11 +356,12 @@ private fun displayAccountNotification(context: Context, item: IncomingAccountNo
 
     val notification = builder
         .setSmallIcon(R.mipmap.ic_launcher)
-        .setContentTitle(item.title?.takeIf(String::isNotBlank) ?: if (barberAccount) "Avisos de peluquero" else "Novedades de LEGEND CLUB")
-        .setContentText(item.body?.takeIf(String::isNotBlank) ?: "Tienes un nuevo aviso.")
+        .setContentTitle(title)
+        .setContentText(body)
+        .setVisibility(Notification.VISIBILITY_PRIVATE)
         .setAutoCancel(true)
         .setContentIntent(pendingIntent)
         .build()
 
-    (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(notificationId, notification)
+    (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(androidNotificationId, notification)
 }

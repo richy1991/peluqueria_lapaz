@@ -74,6 +74,7 @@ import com.legendclub.barberia.data.AccountRoute
 import com.legendclub.barberia.data.AppPreferences
 import com.legendclub.barberia.data.LegalAcceptance
 import com.legendclub.barberia.data.LegalAcceptanceRepository
+import com.legendclub.barberia.data.PushTokenRepository
 import com.legendclub.barberia.data.RoleRepository
 import com.legendclub.barberia.data.ScreenSnapshotCache
 import com.legendclub.barberia.data.SupabaseClientProvider
@@ -391,6 +392,10 @@ private fun LegendClubAppContent(
         AppPreferences.markNotificationPermissionPrompted(context)
         notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
+    LaunchedEffect(accountUserId, listenForAccountNotifications, startupReadyUserId) {
+        if (accountUserId.isBlank() || !listenForAccountNotifications || startupReadyUserId != accountUserId) return@LaunchedEffect
+        runCatching { PushTokenRepository.registerForCurrentUser(context, accountUserId) }
+    }
     LaunchedEffect(accountUserId, legalAcceptance.version, legalAcceptance.acceptedAt, legalAcceptance.userId) {
         if (accountUserId.isNotBlank() &&
             legalAcceptance.version == CURRENT_LEGAL_TERMS_VERSION &&
@@ -556,7 +561,7 @@ private fun LegendClubAppContent(
                 title = "Esta cuenta no puede usar esta app",
                 description = "Esta versión admite cuentas de cliente y peluquero.",
                 action = "Cerrar sesión",
-                onAction = { scope.launch { client.auth.signOut() } },
+                onAction = { scope.launch { PushTokenRepository.signOut(context) } },
             )
         }
         composable(Routes.ROLE_ERROR) {

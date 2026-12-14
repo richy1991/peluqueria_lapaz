@@ -3,6 +3,7 @@ import { ArrowRight, Bell, CalendarCheck, CalendarDays, Clock3, UserRound } from
 import type { ReactNode } from "react";
 import { CancelAppointmentButton, ConfirmReassignmentButton } from "./appointment-actions";
 import type { ClientProfile } from "./client-profile-view";
+import { PendingPaymentAppointmentDialog } from "./pending-payment-appointment-dialog";
 import { WorkCarousel } from "./work-carousel";
 import { StaggerContainer } from "@/components/stagger-animations";
 import { ClientFloatingHeader } from "./client-floating-header";
@@ -96,7 +97,14 @@ function UpcomingAppointment({ appointment, timezone }: { appointment: Appointme
     </div>
     <div className="client-account-appointment-footer">
       <strong>Bs {appointment.price_snapshot}</strong>
-      <Link href={`/mi-cuenta/citas/${encodeURIComponent(appointment.id)}`}>Ver detalle <ArrowRight size={16} aria-hidden="true" /></Link>
+      {appointment.status === "pending_payment" && <PendingPaymentAppointmentDialog
+        id={appointment.id}
+        startsAt={appointment.starts_at}
+        serviceName={appointment.service_name_snapshot}
+        barberName={barber ?? "Barbero por asignar"}
+        price={appointment.price_snapshot}
+        timezone={timezone}
+      />}
     </div>
     {canCancel && (
       <div className="client-account-appointment-actions">

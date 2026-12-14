@@ -21,7 +21,7 @@
 }
 
 [data-ui-surface="client"] .client-account-width { width: min(1100px, calc(100% - 48px)); margin-inline: auto; }
-[data-ui-surface="client"] .client-account-public, [data-ui-surface="client"] .client-account-appointment-footer > a {
+[data-ui-surface="client"] .client-account-public, [data-ui-surface="client"] .client-account-appointment-footer > a, [data-ui-surface="client"] .client-account-detail-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -38,8 +38,9 @@
   white-space: nowrap;
 }
 [data-ui-surface="client"] .client-account-home :is(a, button):focus-visible { outline: 2px solid var(--account-accent); outline-offset: 3px; }
-[data-ui-surface="client"] .client-account-public svg, [data-ui-surface="client"] .client-account-appointment-footer a svg { color: var(--account-accent); }
-[data-ui-surface="client"] .client-account-public:hover, [data-ui-surface="client"] .client-account-appointment-footer a:hover { border-color: var(--account-accent); }
+[data-ui-surface="client"] .client-account-public svg, [data-ui-surface="client"] .client-account-appointment-footer a svg, [data-ui-surface="client"] .client-account-detail-trigger svg { color: var(--account-accent); }
+[data-ui-surface="client"] .client-account-public:hover, [data-ui-surface="client"] .client-account-appointment-footer a:hover, [data-ui-surface="client"] .client-account-detail-trigger:hover { border-color: var(--account-accent); }
+[data-ui-surface="client"] .client-account-detail-trigger { cursor: pointer; font-family: inherit; }
 [data-ui-surface="client"] .client-account-content { padding-top: 16px; display: grid; gap: 13px; }
 
 [data-ui-surface="client"] .client-account-columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 16px; }
@@ -67,6 +68,21 @@
 [data-ui-surface="client"] .client-account-appointment-info svg { flex: none; color: var(--account-accent); }
 [data-ui-surface="client"] .client-account-appointment-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 17px; padding-top: 12px; border-top: 1px dashed var(--account-line); }
 [data-ui-surface="client"] .client-account-appointment-footer strong { color: var(--account-text); font-size: 20px; }
+[data-ui-surface="client"] .client-pending-payment-dialog { width: min(470px, calc(100% - 32px)); max-width: none; max-height: min(720px, calc(100dvh - 32px)); padding: 0; overflow: auto; color: var(--account-text); border: 1px solid var(--account-line); border-radius: 22px; background: var(--lc-glass-surface); box-shadow: 0 28px 90px rgba(0,0,0,.42); }
+[data-ui-surface="client"] .client-pending-payment-dialog::backdrop { background: rgba(4,7,10,.7); backdrop-filter: blur(7px); }
+[data-ui-surface="client"] .client-pending-payment-dialog-card { padding: clamp(20px, 5vw, 28px); }
+[data-ui-surface="client"] .client-pending-payment-dialog-card > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+[data-ui-surface="client"] .client-pending-payment-dialog-card > header p { margin: 0 0 6px; color: var(--account-accent); font-size: 10px; font-weight: 850; letter-spacing: .14em; }
+[data-ui-surface="client"] .client-pending-payment-dialog-card h2 { margin: 0; color: var(--account-text); font-size: clamp(20px, 4vw, 25px); line-height: 1.15; }
+[data-ui-surface="client"] .client-pending-payment-dialog-close { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; color: var(--account-muted); border: 1px solid var(--account-line); border-radius: 11px; background: var(--account-inner); cursor: pointer; }
+[data-ui-surface="client"] .client-pending-payment-dialog-status { display: inline-flex; margin-top: 17px; padding: 6px 10px; color: var(--account-accent); border: 1px solid var(--account-line); border-radius: 999px; background: var(--account-inner); font-size: 11px; font-weight: 750; }
+[data-ui-surface="client"] .client-pending-payment-dialog dl { display: grid; gap: 0; margin: 14px 0 0; }
+[data-ui-surface="client"] .client-pending-payment-dialog dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--account-line); }
+[data-ui-surface="client"] .client-pending-payment-dialog dt { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; color: var(--account-muted); font-size: 12px; }
+[data-ui-surface="client"] .client-pending-payment-dialog dt svg { color: var(--account-accent); }
+[data-ui-surface="client"] .client-pending-payment-dialog dd { min-width: 0; margin: 0; color: var(--account-text); font-size: 12px; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+[data-ui-surface="client"] .client-pending-payment-dialog-card > footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 17px; color: var(--account-muted); font-size: 13px; }
+[data-ui-surface="client"] .client-pending-payment-dialog-card > footer strong { color: var(--account-text); font-size: 21px; }
 [data-ui-surface="client"] .client-account-appointment-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 8px; }
 [data-ui-surface="client"] .client-account-appointment-actions .inline-action button { padding: 0 8px; min-height: 36px; color: var(--account-danger); border: 1px solid var(--account-line); border-radius: 8px; background: transparent; cursor: pointer; }
 [data-ui-surface="client"] .client-account-appointment-actions .inline-action:first-child:not(:last-child) button { color: var(--account-accent); }
