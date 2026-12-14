@@ -1,20 +1,18 @@
 package com.legendclub.barberia.data
 
 import android.app.Activity
+import android.content.MutableContextWrapper
 import android.util.Base64
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.IDToken
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 import java.security.SecureRandom
 
@@ -22,28 +20,22 @@ object NativeGoogleAuth {
     suspend fun signIn(activity: Activity) {
         val (nonce, providerNonce) = createNonce()
         val credentialManager = CredentialManager.create(activity)
+        val mutableContext = MutableContextWrapper(activity)
+
         val token = try {
             getGoogleToken(
                 credentialManager = credentialManager,
-                activity = activity,
+                context = mutableContext,
                 authorizedOnly = true,
                 nonce = providerNonce,
             )
         } catch (_: NoCredentialException) {
-            try {
-                getGoogleToken(
-                    credentialManager = credentialManager,
-                    activity = activity,
-                    authorizedOnly = false,
-                    nonce = providerNonce,
-                )
-            } catch (_: NoCredentialException) {
-                getExplicitGoogleToken(
-                    credentialManager = credentialManager,
-                    activity = activity,
-                    nonce = providerNonce,
-                )
-            }
+            getGoogleToken(
+                credentialManager = credentialManager,
+                context = mutableContext,
+                authorizedOnly = false,
+                nonce = providerNonce,
+            )
         }
 
         SupabaseClientProvider.client.auth.signInWith(IDToken) {
@@ -55,46 +47,21 @@ object NativeGoogleAuth {
 
     private suspend fun getGoogleToken(
         credentialManager: CredentialManager,
-        activity: Activity,
+        context: MutableContextWrapper,
         authorizedOnly: Boolean,
         nonce: String,
     ): String {
         val googleOption = GetGoogleIdOption.Builder()
             .setFilterByAuthorizedAccounts(authorizedOnly)
             .setServerClientId(com.legendclub.barberia.BuildConfig.GOOGLE_WEB_CLIENT_ID)
-            .setAutoSelectEnabled(false)
+            .setAutoSelectEnabled(authorizedOnly)
             .setNonce(nonce)
             .build()
         val request = GetCredentialRequest.Builder()
             .addCredentialOption(googleOption)
             .build()
-        val result = withContext(Dispatchers.Main) {
-            credentialManager.getCredential(activity, request)
-        }
-        return result.credential.googleIdToken()
-    }
-
-    private suspend fun getExplicitGoogleToken(
-        credentialManager: CredentialManager,
-        activity: Activity,
-        nonce: String,
-    ): String {
-        val googleOption = GetSignInWithGoogleOption.Builder(
-            com.legendclub.barberia.BuildConfig.GOOGLE_WEB_CLIENT_ID,
-        )
-            .setNonce(nonce)
-            .build()
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(googleOption)
-            .build()
-        val result = withContext(Dispatchers.Main) {
-            credentialManager.getCredential(activity, request)
-        }
-        return result.credential.googleIdToken()
-    }
-
-    private fun androidx.credentials.Credential.googleIdToken(): String {
-        val credential = this
+        val result = credentialManager.getCredential(context, request)
+        val credential = result.credential
         if (credential !is CustomCredential || credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
             error("Google devolvió un tipo de credencial no compatible.")
         }
