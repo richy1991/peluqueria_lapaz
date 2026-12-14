@@ -4,6 +4,12 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.serialization'
 }
 
+def releaseSigningPropertiesFile = new File(System.getProperty('user.home'), '.android/legendclub-signing.properties')
+def releaseSigningProperties = new Properties()
+if (releaseSigningPropertiesFile.exists()) {
+    releaseSigningPropertiesFile.withInputStream { releaseSigningProperties.load(it) }
+}
+
 android {
     namespace 'com.legendclub.barberia'
     compileSdk 37
@@ -16,8 +22,8 @@ android {
         applicationId 'com.legendclub.barberia'
         minSdk 24
         targetSdk 36
-        versionCode 5
-        versionName '1.0.6'
+        versionCode 6
+        versionName '1.0.1'
         buildConfigField 'String', 'SUPABASE_URL', '"https://ggiajbauxczmqkylvjow.supabase.co"'
         buildConfigField 'String', 'SUPABASE_PUBLISHABLE_KEY', '"sb_publishable_BBEh7BgfmlXr0-_3Ex6k4A__qD3XKP9"'
         buildConfigField 'String', 'GOOGLE_WEB_CLIENT_ID', '"416009427003-d5kqiqj8hne5kodtn46ahqrrcgn282dl.apps.googleusercontent.com"'
@@ -25,10 +31,13 @@ android {
 
     signingConfigs {
         release {
-            storeFile file('debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
+            def storePath = releaseSigningProperties.getProperty('storeFile')
+            if (storePath) {
+                storeFile file(storePath)
+                storePassword releaseSigningProperties.getProperty('storePassword')
+                keyAlias releaseSigningProperties.getProperty('keyAlias')
+                keyPassword releaseSigningProperties.getProperty('keyPassword')
+            }
         }
     }
 
@@ -51,6 +60,28 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
         coreLibraryDesugaringEnabled true
+    }
+}
+
+tasks.register('validateReleaseSigning') {
+    doLast {
+        if (!releaseSigningPropertiesFile.exists()) {
+            throw new GradleException("Production signing config is missing: ${releaseSigningPropertiesFile}")
+        }
+        def requiredKeys = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
+        def missingKeys = requiredKeys.findAll { !releaseSigningProperties.getProperty(it)?.trim() }
+        if (missingKeys) {
+            throw new GradleException("Production signing config is missing: ${missingKeys.join(', ')}")
+        }
+        if (!new File(releaseSigningProperties.getProperty('storeFile')).isFile()) {
+            throw new GradleException("Production keystore does not exist: ${releaseSigningProperties.getProperty('storeFile')}")
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == 'preReleaseBuild') {
+        dependsOn('validateReleaseSigning')
     }
 }
 
